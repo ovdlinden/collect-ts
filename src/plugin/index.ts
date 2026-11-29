@@ -37,11 +37,48 @@ export interface PluginOptions extends TransformOptions {
 	debug?: boolean;
 }
 
+type TransformHookResult = { code: string; map?: unknown } | null;
+
+/** Bundler-agnostic plugin returned by {@link createPlugin}. */
+export interface CollectTsPlugin {
+	name: string;
+	transformInclude(id: string): boolean;
+	transform(code: string, id: string): TransformHookResult;
+}
+
+/** Plugin shape shared by Vite and Rollup. */
+export interface TransformPlugin {
+	name: string;
+	transform(code: string, id: string): TransformHookResult;
+}
+
+/** Minimal webpack compiler surface the plugin touches. */
+export interface WebpackCompilerLike {
+	options: { module: { rules: unknown[] } };
+}
+
+export interface WebpackPlugin {
+	apply(compiler: WebpackCompilerLike): void;
+}
+
+/** Minimal esbuild build surface the plugin touches. */
+export interface EsbuildBuildLike {
+	onLoad: (
+		opts: { filter: RegExp; namespace?: string },
+		cb: (args: { path: string }) => Promise<{ contents: string; loader: string } | undefined>,
+	) => void;
+}
+
+export interface EsbuildPlugin {
+	name: string;
+	setup(build: EsbuildBuildLike): void;
+}
+
 /**
  * Create the collection tree-shake plugin for any bundler.
  * Uses the unplugin pattern for cross-bundler compatibility.
  */
-export function createPlugin(options: PluginOptions = {}) {
+export function createPlugin(options: PluginOptions = {}): CollectTsPlugin {
 	const { debug = false, ...transformOptions } = options;
 
 	return {
@@ -65,7 +102,7 @@ export function createPlugin(options: PluginOptions = {}) {
 }
 
 // Vite plugin
-export function vite(options: PluginOptions = {}) {
+export function vite(options: PluginOptions = {}): TransformPlugin {
 	const plugin = createPlugin(options);
 	return {
 		name: plugin.name,
@@ -77,7 +114,7 @@ export function vite(options: PluginOptions = {}) {
 }
 
 // Rollup plugin
-export function rollup(options: PluginOptions = {}) {
+export function rollup(options: PluginOptions = {}): TransformPlugin {
 	const plugin = createPlugin(options);
 	return {
 		name: plugin.name,
@@ -89,11 +126,11 @@ export function rollup(options: PluginOptions = {}) {
 }
 
 // Webpack plugin (loader-based)
-export function webpack(options: PluginOptions = {}) {
+export function webpack(options: PluginOptions = {}): WebpackPlugin {
 	const plugin = createPlugin(options);
 
 	return {
-		apply(compiler: { options: { module: { rules: unknown[] } } }) {
+		apply(compiler: WebpackCompilerLike) {
 			compiler.options.module.rules.push({
 				test: /\.[jt]sx?$/,
 				exclude: /node_modules/,
@@ -109,17 +146,12 @@ export function webpack(options: PluginOptions = {}) {
 }
 
 // esbuild plugin
-export function esbuild(options: PluginOptions = {}) {
+export function esbuild(options: PluginOptions = {}): EsbuildPlugin {
 	const plugin = createPlugin(options);
 
 	return {
 		name: plugin.name,
-		setup(build: {
-			onLoad: (
-				opts: { filter: RegExp; namespace?: string },
-				cb: (args: { path: string }) => Promise<{ contents: string; loader: string } | undefined>,
-			) => void;
-		}) {
+		setup(build: EsbuildBuildLike) {
 			build.onLoad({ filter: /\.[jt]sx?$/ }, async (args: { path: string }) => {
 				if (args.path.includes('node_modules')) return undefined;
 

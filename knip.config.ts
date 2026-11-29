@@ -7,18 +7,11 @@ export default {
 		'@babel/parser',
 		'@babel/traverse',
 		'@types/babel__traverse',
-		// VitePress docs (not in src/ scope)
+		// VitePress docs (not in src/ scope; .vue imports are not followed)
+		'acorn-loose',
 		'@monaco-editor/loader',
-		'@tailwindcss/vite',
 		'markdown-it-container',
-		'medium-zoom',
-		'monaco-editor',
 		'tailwindcss',
 		'terrastruct-d2-bin',
-		'vite',
-		'vite-plugin-monaco-editor',
-		'vitepress-plugin-group-icons',
-		'vitepress-plugin-llms',
-		'vue',
 	],
 } satisfies KnipConfig;

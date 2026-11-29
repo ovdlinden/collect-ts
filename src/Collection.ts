@@ -35,7 +35,7 @@ function isPlainObject<T>(value: unknown): value is Record<string, T> {
 }
 
 /** Brand symbol for identifying collection-like objects */
-export const COLLECTION_BRAND = Symbol.for('collect-ts.collection');
+export const COLLECTION_BRAND: unique symbol = Symbol.for('collect-ts.collection');
 
 /** Shared macro registry for Collection */
 const collectionMacros: Map<string, (...args: unknown[]) => unknown> = new Map();
@@ -786,8 +786,18 @@ function collectableToRecord<T>(items: Collectable<T>): Record<string, T> {
 	return items as Record<string, T>;
 }
 
+// The brand is typed through this merged interface and set on the prototype, because
+// isolatedDeclarations cannot emit a computed class field keyed by a symbol.
+// biome-ignore lint/correctness/noUnusedVariables: type parameters must match the class to merge
+export interface Collection<T, CK extends CollectionKind = 'array'> {
+	readonly [COLLECTION_BRAND]: true;
+}
+
+// biome-ignore lint/suspicious/noUnsafeDeclarationMerging: see the interface above
 export class Collection<T, CK extends CollectionKind = 'array'> {
-	readonly [COLLECTION_BRAND] = true as const;
+	static {
+		Object.defineProperty(Collection.prototype, COLLECTION_BRAND, { value: true });
+	}
 
 	private _items: Record<string, T> | null = null;
 	private _lazyItems = false;

@@ -8,7 +8,7 @@ import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/i
 /**
  * Standalone flatten function.
  */
-export function flatten<T>(items: readonly unknown[], depth = Infinity): T[] {
+export function flatten<T>(items: readonly unknown[], depth: number = Infinity): T[] {
 	const result: T[] = [];
 
 	function flattenRecursive(arr: readonly unknown[], currentDepth: number): void {

@@ -3,6 +3,8 @@
  * For tree-shaking, import individual methods instead.
  */
 
+import type { MethodDefinition } from '../core/index.js';
+
 // Phase 2: Additional migrated methods
 export { addMethod, unshiftMethod } from './add.js';
 export { afterMethod, beforeMethod } from './afterBefore.js';
@@ -235,7 +237,7 @@ import whereNotBetweenMethod from './whereNotBetween.js';
 import whereNullMethod, { whereNotNullMethod } from './whereNull.js';
 import withMethod from './with.js';
 
-export const allMethods = [
+export const allMethods: readonly MethodDefinition[] = [
 	// Original methods
 	avgMethod,
 	averageMethod,

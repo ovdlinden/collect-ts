@@ -15,6 +15,7 @@
 		"rootDir": "src",
 		"resolveJsonModule": true,
 		"isolatedModules": true,
+		"isolatedDeclarations": true,
 		"noEmit": true,
 		"noUnusedLocals": true,
 		"noUnusedParameters": true,

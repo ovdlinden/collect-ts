@@ -21,8 +21,18 @@ const collectionMacros: Map<string, (...args: unknown[]) => unknown> = new Map()
  * Core Collection class with minimal functionality.
  * Methods are attached dynamically via createCollection() or prototype extension.
  */
+// The brand is typed through this merged interface and set on the prototype, because
+// isolatedDeclarations cannot emit a computed class field keyed by an imported symbol.
+// biome-ignore lint/correctness/noUnusedVariables: type parameters must match the class to merge
+export interface CoreCollection<T, CK extends CollectionKind = 'array'> {
+	readonly [COLLECTION_BRAND]: true;
+}
+
+// biome-ignore lint/suspicious/noUnsafeDeclarationMerging: see the interface above
 export class CoreCollection<T, CK extends CollectionKind = 'array'> implements CollectionLike<T> {
-	readonly [COLLECTION_BRAND] = true as const;
+	static {
+		Object.defineProperty(CoreCollection.prototype, COLLECTION_BRAND, { value: true });
+	}
 
 	protected _items: Record<string, T> | null = null;
 	protected _lazyItems = false;

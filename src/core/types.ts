@@ -4,7 +4,7 @@
  */
 
 /** Brand symbol for identifying collection-like objects */
-export const COLLECTION_BRAND = Symbol.for('collect-ts.collection');
+export const COLLECTION_BRAND: unique symbol = Symbol.for('collect-ts.collection');
 
 /** Collection kind - tracks whether collection is array-based or associative at the type level */
 export type CollectionKind = 'array' | 'assoc';

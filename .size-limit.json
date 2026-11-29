@@ -1,6 +1,20 @@
 [
 	{
+		"name": "Full library",
 		"path": "dist/index.js",
+		"import": "*",
 		"limit": "20 kB"
+	},
+	{
+		"name": "collect() with a few methods",
+		"path": "dist/index.js",
+		"import": "{ collect }",
+		"limit": "20 kB"
+	},
+	{
+		"name": "Standalone filter()",
+		"path": "dist/fn/index.js",
+		"import": "{ filter }",
+		"limit": "1 kB"
 	}
 ]

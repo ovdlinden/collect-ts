@@ -1,121 +1,82 @@
-import { execSync } from 'node:child_process';
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+/**
+ * Measures real consumer bundle sizes by bundling small entry files against dist/
+ * with Bun's bundler (minified, tree-shaken), then gzipping the output.
+ *
+ * Writes docs/.vitepress/theme/data/bundle-sizes.json for the docs site.
+ * Run after `tsdown` (bun run build does both).
+ */
+
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-const DIST_DIR = 'dist';
+const DIST = resolve('dist');
 const OUTPUT_FILE = 'docs/.vitepress/theme/data/bundle-sizes.json';
 
-function getGzipSize(filePath: string): number {
-	const content = readFileSync(filePath);
-	return gzipSync(content).length;
+interface Size {
+	raw: number;
+	gzip: number;
 }
 
-function getFileSize(filePath: string): number {
-	return statSync(filePath).size;
+const workDir = mkdtempSync(join(tmpdir(), 'collect-ts-size-'));
+
+async function bundleSize(name: string, source: string): Promise<Size> {
+	const entry = join(workDir, `${name}.js`);
+	writeFileSync(entry, source);
+	const result = await Bun.build({ entrypoints: [entry], minify: true, target: 'browser', format: 'esm' });
+	if (!result.success) {
+		throw new AggregateError(result.logs, `Bundling "${name}" failed`);
+	}
+	const code = new Uint8Array(await result.outputs[0].arrayBuffer());
+	return { raw: code.byteLength, gzip: gzipSync(code).byteLength };
 }
 
 function formatBytes(bytes: number): string {
 	if (bytes < 1024) return `${bytes} B`;
 	const kb = bytes / 1024;
-	if (kb < 10) return `${kb.toFixed(1)} KB`;
-	return `${Math.round(kb)} KB`;
+	return kb < 10 ? `${kb.toFixed(1)} KB` : `${Math.round(kb)} KB`;
 }
 
-function calculateFullLibrarySize(): { raw: number; gzip: number } {
-	const indexPath = join(DIST_DIR, 'index.js');
-	return {
-		raw: getFileSize(indexPath),
-		gzip: getGzipSize(indexPath),
+async function countMethods(): Promise<number> {
+	const methods = await Bun.file('docs/.vitepress/theme/data/methods.json').json();
+	return Array.isArray(methods) ? methods.length : Object.keys(methods).length;
+}
+
+try {
+	// Everything reachable from the main entry, nothing shaken away.
+	const full = await bundleSize('full', `import * as lib from '${DIST}/index.js';\nconsole.log(lib);\n`);
+
+	// A typical chain: collect() with a handful of methods.
+	const treeshaken = await bundleSize(
+		'treeshaken',
+		`import { collect } from '${DIST}/index.js';\n` +
+			`console.log(collect([1, 2, 3]).filter((x) => x > 1).map((x) => x * 2).sortBy((x) => x).first());\n`,
+	);
+
+	// A single standalone function from collect-ts/fn.
+	const standalone = await bundleSize(
+		'standalone',
+		`import { filter } from '${DIST}/fn/index.js';\nconsole.log(filter([1, 2, 3], (x) => x > 1));\n`,
+	);
+
+	const methodCount = await countMethods();
+	const sizes = {
+		generatedAt: new Date().toISOString(),
+		methodCount,
+		full: { ...full, formatted: formatBytes(full.gzip) },
+		treeshaken: { ...treeshaken, formatted: formatBytes(treeshaken.gzip) },
+		standalone: { ...standalone, formatted: `~${formatBytes(standalone.gzip)}` },
 	};
+
+	writeFileSync(OUTPUT_FILE, `${JSON.stringify(sizes, null, '\t')}\n`);
+
+	console.log('Bundle sizes (minified + gzip):');
+	console.log(`  Full library: ${sizes.full.formatted}`);
+	console.log(`  Tree-shaken:  ${sizes.treeshaken.formatted}`);
+	console.log(`  Standalone:   ${sizes.standalone.formatted}`);
+	console.log(`  Methods:      ${methodCount}`);
+	console.log(`Written to ${OUTPUT_FILE}`);
+} finally {
+	rmSync(workDir, { recursive: true, force: true });
 }
-
-function calculateTreeShakenSize(): { raw: number; gzip: number } {
-	// Simulate tree-shaking: estimate size for ~5 methods
-	const chunks = readdirSync(DIST_DIR)
-		.filter((f) => f.startsWith('chunk-') && f.endsWith('.js'))
-		.map((f) => ({
-			name: f,
-			size: getFileSize(join(DIST_DIR, f)),
-			gzip: getGzipSize(join(DIST_DIR, f)),
-		}))
-		.sort((a, b) => a.gzip - b.gzip);
-
-	if (chunks.length === 0) {
-		return { raw: 6000, gzip: 1500 };
-	}
-
-	// Take the 6 smallest chunks as representative of tree-shaken bundle
-	const selectedChunks = chunks.slice(0, Math.min(6, chunks.length));
-
-	const raw = selectedChunks.reduce((sum, c) => sum + c.size, 0);
-	const gzip = selectedChunks.reduce((sum, c) => sum + c.gzip, 0);
-
-	return { raw, gzip };
-}
-
-function calculateStandaloneFnSize(): { raw: number; gzip: number } {
-	// Get average size of standalone method files
-	const methodsDir = join(DIST_DIR, 'methods');
-	const methods = readdirSync(methodsDir)
-		.filter((f) => f.endsWith('.js') && f !== 'index.js')
-		.slice(0, 10);
-
-	let totalRaw = 0;
-	let totalGzip = 0;
-
-	for (const method of methods) {
-		const path = join(methodsDir, method);
-		totalRaw += getFileSize(path);
-		totalGzip += getGzipSize(path);
-	}
-
-	return {
-		raw: Math.round(totalRaw / methods.length),
-		gzip: Math.round(totalGzip / methods.length),
-	};
-}
-
-function countMethods(): number {
-	try {
-		const methodsJson = readFileSync('docs/.vitepress/theme/data/methods.json', 'utf-8');
-		const methods = JSON.parse(methodsJson);
-		return Array.isArray(methods) ? methods.length : Object.keys(methods).length;
-	} catch {
-		return 170;
-	}
-}
-
-const fullLib = calculateFullLibrarySize();
-const treeshaken = calculateTreeShakenSize();
-const standalone = calculateStandaloneFnSize();
-const methodCount = countMethods();
-
-const sizes = {
-	generatedAt: new Date().toISOString(),
-	methodCount,
-	full: {
-		raw: fullLib.raw,
-		gzip: fullLib.gzip,
-		formatted: formatBytes(fullLib.gzip),
-	},
-	treeshaken: {
-		raw: treeshaken.raw,
-		gzip: treeshaken.gzip,
-		formatted: formatBytes(treeshaken.gzip),
-	},
-	standalone: {
-		raw: standalone.raw,
-		gzip: standalone.gzip,
-		formatted: `~${formatBytes(standalone.gzip)}`,
-	},
-};
-
-writeFileSync(OUTPUT_FILE, JSON.stringify(sizes, null, '\t') + '\n');
-
-console.log('Bundle sizes calculated:');
-console.log(`  Full library: ${sizes.full.formatted} (gzip)`);
-console.log(`  Tree-shaken:  ${sizes.treeshaken.formatted} (gzip)`);
-console.log(`  Standalone:   ${sizes.standalone.formatted} (gzip)`);
-console.log(`  Methods:      ${methodCount}`);
-console.log(`Written to ${OUTPUT_FILE}`);
