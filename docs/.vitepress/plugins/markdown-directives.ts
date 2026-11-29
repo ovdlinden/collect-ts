@@ -1,4 +1,6 @@
 import type { MarkdownRenderer } from 'vitepress';
+import { COMPILER_VERSION } from './types/probe.ts';
+import { chainTypes, splitSample } from './types/sample.ts';
 
 /**
  * collect-ts directives: one markdown file, two readings.
@@ -7,7 +9,9 @@ import type { MarkdownRenderer } from 'vitepress';
  * comments of the form `<!-- ct:name args -->` upgrade the block right after
  * them into a design system component. On GitHub the plain block shows instead.
  *
- *   ct:hero                  the next h1, its paragraphs and the ordered list after them → Hero
+ *   ct:hero                  the next h1, its paragraphs, the ordered list after them and an
+ *                            optional ```ts chain, one call per line, with its setup above
+ *                            `// ---cut---` → Hero; the compiler supplies the chain's types
  *   ct:label Text            the next h2 gets a section label (home page)
  *   ct:cards                 the next two-column table → CardGrid; a link in the first cell links the card
  *   ct:stats                 the next two-column table (value, what it measures) → StatRow
@@ -143,9 +147,21 @@ export function directivesPlugin(md: MarkdownRenderer): void {
 					for (let j = k; j <= end; j++) if (tokens[j].type === 'inline') ideas.push(inlineHtml(tokens[j]));
 					k = end + 1;
 				}
+				let chainAttr = '';
+				if (tokens[k]?.type === 'fence') {
+					const { prelude, code } = splitSample(tokens[k].content);
+					const lines = code
+						.split('\n')
+						.map((l: string) => l.trim())
+						.filter(Boolean);
+					if (!lines[0]?.startsWith('collect(') || lines.slice(1).some((l: string) => !l.startsWith('.')))
+						fail('the ct:hero chain is collect(…) and then one .call() per line');
+					chainAttr = ` :chain=${bind(chainTypes(prelude.replace(/^.*---cut---.*$/m, ''), lines))} compiler="${COMPILER_VERSION}"`;
+					k++;
+				}
 				spanEnd = k - 1;
 				const ideaAttr = ideas.length ? ` :ideas=${bind(ideas)}` : '';
-				return [htmlBlock(`<Hero title="${esc(title)}"${ideaAttr}>\n${lead.join('\n')}\n</Hero>`)];
+				return [htmlBlock(`<Hero title="${esc(title)}"${ideaAttr}${chainAttr}>\n${lead.join('\n')}\n</Hero>`)];
 			},
 			label(args, at) {
 				if (tokens[at]?.tag !== 'h2') fail('ct:label goes right before an h2');

@@ -14,6 +14,21 @@ Chain the methods you know from Laravel. Keys, paths and item types follow every
 2. **Typed all the way.** Paths like `'address.city'` are checked against your items, and every step knows the type it returns.
 3. **Only what you call.** The bundler plugin ships the methods your code uses and leaves out the rest.
 
+```ts
+interface User {
+  name: string
+  email: string
+  active: boolean
+  address: { city: string }
+}
+declare const users: User[]
+// ---cut---
+collect(users)
+  .where('active', true)
+  .pluck('email')
+  .first()
+```
+
 <!-- ct:label From arrays -->
 
 ## Say what you want, not how to loop
@@ -68,7 +83,7 @@ A lazy collection runs the chain one item at a time and stops as soon as the res
 
 <!-- ct:replace <LazyReadout /> -->
 
-In the benchmarks, taking 10 items from 1,000,000 runs thousands of times as often lazily as eagerly.
+The eager chain filters all 1,000,000 users before it takes ten. The lazy chain reads users until ten have passed every step. In the benchmarks, that runs thousands of times as often.
 
 [Performance](/guide/performance) has every measurement, including the ones where plain arrays win.
 

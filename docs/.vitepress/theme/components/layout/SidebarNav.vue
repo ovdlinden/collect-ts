@@ -19,6 +19,7 @@ const { isActive } = useActive();
 						class="ct-rail-stop group flex items-center justify-between gap-3 py-[0.3125rem] pl-6 pr-2 rounded-md text-[0.9375rem] leading-snug no-underline transition-colors"
 						:class="isActive(item.link) ? 'text-ink font-semibold' : 'text-ink-muted hover:text-ink'"
 					>
+						<span class="ct-rail-dot" aria-hidden="true" />
 						<span>{{ item.text }}</span>
 						<span v-if="item.count" class="text-xs font-medium tabular-nums text-ink-tertiary">{{ item.count }}</span>
 					</a>
@@ -45,8 +46,7 @@ const { isActive } = useActive();
 .ct-rail-stop {
 	position: relative;
 }
-.ct-rail-stop::before {
-	content: '';
+.ct-rail-dot {
 	position: absolute;
 	left: 0.1875rem;
 	top: 50%;
@@ -58,11 +58,13 @@ const { isActive } = useActive();
 	box-shadow: inset 0 0 0 1.5px var(--ct-ink-tertiary);
 	transition: box-shadow 150ms var(--ease-out), background-color 150ms var(--ease-out);
 }
-.ct-rail-stop:hover::before {
+.ct-rail-stop:hover .ct-rail-dot {
 	box-shadow: inset 0 0 0 1.5px var(--ct-ink-muted);
 }
-.ct-rail-stop[aria-current='page']::before {
+/* The page you are on. On a page change this stop slides to the new page (composables/viewTransitions.ts). */
+.ct-rail-stop[aria-current='page'] .ct-rail-dot {
 	background: var(--ct-accent);
 	box-shadow: 0 0 0 3px var(--ct-accent-soft);
+	view-transition-name: ct-rail-current;
 }
 </style>

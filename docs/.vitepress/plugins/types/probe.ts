@@ -1,0 +1,221 @@
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { getTokenAtPosition, type Node, SyntaxKind } from 'typescript/unstable/ast';
+import {
+	API,
+	type Checker,
+	type Project,
+	type Signature,
+	SymbolFlags,
+	type Symbol as TsSymbol,
+} from 'typescript/unstable/sync';
+
+/**
+ * Asks the TypeScript 7 compiler about a code sample, through its native API.
+ *
+ * Every sample is a file in one virtual project next to the docs, so
+ * `collect-ts` resolves to the built package exactly as it does for a reader.
+ * The compiler runs as one tsgo process for the whole build; each sample is a
+ * file change on it, which takes about a millisecond.
+ */
+
+/** The compiler's version, for pages that say where their types come from. */
+export const COMPILER_VERSION: string = createRequire(import.meta.url)('typescript/package.json').version;
+
+const DIR = fileURLToPath(new URL('../../.types/', import.meta.url));
+const CONFIG = `${DIR}tsconfig.json`;
+
+/** Samples see the library's exports without importing them, like the playground. */
+export const HEADER = "import { collect, Collection, LazyCollection } from 'collect-ts';\n";
+
+const files = new Map<string, string>([
+	[
+		CONFIG,
+		JSON.stringify({
+			compilerOptions: {
+				strict: true,
+				target: 'es2023',
+				lib: ['es2023'],
+				module: 'esnext',
+				moduleResolution: 'bundler',
+				noEmit: true,
+				skipLibCheck: true,
+				noUnusedLocals: false,
+			},
+			include: ['*.ts'],
+		}),
+	],
+]);
+
+const inDir = (path: string) => path.replace(/\/$/, '') === DIR.replace(/\/$/, '');
+
+let api: API | undefined;
+let project: Project | undefined;
+
+function connect(): API {
+	if (api) return api;
+	api = new API({
+		cwd: DIR,
+		fs: {
+			readFile: (f) => files.get(f),
+			fileExists: (f) => (files.has(f) ? true : undefined),
+			directoryExists: (d) => (inDir(d) ? true : undefined),
+			getAccessibleEntries: (d) =>
+				inDir(d) ? { files: [...files.keys()].map((f) => f.slice(DIR.length)), directories: [] } : undefined,
+		},
+	});
+	project = api.updateSnapshot({ openProjects: [CONFIG] }).getProject(CONFIG);
+	process.once('exit', close);
+	return api;
+}
+
+/** Stops the compiler process. The build calls it when it ends, so the process can exit. */
+export function close(): void {
+	api?.close();
+	api = undefined;
+	project = undefined;
+}
+
+let serial = 0;
+
+/** Compiles `source` as a fresh file and hands the project and the file to `read`. */
+export function withFile<R>(source: string, read: (project: Project, file: string) => R): R {
+	const client = connect();
+	const file = `${DIR}sample-${++serial}.ts`;
+	files.set(file, source);
+	try {
+		project = client.updateSnapshot({ fileChanges: { created: [file] } }).getProject(CONFIG);
+		if (!project) throw new Error('[docs] the TypeScript project for code samples did not load');
+		return read(project, file);
+	} finally {
+		files.delete(file);
+	}
+}
+
+/**
+ * The type as the reader should see it. A list's kind is the default, so
+ * `Collection<User, "array">` reads as the equivalent `Collection<User>`.
+ * `collect()` returns a `ProxiedCollection`: a `Collection` that also takes
+ * higher-order calls like `users.map.name`. It reads as the `Collection` it is.
+ */
+export function tidy(type: string): string {
+	return type.replace(/, "array">/g, '>').replace(/\bProxied(Collection|LazyCollection)</g, '$1<');
+}
+
+const typeOf = (checker: Checker, symbol: TsSymbol) => {
+	const type = checker.getTypeOfSymbol(symbol);
+	return type ? tidy(checker.typeToString(type)) : 'unknown';
+};
+
+function isOptional(project: Project, parameter: TsSymbol): boolean {
+	const node = parameter.valueDeclaration?.resolve(project) as
+		| (Node & { questionToken?: unknown; initializer?: unknown; dotDotDotToken?: unknown })
+		| undefined;
+	return Boolean(node?.questionToken || node?.initializer);
+}
+
+function signatureText(project: Project, name: string, signature: Signature): string {
+	const checker = project.checker;
+	const parameters = signature
+		.getParameters()
+		.map((p) => `${p.name}${isOptional(project, p) ? '?' : ''}: ${typeOf(checker, p)}`)
+		.join(', ');
+	const returns = checker.getReturnTypeOfSignature(signature);
+	return `${name}(${parameters}): ${returns ? tidy(checker.typeToString(returns)) : 'void'}`;
+}
+
+const KIND: [SymbolFlags, string][] = [
+	[SymbolFlags.Interface, 'interface'],
+	[SymbolFlags.TypeAlias, 'type'],
+	[SymbolFlags.Class, 'class'],
+	[SymbolFlags.Method, 'method'],
+	[SymbolFlags.Function, 'function'],
+	[SymbolFlags.Property, 'property'],
+	[SymbolFlags.BlockScopedVariable, 'const'],
+	[SymbolFlags.FunctionScopedVariable, 'parameter'],
+	[SymbolFlags.Alias, 'import'],
+];
+
+export interface Hover {
+	start: number;
+	end: number;
+	/** What the compiler knows here, written as a declaration: `const emails: string[]` */
+	text: string;
+}
+
+/**
+ * What the compiler says about the identifier at `position`: a call shows the
+ * signature it resolved to, anything else its name and type.
+ */
+export function hoverAt(project: Project, file: string, position: number): Hover | undefined {
+	const checker = project.checker;
+	const sourceFile = project.program.getSourceFile(file);
+	if (!sourceFile) return undefined;
+	const token = getTokenAtPosition(sourceFile, position);
+	if (token.kind !== SyntaxKind.Identifier) return undefined;
+	const symbol = checker.getSymbolAtPosition(file, position);
+	if (!symbol) return undefined;
+
+	const name = (token as Node & { text: string }).text;
+	const span = { start: token.end - name.length, end: token.end };
+
+	const parent = token.parent as Node & { name?: Node; expression?: Node };
+	const access = parent?.kind === SyntaxKind.PropertyAccessExpression && parent.name === token ? parent : token;
+	const call = access.parent as Node & { expression?: Node };
+	if (call?.kind === SyntaxKind.CallExpression && call.expression === access) {
+		const signature = checker.getResolvedSignature(call);
+		if (signature) return { ...span, text: signatureText(project, name, signature) };
+	}
+
+	const kind = KIND.find(([flag]) => symbol.flags & flag)?.[1];
+	if (kind === 'interface' || kind === 'type' || kind === 'class') return { ...span, text: `${kind} ${name}` };
+	if (kind === 'import') return undefined;
+	const type = checker.getTypeAtPosition(file, position);
+	const shown = type ? tidy(checker.typeToString(type)) : 'unknown';
+	return {
+		...span,
+		text:
+			kind === 'property' || kind === 'method' ? `${kind} ${name}: ${shown}` : `${kind ?? 'const'} ${name}: ${shown}`,
+	};
+}
+
+/** Every identifier in `source` from `from` on that the compiler can say something about. */
+export function hoversIn(project: Project, file: string, source: string, from: number): Hover[] {
+	const hovers: Hover[] = [];
+	const seen = new Set<number>();
+	for (const match of source.slice(from).matchAll(/[A-Za-z_$][\w$]*/g)) {
+		const position = from + (match.index ?? 0);
+		const before = source[position - 1];
+		if (before === "'" || before === '"' || before === '`') continue;
+		const hover = hoverAt(project, file, position);
+		if (hover && !seen.has(hover.start)) {
+			seen.add(hover.start);
+			hovers.push(hover);
+		}
+	}
+	return hovers;
+}
+
+export interface Problem {
+	start: number;
+	end: number;
+	code: number;
+	message: string;
+}
+
+/** The compiler's errors in the file, syntax and types. */
+export function problemsIn(project: Project, file: string): Problem[] {
+	const flatten = (d: { text: string; messageChain?: readonly { text: string; messageChain?: unknown }[] }): string =>
+		[d.text, ...(d.messageChain ?? []).map((m) => flatten(m as typeof d))].join(' ');
+	return [...project.program.getSyntacticDiagnostics(file), ...project.program.getSemanticDiagnostics(file)].map(
+		(d) => ({ start: d.pos, end: d.end, code: d.code, message: tidy(flatten(d)) }),
+	);
+}
+
+/** Completions the editor offers at `position`, in the order it lists them. */
+export function completionsAt(project: Project, file: string, position: number): string[] {
+	const info = project.checker.getCompletionsAtPosition(file, position);
+	return [...(info?.entries ?? [])]
+		.sort((a, b) => (a.sortText ?? '').localeCompare(b.sortText ?? '') || a.name.localeCompare(b.name))
+		.map((e) => e.name);
+}

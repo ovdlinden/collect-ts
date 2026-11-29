@@ -623,3 +623,38 @@ div[class*='language-'] .line.diff.remove {
 	padding: 0;
 	font-size: 0.875rem;
 }
+
+/* Types from the compiler (plugins/types). The hover itself is components/TypeTip.vue. */
+
+/* `// ^?`: the type of what the caret points at, printed under the line. */
+div[class*='language-'] .line.ct-query {
+	color: var(--ct-ink-muted);
+}
+.ct-query-caret {
+	color: var(--ct-accent-ink);
+	font-weight: 600;
+}
+
+/* A line marked `// [!code error]` and the compiler's error under it. */
+div[class*='language-'] .line.highlighted.error,
+div[class*='language-'] .line.ct-problem {
+	background: var(--ct-negative-soft);
+	/* Out to both edges of the block, past the room the code keeps for the copy button */
+	margin: 0 -3.625rem 0 -1.125rem;
+	padding: 0 3.625rem 0 1.125rem;
+}
+div[class*='language-'] .line.ct-problem {
+	padding-bottom: 0.375rem;
+	font-size: 0.8125rem;
+	color: var(--ct-negative-ink);
+	white-space: pre-wrap;
+}
+.ct-problem-code {
+	font-weight: 650;
+}
+.ct-wrong {
+	text-decoration: underline wavy var(--ct-negative);
+	text-decoration-skip-ink: none;
+	text-underline-offset: 0.25em;
+	text-decoration-thickness: 1px;
+}

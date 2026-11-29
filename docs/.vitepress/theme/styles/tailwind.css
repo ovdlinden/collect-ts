@@ -142,3 +142,39 @@
 	color: var(--ct-ink-muted);
 }
 
+
+/*
+ * View transitions (composables/viewTransitions.ts). A page change crossfades
+ * quickly: the old page leaves faster than the new one arrives. The filled stop
+ * on the sidebar rail is its own layer, so it slides to the page you opened.
+ * The theme switch fades the new colors in over the old ones.
+ */
+::view-transition-group(*) {
+	animation-duration: 180ms;
+	animation-timing-function: var(--ease-out);
+}
+::view-transition-old(root) {
+	animation: 90ms var(--ease-out) both ct-fade-out;
+}
+::view-transition-new(root) {
+	animation: 160ms var(--ease-out) both ct-fade-in;
+}
+::view-transition-group(ct-rail-current) {
+	animation-duration: 240ms;
+}
+:root[data-transition='theme']::view-transition-old(root) {
+	animation: none;
+}
+:root[data-transition='theme']::view-transition-new(root) {
+	animation: 220ms var(--ease-out) both ct-fade-in;
+}
+@keyframes ct-fade-in {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes ct-fade-out {
+	to {
+		opacity: 0;
+	}
+}

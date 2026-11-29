@@ -66,4 +66,15 @@ collect([3, 1, 2]).sort().all()
 
 ## Motion
 
-Things move only in answer to you: a hover, a click, a dialog opening. One ease-out curve and 150 to 180 milliseconds for everything. Nothing animates layout, and reduced motion turns transitions off.
+Motion is gated by how often you see it. What you do constantly does not wait for an animation; what you see once may take a few seconds to explain something.
+
+| How often | Example | Motion |
+| --- | --- | --- |
+| Constantly | Search, keyboard shortcuts | None |
+| Many times a visit | Hover, a type on hover, the contents marker | 120 to 180 milliseconds, opacity and a 2px shift at most |
+| Every page change | Changing pages, switching the theme | A crossfade of 90 to 220 milliseconds; the filled stop on the rail slides to the new page |
+| Once | The home page chain, the lazy rails | Up to about three seconds, once, when it comes into view, never looping |
+
+One ease-out curve, `--ease-out`, for everything. Exits are faster than entrances. Nothing animates layout. Reduced motion keeps color and opacity changes and drops movement; the explanations show their final state.
+
+Page changes and the theme switch are view transitions, popups sit in the top layer with anchor positioning, and entrances use `@starting-style`. Browsers without them get the same pages without the motion.

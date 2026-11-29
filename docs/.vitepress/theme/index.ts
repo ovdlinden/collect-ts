@@ -24,9 +24,11 @@ import SectionHead from './components/ds/SectionHead.vue';
 import Stat from './components/ds/Stat.vue';
 import StatRow from './components/ds/StatRow.vue';
 import Tone from './components/ds/Tone.vue';
+import TypeChain from './components/ds/TypeChain.vue';
 import MethodIndex from './components/MethodIndex.vue';
 import PlaygroundBlock from './components/PlaygroundBlock.vue';
 import { provideSharedMonaco } from './composables/useSharedMonaco.ts';
+import { viewTransitions } from './composables/viewTransitions.ts';
 import Layout from './Layout.vue';
 
 // Heavy, page-specific parts load on their own, so pages without them don't download them.
@@ -45,7 +47,8 @@ const DsComponents = defineAsyncComponent(() => import('./components/ds/showcase
  */
 export default {
 	Layout,
-	enhanceApp({ app }) {
+	enhanceApp({ app, router }) {
+		viewTransitions(router);
 		const components = {
 			BenchmarkSpeedup,
 			BenchTable,
@@ -71,6 +74,7 @@ export default {
 			Stat,
 			StatRow,
 			Tone,
+			TypeChain,
 		};
 		for (const [name, component] of Object.entries(components)) app.component(name, component);
 	},

@@ -5,8 +5,10 @@ const OUTPUT_CONTINUATION = /^\s*\/\/ ?(.*)$/;
 
 export interface LiveExample {
 	lang: string;
-	/** The code without its `// →` output lines */
+	/** The code without its `// →` output lines, as the editor runs it */
 	code: string;
+	/** The code as the page shows it, with any `// ^?` type queries */
+	shown: string;
 	/** The output written under the code, one entry per line */
 	expected: string[];
 }
@@ -32,8 +34,13 @@ export function parseLiveExample(info: string, content: string): LiveExample | n
 		expected.push(continuation[1]);
 	}
 
-	const code = lines.slice(0, start).join('\n').replace(/\s+$/, '');
-	return code.trim() ? { lang, code, expected } : null;
+	const shown = lines.slice(0, start).join('\n').replace(/\s+$/, '');
+	// `// ^?` lines ask the compiler for a type (plugins/types); the editor gets the program without them
+	const code = shown
+		.split('\n')
+		.filter((line) => !/^\s*\/\/\s*\^\?\s*$/.test(line))
+		.join('\n');
+	return code.trim() ? { lang, code, shown, expected } : null;
 }
 
 function escapeAttribute(value: string): string {
@@ -59,7 +66,7 @@ export function playgroundPlugin(md: MarkdownIt): void {
 		if (!example) return fence(tokens, idx, options, env, self);
 
 		// The block renders its output itself, below the code
-		token.content = `${example.code}\n`;
+		token.content = `${example.shown}\n`;
 		const html = fence(tokens, idx, options, env, self);
 
 		const code = escapeAttribute(example.code);

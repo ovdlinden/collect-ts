@@ -10,6 +10,8 @@ import { directivesPlugin } from './plugins/markdown-directives.ts';
 import { playgroundPlugin } from './plugins/markdown-playground.ts';
 import { transformerOutputLines } from './plugins/shiki-output.ts';
 import { tokensCssPlugin } from './plugins/tokens-css.ts';
+import { close as closeTypes } from './plugins/types/probe.ts';
+import { transformerTypes } from './plugins/types/shiki-types.ts';
 import { relayDark, relayLight } from './theme/shiki.ts';
 import type { NavGroup, ThemeConfig } from './theme/site.ts';
 
@@ -112,6 +114,7 @@ export default defineConfigWithTheme<ThemeConfig>({
 	},
 
 	buildEnd({ outDir }) {
+		closeTypes();
 		for (const [from, to] of Object.entries(REDIRECTS)) {
 			const file = join(outDir, from.endsWith('/') ? `${from}index.html` : `${from}.html`);
 			mkdirSync(dirname(file), { recursive: true });
@@ -128,7 +131,7 @@ export default defineConfigWithTheme<ThemeConfig>({
 			md.use(playgroundPlugin);
 			md.use(directivesPlugin);
 		},
-		codeTransformers: [transformerOutputLines()],
+		codeTransformers: [transformerOutputLines(), transformerTypes()],
 		theme: { light: relayLight, dark: relayDark },
 		lineNumbers: false,
 	},

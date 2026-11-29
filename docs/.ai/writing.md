@@ -34,7 +34,13 @@ Keep pages under about 300 lines. Split a page that runs longer.
 - Examples are TypeScript (` ```ts `) and end with `// → result` on the last lines. The site makes them editable and runnable, and `bun run docs:examples` checks every result. Write the real result.
 - A block that cannot run on its own (imports from other modules, config files, signatures) is ` ```ts static `.
 - Use realistic data: users, orders, products, with names and numbers a reader can follow. Keep examples to ten lines or fewer.
-- No comments inside code blocks except `// →` results. Explain in the prose.
+- No comments inside code blocks except `// →` results and `// ^?` type queries. Explain in the prose.
+- Every TypeScript block is compiled with TypeScript 7 when the site builds. One that compiles shows the type of every name on hover; one that doesn't shows plain. `bun run docs:types` lists the plain ones.
+- Mark a block ` ```ts types ` when the page is about its types. It must compile as written, or the build fails. Inside it:
+  - `//    ^?` under a line prints the type of what the caret points at.
+  - A line ending in `// [!code error]` must fail to compile; the site prints the compiler's error under it.
+  - Lines above `// ---cut---` are compiled but not shown on the site. Use them for declarations the example needs, such as `declare const users: User[]`.
+- Never write a type by hand in prose or a table when a `^?` can show it.
 - Every fence has a language.
 - Numbers about speed or size come from data, never typed by hand: `<BundleSizeInline />`, `<BenchmarkSpeedup />`, `<!-- ct:bench -->`, `<!-- ct:sizes -->`.
 
@@ -44,7 +50,7 @@ An HTML comment before a block upgrades it on the site. On GitHub the block belo
 
 | Directive | Takes the next | Becomes |
 | --- | --- | --- |
-| `ct:hero` | h1, its paragraphs and an ordered list of ideas | The home page opening |
+| `ct:hero` | h1, its paragraphs, an ordered list of ideas and a ` ```ts ` chain (setup above `// ---cut---`, then `collect(…)` and one call per line) | The home page opening, with the chain's types from the compiler |
 | `ct:label Text` | h2 | A section label above it (home page) |
 | `ct:cards` | two-column table: title, text; a link in the title links the card | A grid of cards |
 | `ct:stats` | two-column table: value, what it counts | A row of numbers |

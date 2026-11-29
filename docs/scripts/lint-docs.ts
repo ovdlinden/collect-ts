@@ -77,9 +77,9 @@ function lintMarkdown(file: string, text: string): void {
 
 		if (fence) {
 			if (PASSTHROUGH_LANGS.has(fence.lang)) return;
-			// Only `// →` results, and their continuation lines, may be comments.
+			// Only `// →` results and their continuation lines, and `// ^?` type queries, may be comments.
 			const code = line.replace(/\b[a-z][\w+.-]*:\/\/\S+/gi, '');
-			if (/\/\/(?!\s*(\[!code|→|\.{3}|…)|\s+[\w[\]{}'"(-])/.test(code) && !/→/.test(code))
+			if (/\/\/(?!\s*(\[!code|→|\.{3}|…|\^\?)|\s+[\w[\]{}'"(-])/.test(code) && !/→/.test(code))
 				add(file, n, 'comment inside a code fence (explain it in the prose)');
 			return;
 		}

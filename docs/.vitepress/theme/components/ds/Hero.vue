@@ -1,28 +1,21 @@
 <script setup lang="ts">
 import { withBase } from 'vitepress';
 import InstallTabs from './InstallTabs.vue';
-import Rail from './Rail.vue';
+import TypeChain from './TypeChain.vue';
 
 /**
  * The home page's opening: the title, what collect-ts is, how to install it,
- * and the chain as a rail beside it. `ideas` are the page's three ideas, set
- * under the opening. Made by `<!-- ct:hero -->` from the page's h1, its
- * paragraphs and the ordered list after them.
+ * and a chain beside it with the type after every call, from the compiler.
+ * `ideas` are the page's three ideas, set under the opening. Made by
+ * `<!-- ct:hero -->` from the page's h1, its paragraphs, the ordered list
+ * after them and the chain's code block.
  */
-defineProps<{ title: string; ideas?: string[] }>();
-
-const eager = [
-	{ code: 'collect(users)', count: '1,000,000' },
-	{ code: ".where('active', true)", count: '412,008' },
-	{ code: ".pluck('email')", count: '412,008' },
-	{ code: '.take(10)', count: '10' },
-];
-const lazy = [
-	{ code: 'collect(users).lazy()', count: '24' },
-	{ code: ".where('active', true)", count: '10' },
-	{ code: ".pluck('email')", count: '10' },
-	{ code: '.take(10)', count: '10' },
-];
+defineProps<{
+	title: string;
+	ideas?: string[];
+	chain?: { code: string; type: string; completions?: string[] }[];
+	compiler?: string;
+}>();
 </script>
 
 <template>
@@ -41,10 +34,7 @@ const lazy = [
 					>Read the quick start</a>
 				</div>
 			</div>
-			<div class="ct-panel min-w-0 p-6 sm:p-7 flex flex-col gap-7">
-				<Rail :steps="eager" mode="eager" title="reads every item" />
-				<Rail :steps="lazy" mode="lazy" title="stops at ten" note="Items reaching each step, for 1,000,000 users of whom 41% are active." />
-			</div>
+			<TypeChain v-if="chain?.length" :steps="chain" :compiler="compiler" class="min-w-0" />
 		</div>
 		<ul v-if="ideas?.length" class="list-none m-0 mt-16 lg:mt-24 p-0 grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-8">
 			<li v-for="(idea, i) in ideas" :key="i" class="ct-idea border-t border-line pt-5 text-[1.0625rem] leading-[1.55] text-ink-muted text-pretty" v-html="idea" />

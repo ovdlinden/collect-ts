@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useData, withBase } from 'vitepress';
 import { onMounted, ref } from 'vue';
+import { crossfade } from '../../composables/viewTransitions.ts';
 import { type ThemeConfig, useActive } from '../../site.ts';
 import CollectMark from './CollectMark.vue';
 
@@ -22,7 +23,7 @@ function openSearch() {
 </script>
 
 <template>
-	<header class="sticky top-0 z-50 h-[var(--ct-header)] border-b border-line bg-surface/85 backdrop-blur-xl backdrop-saturate-150">
+	<header class="sticky top-0 z-50 [view-transition-name:ct-header] h-[var(--ct-header)] border-b border-line bg-surface/85 backdrop-blur-xl backdrop-saturate-150">
 		<div class="ct-container h-full flex items-center gap-6">
 			<a :href="withBase('/')" class="flex items-center gap-2.5 text-ink no-underline shrink-0 hover:opacity-75 transition-opacity">
 				<CollectMark :size="24" />
@@ -69,7 +70,7 @@ function openSearch() {
 					type="button"
 					class="size-9 grid place-items-center rounded-full text-ink-muted hover:text-ink hover:bg-fill transition-colors"
 					:aria-label="isDark ? 'Switch to light theme' : 'Switch to dark theme'"
-					@click="isDark = !isDark"
+					@click="crossfade(() => (isDark = !isDark))"
 				>
 					<svg v-if="isDark" class="size-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
 						<circle cx="12" cy="12" r="4.5" />

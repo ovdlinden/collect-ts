@@ -86,6 +86,7 @@
 		"bench:check": "bun scripts/check-benchmark-freshness.ts",
 		"generate:plugin": "bun scripts/generate-plugin-methods.ts",
 		"docs:examples": "bun scripts/docs/check-examples.ts",
+		"docs:types": "node docs/scripts/check-types.ts",
 		"docs:generate": "tsdown && bun run docs:guides && bun run docs:search && bun run build:sizes"
 	},
 	"keywords": [

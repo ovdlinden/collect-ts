@@ -11,6 +11,7 @@ import { type ThemeConfig, useActive } from './site.ts';
 
 // The search dialog and its index load on the first ⌘K or click.
 const SearchProvider = defineAsyncComponent(() => import('./components/SearchProvider.vue'));
+const TypeTip = defineAsyncComponent(() => import('./components/TypeTip.vue'));
 
 /*
  * Three page shapes, picked by `layout` in a page's frontmatter:
@@ -115,6 +116,7 @@ watch(menuOpen, (open) => {
 
 		<SiteFooter v-if="layout !== 'full'" />
 		<SearchProvider />
+		<TypeTip />
 	</div>
 </template>
 

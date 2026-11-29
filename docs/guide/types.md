@@ -5,13 +5,15 @@ description: How collect-ts infers types from your data, catches wrong keys at c
 
 # Types
 
-collect-ts reads the types from your data and carries them through every call, so you write no annotations. A wrong key becomes a compile error instead of a column of `undefined` in production.
+collect-ts reads the types from your data and carries them through every call, so you write no annotations. Every type on this page comes from the TypeScript compiler, run on each sample when the site builds.
 
 ## A typo in a key is a compile error
 
 In plain JavaScript, `users.map(u => u.emial)` returns a list of `undefined` and nobody notices until a field shows up blank. With a typed source, `pluck` only accepts keys that exist on the item.
 
-```ts static
+```ts types
+declare function fetchUsers(): Promise<User[]>
+// ---cut---
 interface User {
   id: number
   name: string
@@ -19,12 +21,12 @@ interface User {
   age: number
 }
 
-const users: User[] = await fetchUsers()
+const users = await fetchUsers()
 
 collect(users).pluck('emial') // [!code error]
 ```
 
-TypeScript reports that `'emial'` is not one of `'id' | 'name' | 'email'`. Rename a property in the interface and every `pluck` that uses the old name stops compiling.
+The error under the line is the one your editor shows. Rename a property in the interface and every `pluck` that uses the old name stops compiling.
 
 `pluck` and `value` check their keys today. Other methods that take a key, such as `where`, `sortBy`, `groupBy` and `sum`, accept any string. When you want the compiler to check the field there, pass a callback: `sortBy(u => u.name)`.
 
@@ -32,31 +34,36 @@ TypeScript reports that `'emial'` is not one of `'id' | 'name' | 'email'`. Renam
 
 The compiler tracks the item type through each step. You start with users and end with strings, without writing a type.
 
-```ts static
+```ts types
+declare const users: { name: string; email: string; age: number }[]
+// ---cut---
 const emails = collect(users)
   .filter(u => u.age >= 18)
   .pluck('email')
+//  ^?
   .unique()
   .all()
+//  ^?
 ```
 
-`emails` is `string[]`. After `pluck`, the items are strings, so the editor no longer offers user fields. `all()` returns a plain array, not a collection.
+After `pluck`, the items are strings, so the editor no longer offers user fields. `all()` returns a plain array, not a collection.
 
 Dot paths into nested objects work the same way, up to six levels deep. A typo anywhere in the path is a compile error.
 
-```ts static
+```ts types
+declare const orders: Order[]
+// ---cut---
 interface Order {
   customer: { address: { city: string } }
 }
 
-collect(orders).pluck('customer.address.city').all()
+const cities = collect(orders).pluck('customer.address.city').all()
+//    ^?
 ```
-
-The result is `string[]`.
 
 ## Each method returns its exact type
 
-Hover over any call to see what it returns. A few common ones, for a collection of `T`:
+Every code sample on this page is compiled when the site builds: hover over a name to see its type. A few common results, for a collection of `T`:
 
 | Call | Type |
 | --- | --- |
@@ -72,30 +79,39 @@ Hover over any call to see what it returns. A few common ones, for a collection 
 
 ## Type guards narrow a union
 
-A collection of mixed values keeps the union: `collect([1, 'two', 3])` is a collection of `number | string`. Pass a type guard to `filter` and the result holds only the narrowed type.
+A collection of mixed values keeps the union: `collect([1, 'two', 3])` is a collection of `number | string`. Filter it with a check the compiler understands and the result holds only the narrowed type.
 
-```ts
+```ts types
 collect([1, 'two', 3])
-  .filter((x): x is number => typeof x === 'number')
+  .filter((x) => typeof x === 'number')
   .all()
+//  ^?
 // → [1, 3]
 ```
 
-The result is `number[]`. Since TypeScript 5.5, the compiler also infers the guard from a plain `x => typeof x === 'number'`. `reject`, `first`, `last`, `sole`, `firstOrFail` and `partition` narrow the same way, and `partition` narrows both halves.
+Since TypeScript 5.5, the compiler infers the guard from a plain `x => typeof x === 'number'`. For checks it can't infer, write the guard yourself: `(x): x is number => ...`. `reject`, `first`, `last`, `sole`, `firstOrFail` and `partition` narrow the same way, and `partition` narrows both halves.
 
-`filter()` without a callback removes `null`, `undefined`, `false`, `0` and `''` at runtime, but its type stays the same. Write the guard when you need the narrower type: `filter((x): x is number => x !== null)`.
+`filter()` without a callback removes `null`, `undefined`, `false`, `0` and `''` at runtime, but its type stays the same:
+
+```ts types
+const names = collect(['Ada', null, 'Grace']).filter().all()
+//    ^?
+```
+
+Write the guard when you need the narrower type: `filter((x): x is string => x !== null)`.
 
 ## `as const` keeps literal values
 
 Without `as const`, an array of strings is typed `string[]`. With it, the collection keeps the exact values as a union.
 
-```ts static
+```ts types
 const statuses = collect(['pending', 'active', 'done'] as const)
 
 const first = statuses.first()
+//    ^?
 ```
 
-`first` is `'pending' | 'active' | 'done' | undefined` instead of `string | undefined`. Use it when the values form a fixed set, such as statuses or roles.
+`first` is the union of the three statuses, or `undefined`, instead of `string | undefined`. Use it when the values form a fixed set, such as statuses or roles.
 
 ## Type your source data
 
@@ -107,7 +123,7 @@ Leave the results unannotated. The compiler already knows them, and an annotatio
 
 A reusable function passes its type parameter through the chain.
 
-```ts static
+```ts types
 function compact<T>(items: T[]): Collection<T> {
   return collect(items).filter(Boolean)
 }
