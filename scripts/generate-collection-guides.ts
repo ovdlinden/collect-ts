@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * Generates docs/collections/ guide pages from JSDoc.
+ * Generates the method reference, docs/reference/{category}.md, from JSDoc.
  *
  * Sources:
  * 1. src/core/api.ts - The public Collection API: every method signature and its JSDoc
@@ -35,6 +35,8 @@ interface SeeRef {
 
 interface MethodDoc {
 	name: string;
+	/** `pluck(path, key?): Collection`, from the declaration the JSDoc sits on */
+	signature?: string;
 	category: string;
 	group: string;
 	description: string;
@@ -256,9 +258,12 @@ function splitTopLevel(str: string, delimiter: string): string[] {
 	let current = '';
 	let depth = 0;
 
+	let prev = '';
 	for (const char of str) {
+		const arrow = char === '>' && prev === '=';
+		prev = char;
 		if (char === '<' || char === '(' || char === '[' || char === '{') depth++;
-		else if (char === '>' || char === ')' || char === ']' || char === '}') depth--;
+		else if (!arrow && (char === '>' || char === ')' || char === ']' || char === '}')) depth--;
 		else if (char === delimiter && depth === 0) {
 			parts.push(current.trim());
 			current = '';
@@ -276,8 +281,8 @@ function simplifyParams(params: string): string {
 
 	return collect(splitTopLevel(params, ','))
 		.map((p) => {
-			const match = p.trim().match(/^(\w+)(\?)?/);
-			return match ? match[1] + (match[2] || '') : p;
+			const match = p.trim().match(/^(\.\.\.)?_?(\w+)(\?)?/);
+			return match ? (match[1] ?? '') + match[2] + (match[3] ?? '') : p;
 		})
 		.join(', ');
 }
@@ -300,6 +305,56 @@ function extractSignaturesFromSource(source: string): Map<string, string> {
 	}
 
 	return signatures;
+}
+
+/** The declaration right after a JSDoc block, up to its `;` or body, as `name(params): Return`. */
+function declarationSignature(after: string, name: string): string | undefined {
+	const text = after.replace(/^\s*(?:static\s+|export\s+const\s+\w+\s*:.*$)?/, '');
+	if (!text.startsWith(name)) return undefined;
+	let depth = 0;
+	let end = text.length;
+	let lastSignificant = '';
+	for (let i = 0; i < text.length; i++) {
+		const ch = text[i];
+		if ('(<['.includes(ch)) depth++;
+		else if (')>]'.includes(ch) && text[i - 1] !== '=') depth--;
+		else if (ch === '{') {
+			if (depth === 0 && !':|&,'.includes(lastSignificant)) {
+				end = i;
+				break;
+			}
+			depth++;
+		} else if (ch === '}') depth--;
+		else if (ch === ';' && depth === 0) {
+			end = i;
+			break;
+		}
+		if (!/\s/.test(ch)) lastSignificant = ch;
+	}
+	const decl = text.slice(0, end).replace(/\s+/g, ' ').trim();
+	const open = decl.indexOf('(', name.length);
+	if (open < 0) return undefined;
+	let d = 0;
+	let close = -1;
+	for (let i = open; i < decl.length; i++) {
+		if (decl[i] === '(') d++;
+		else if (decl[i] === ')' && --d === 0) {
+			close = i;
+			break;
+		}
+	}
+	if (close < 0) return undefined;
+	const params = simplifyParams(decl.slice(open + 1, close));
+	const rest = decl.slice(close + 1).replace(/^\s*:\s*/, '');
+	const returns = stripGenerics(rest)
+		.replace(/\bProxied(Async)?LazyCollection\b/g, '$1LazyCollection')
+		.replace(/\bCoreCollection\b/g, 'Collection')
+		.replace(/\bS\b/g, 'T')
+		// A conditional type reads as its two outcomes: `CK extends 'array' ? T[] : Record` → `T[] | Record`
+		.replace(/^[\w.]+ extends [^?]+\?\s*(.+?)\s*:\s*(.+)$/, '$1 | $2')
+		.replace(/\s+/g, ' ')
+		.trim();
+	return `${name}(${params})${returns ? `: ${returns}` : ''}`;
 }
 
 function parseJSDoc(source: string): MethodDoc[] {
@@ -414,6 +469,7 @@ function parseJSDoc(source: string): MethodDoc[] {
 
 		methods.push({
 			name: methodName,
+			signature: declarationSignature(source.slice(jsdocEnd, jsdocEnd + 2000), methodName),
 			category,
 			group,
 			description,
@@ -471,94 +527,102 @@ function groupMethods(methods: MethodDoc[], category: string): GroupedMethods[] 
 	return result;
 }
 
+/** The first sentence of a description, on one line. */
+function firstSentence(text: string): string {
+	const flat = text.replace(/\s*\n\s*/g, ' ').trim();
+	const end = flat.search(/[.:](\s|$)/);
+	return (end < 0 ? flat : flat.slice(0, end + 1)).replace(/:$/, '.');
+}
+
+/** JSDoc examples indent chains by four spaces; the docs use two. */
+function twoSpaceIndent(code: string): string {
+	return code.replace(/^( {4})+/gm, (indent) => ' '.repeat(indent.length / 2));
+}
+
 function generateGuidePage(
 	filename: string,
 	methods: MethodDoc[],
 	categoryDescriptions: CategoryDescription[],
 	methodToFile: Map<string, string>,
+	signatures: Map<string, string>,
 ): string {
 	const title = CATEGORY_TITLES[filename] || filename.charAt(0).toUpperCase() + filename.slice(1);
-
-	// Find category description
 	const catDesc = categoryDescriptions.find((d) => d.category.toLowerCase() === title.toLowerCase());
+	const summary = (catDesc?.description ?? '').split('\n')[0].replace(/"/g, "'");
 
-	const lines: string[] = [`# ${title}`, ''];
-
-	if (catDesc) {
-		lines.push(catDesc.description, '');
-	}
-
-	lines.push(
-		'<!-- This file is auto-generated from JSDoc. Do not edit directly. -->',
-		'<!-- Run: bun run docs:guides -->',
+	const lines: string[] = [
+		'---',
+		`title: ${title}`,
+		...(summary ? [`description: "${summary}"`] : []),
+		'source: src/core/api.ts',
+		'---',
 		'',
-	);
+		'<!-- Generated from the JSDoc in src/core/api.ts by `bun run docs:guides`. Edit the JSDoc, not this file. -->',
+		'',
+		`# ${title}`,
+		'',
+	];
 
-	const grouped = groupMethods(methods, filename);
+	if (catDesc) lines.push(catDesc.description, '');
 
-	for (const { group, methods: groupMethods } of grouped) {
-		// Add group heading if named
-		if (group) {
-			lines.push(`## ${group}`, '');
-		}
+	// Every method on the page at a glance: name, what it returns, and the first sentence of its description.
+	const ordered = groupMethods(methods, filename).flatMap((g) => g.methods);
+	lines.push('<!-- ct:summary -->', '', '| Method | Returns | What it does |', '| --- | --- | --- |');
+	for (const method of ordered) {
+		const returns = method.signature?.match(/\): (.+)$/)?.[1] ?? '';
+		lines.push(
+			`| [\`${method.name}\`](#${method.name.toLowerCase()}) | ${returns ? `\`${returns.replace(/\|/g, '\\|')}\`` : ''} | ${firstSentence(method.description).replace(/\|/g, '\\|')} |`,
+		);
+	}
+	lines.push('');
 
-		for (const method of groupMethods) {
-			// Get the first code example for the playground link
-			const firstExample = method.examples.find((e) => e.code);
-			const playgroundCode = firstExample?.code || `collect([1, 2, 3]).${method.name}()`;
-			// Escape for HTML attribute: newlines to &#10;, quotes to &quot;
-			const escapedCode = playgroundCode
-				.replace(/&/g, '&amp;')
-				.replace(/"/g, '&quot;')
-				.replace(/\n/g, '&#10;')
-				.replace(/\t/g, '&#9;');
+	for (const { group, methods: items } of groupMethods(methods, filename)) {
+		if (group) lines.push(`## ${group}`, '');
 
-			// Always use ### for methods (subordinate to groups or category)
-			lines.push(`### ${method.name}() <TryInPlayground code="${escapedCode}" />`, '');
+		for (const method of items) {
+			// The directive turns the heading and everything up to the next method into a MethodEntry.
+			const signature = (method.signature ?? signatures.get(method.name))?.replace(/"/g, "'").replace(/--/g, '-');
+			lines.push(
+				signature ? `<!-- ct:method signature="${signature}" -->` : '<!-- ct:method -->',
+				'',
+				`### ${method.name}()`,
+				'',
+			);
 
-			if (method.description) {
-				lines.push(method.description, '');
-			}
+			if (method.description) lines.push(method.description, '');
 
 			for (const example of method.examples) {
-				// Add prose before code if present
-				if (example.prose) {
-					lines.push(example.prose, '');
-				}
-
-				if (example.code) {
-					lines.push('```typescript', example.code, '```', '');
-				}
+				if (example.prose) lines.push(example.prose, '');
+				if (example.code) lines.push('```ts', twoSpaceIndent(example.code), '```', '');
 			}
 
-			// Related methods as prose (Laravel style) — trust the reader to explore
-			// Limit to 2 most relevant alternatives; use tighter phrasing
+			// Related methods as prose, the two most relevant
 			if (method.see.length > 0) {
 				const refs = collect(method.see)
 					.take(2)
 					.map((s) => {
 						const targetFile = methodToFile.get(s.method);
-						const isSamePage = targetFile === filename;
 						const anchor = s.method.toLowerCase();
-						const link = isSamePage
-							? `[\`${s.method}\`](#${anchor})`
-							: `[\`${s.method}\`](/collections/${targetFile}#${anchor})`;
+						const link =
+							targetFile === filename
+								? `[\`${s.method}\`](#${anchor})`
+								: `[\`${s.method}\`](/reference/${targetFile}#${anchor})`;
 						if (s.description) {
-							// "Get the mean" → "to get the mean"
 							const desc = s.description.charAt(0).toLowerCase() + s.description.slice(1);
 							return `To ${desc}, use ${link}.`;
 						}
-						return `See also: ${link}.`;
+						return `See also ${link}.`;
 					})
 					.join(' ');
 				lines.push(refs, '');
 			}
-
-			lines.push('---', '');
 		}
 	}
 
-	return lines.join('\n');
+	return `${lines
+		.join('\n')
+		.replace(/\n{3,}/g, '\n\n')
+		.trimEnd()}\n`;
 }
 
 // Main
@@ -594,11 +658,12 @@ for (const method of methods) {
 }
 
 // Generate files
-const outDir = 'docs/collections';
+const outDir = 'docs/reference';
+fs.mkdirSync(outDir, { recursive: true });
 for (const [filename, fileMethods] of byFile) {
 	if (filename === 'other') continue;
 
-	const content = generateGuidePage(filename, fileMethods, categoryDescriptions, methodToFile);
+	const content = generateGuidePage(filename, fileMethods, categoryDescriptions, methodToFile, signatures);
 	const outPath = path.join(outDir, `${filename}.md`);
 
 	console.log(`Writing ${outPath} (${fileMethods.length} methods)`);
@@ -610,7 +675,7 @@ const searchData: MethodSearchData[] = methods.map((m) => ({
 	name: m.name,
 	category: CATEGORY_MAP[m.category] || 'other',
 	description: m.description.slice(0, 500),
-	signature: signatures.get(m.name) || `${m.name}()`,
+	signature: m.signature ?? signatures.get(m.name) ?? `${m.name}()`,
 }));
 
 const methodsJsonPath = 'docs/.vitepress/theme/data/methods.json';

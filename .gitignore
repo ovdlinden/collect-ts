@@ -24,9 +24,8 @@ docs/api
 docs/.vitepress/theme/components/Playground/.stash/
 
 # Generated at docs build time (docs:dev / docs:build)
-docs/collections/*.md
-!docs/collections/index.md
-!docs/collections/extending.md
+docs/reference/*.md
+!docs/reference/index.md
 docs/.vitepress/theme/data/methods.json
 docs/.vitepress/theme/data/search-index.json
 docs/.vitepress/theme/data/bundle-sizes.json

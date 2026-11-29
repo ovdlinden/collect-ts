@@ -1,0 +1,625 @@
+/*
+ * Page content: markdown as VitePress renders it, inside `.ct-prose`.
+ *
+ * Vertical rhythm on a 4px grid. Spacing is only ever margin-top, set by what
+ * comes before, so it works the same in block and grid containers. The closer
+ * two things belong together, the smaller the gap:
+ *   16px  a heading and its first paragraph
+ *   20px  text in one group
+ *   28px  text and the code, table or component it explains
+ *   56px  one topic to the next (h3)
+ *   88px  one section to the next (h2)
+ */
+
+.ct-prose {
+	min-width: 0;
+	overflow-wrap: break-word;
+}
+
+:where(.ct-prose, .ct-prose > div:not([class]), .ct-section, .ct-split, .ct-method-body) > * {
+	margin: 0;
+}
+:where(.ct-prose, .ct-prose > div:not([class]), .ct-section, .ct-split, .ct-method-body) > * + * {
+	margin-top: 1.25rem;
+}
+:where(.ct-prose, .ct-prose > div:not([class]), .ct-section, .ct-split, .ct-method-body) > :where(div[class*='language-'], .vp-code-group, .playground-block, table, .ct-wide, .custom-block) + *,
+:where(.ct-prose, .ct-prose > div:not([class]), .ct-section, .ct-split, .ct-method-body) > * + :where(div[class*='language-'], .vp-code-group, .playground-block, table, .ct-wide, .custom-block) {
+	margin-top: 1.75rem;
+}
+:where(.ct-prose, .ct-prose > div:not([class]), .ct-section, .ct-split, .ct-method-body) > * + :where(h3, .ct-method) {
+	margin-top: 3.5rem;
+}
+:where(.ct-prose, .ct-prose > div:not([class]), .ct-section, .ct-split, .ct-method-body) > * + h4 {
+	margin-top: 2.25rem;
+}
+:where(.ct-prose, .ct-prose > div:not([class]), .ct-section) > * + :where(h2, .ct-section, .ct-sechead) {
+	margin-top: 5.5rem;
+}
+:where(.ct-prose, .ct-prose > div:not([class]), .ct-section, .ct-split, .ct-method-body) > :where(h2, h3, h4) + * {
+	margin-top: 1rem;
+}
+:is(.ct-prose, .ct-prose > div:not([class])) > h1 + * {
+	margin-top: 1.25rem;
+}
+
+/* Headings */
+.ct-prose :where(h1, h2, h3, h4) {
+	text-wrap: balance;
+	scroll-margin-top: calc(var(--ct-header) + 1.5rem);
+	position: relative;
+}
+.ct-prose h1 {
+	font-family: var(--font-display);
+	font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem);
+	font-weight: 700;
+	letter-spacing: -0.035em;
+	line-height: 1;
+}
+.ct-prose h2 {
+	font-family: var(--font-display);
+	font-size: clamp(1.625rem, 1.4rem + 0.8vw, 2rem);
+	font-weight: 700;
+	letter-spacing: -0.028em;
+	line-height: 1.12;
+}
+.ct-prose h3 {
+	font-family: var(--font-display);
+	font-size: 1.375rem;
+	font-weight: 650;
+	letter-spacing: -0.02em;
+	line-height: 1.2;
+}
+.ct-prose h4 {
+	font-size: 1.0625rem;
+	font-weight: 650;
+	line-height: 1.35;
+}
+.ct-prose :is(h1, h2, h3, h4) > code {
+	font-size: 0.86em;
+	background: transparent;
+	padding: 0;
+	letter-spacing: -0.01em;
+}
+
+/* The paragraph right under the page title is the page's summary. */
+:is(.ct-prose, .ct-prose > div:not([class])) > h1 + p {
+	font-size: 1.25rem;
+	line-height: 1.55;
+	color: var(--ct-ink-muted);
+	max-width: 38rem;
+}
+
+.ct-prose .header-anchor {
+	position: absolute;
+	left: -1.1em;
+	padding-right: 0.25em;
+	font-family: var(--font-sans);
+	font-weight: 500;
+	color: var(--ct-ink-tertiary);
+	text-decoration: none;
+	opacity: 0;
+	transition: opacity 150ms var(--ease-out);
+}
+.ct-prose .header-anchor::before {
+	content: '#';
+}
+.ct-prose :where(h2, h3, h4):hover .header-anchor,
+.ct-prose .header-anchor:focus-visible {
+	opacity: 1;
+}
+@media (max-width: 767px) {
+	.ct-prose .header-anchor {
+		display: none;
+	}
+}
+
+/* Body text */
+:where(.ct-prose, .ct-prose > div:not([class]), .ct-section, .ct-split, .ct-method-body) > :where(p, ul, ol, blockquote, dl) {
+	max-width: var(--ct-measure);
+}
+.ct-prose p,
+.ct-prose li {
+	font-size: 1.0625rem;
+	line-height: 1.7;
+	text-wrap: pretty;
+}
+.ct-prose a:where(:not(.header-anchor, [class*='ct-'], .no-prose)) {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-color: var(--ct-line-strong);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+	transition: text-decoration-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+.ct-prose a:where(:not(.header-anchor, [class*='ct-'], .no-prose)):hover {
+	color: var(--ct-accent-ink);
+	text-decoration-color: var(--ct-accent);
+}
+.ct-prose strong {
+	font-weight: 650;
+}
+.ct-prose em {
+	font-style: italic;
+}
+
+/* Inline code reads as part of the sentence: the mono face carries it, the fill only hints. */
+.ct-prose :not(pre) > code {
+	font-size: 0.86em;
+	background: color-mix(in srgb, var(--ct-fill) 55%, transparent);
+	padding: 0.06em 0.28em;
+	border-radius: 0.3125rem;
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
+}
+.ct-prose a > code {
+	color: var(--ct-accent-ink);
+}
+
+/* Lists */
+.ct-prose :where(ul, ol):not([class]) {
+	padding-left: 1.25rem;
+}
+.ct-prose ul:not([class]) {
+	list-style: disc;
+}
+.ct-prose ol:not([class]) {
+	list-style: decimal;
+}
+.ct-prose :where(ul, ol):not([class]) > li + li {
+	margin-top: 0.5rem;
+}
+.ct-prose :where(ul, ol):not([class]) > li::marker {
+	color: var(--ct-ink-tertiary);
+}
+.ct-prose li > :where(ul, ol) {
+	margin-top: 0.5rem;
+}
+
+/* Tables */
+.ct-prose table {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	overflow-x: auto;
+	border-collapse: collapse;
+	font-size: 0.9375rem;
+}
+.ct-prose th {
+	text-align: left;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: var(--ct-ink-muted);
+	padding: 0 1.25rem 0.625rem 0;
+	border-bottom: 1px solid var(--ct-line-strong);
+	white-space: nowrap;
+}
+.ct-prose td {
+	padding: 0.75rem 1.25rem 0.75rem 0;
+	border-bottom: 1px solid var(--ct-line);
+	vertical-align: top;
+	line-height: 1.5;
+}
+.ct-prose :where(th, td):last-child {
+	padding-right: 0;
+}
+.ct-prose td code {
+	white-space: nowrap;
+}
+
+/* Quotes and rules */
+.ct-prose blockquote {
+	border-left: 2px solid var(--ct-accent);
+	padding-left: 1.25rem;
+	color: var(--ct-ink-muted);
+}
+.ct-prose hr {
+	border: 0;
+	border-top: 1px solid var(--ct-line);
+}
+
+/* Callouts: ::: tip, ::: info, ::: warning, ::: danger, ::: details */
+.ct-prose .custom-block {
+	max-width: var(--ct-wide);
+	border-radius: var(--ct-radius-md);
+	padding: 0.875rem 1.125rem;
+	background: var(--ct-fill);
+	font-size: 0.9875rem;
+}
+.ct-prose .custom-block > * + * {
+	margin-top: 0.625rem;
+}
+.ct-prose .custom-block p,
+.ct-prose .custom-block li {
+	font-size: 0.9875rem;
+	line-height: 1.6;
+}
+.ct-prose .custom-block .custom-block-title {
+	font-weight: 650;
+}
+.ct-prose .custom-block.tip {
+	background: var(--ct-accent-soft);
+}
+.ct-prose .custom-block.tip .custom-block-title {
+	color: var(--ct-accent-ink);
+}
+.ct-prose .custom-block.warning {
+	background: var(--ct-caution-soft);
+}
+.ct-prose .custom-block.warning .custom-block-title {
+	color: var(--ct-caution-ink);
+}
+.ct-prose .custom-block.danger {
+	background: var(--ct-negative-soft);
+}
+.ct-prose .custom-block.danger .custom-block-title {
+	color: var(--ct-negative-ink);
+}
+.ct-prose details.custom-block {
+	background: transparent;
+	box-shadow: 0 0 0 1px var(--ct-line);
+}
+.ct-prose details.custom-block > summary {
+	cursor: pointer;
+	font-weight: 600;
+	list-style-position: outside;
+	margin-left: 1rem;
+}
+.ct-prose details.custom-block[open] > summary {
+	margin-bottom: 0.75rem;
+}
+.ct-prose .custom-block div[class*='language-'] {
+	margin-top: 0.75rem;
+}
+
+/* Code blocks */
+.ct-prose div[class*='language-'],
+.ct-code {
+	position: relative;
+	max-width: var(--ct-wide);
+	background: var(--ct-code);
+	border-radius: var(--ct-radius-md);
+	box-shadow: inset 0 0 0 1px var(--ct-line);
+}
+div[class*='language-'] > span.lang {
+	position: absolute;
+	top: 0.625rem;
+	right: 0.875rem;
+	z-index: 1;
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	color: var(--ct-ink-tertiary);
+	user-select: none;
+	transition: opacity 150ms var(--ease-out);
+}
+div[class*='language-'] > button.copy {
+	position: absolute;
+	top: 0.5rem;
+	right: 0.5rem;
+	z-index: 2;
+	display: grid;
+	place-items: center;
+	height: 2rem;
+	min-width: 2rem;
+	padding: 0 0.5rem;
+	border-radius: var(--ct-radius-sm);
+	background: var(--ct-surface-raised);
+	box-shadow: 0 0 0 1px var(--ct-line);
+	color: var(--ct-ink-muted);
+	cursor: pointer;
+	opacity: 0;
+	transition: opacity 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+div[class*='language-'] > button.copy::before {
+	content: '';
+	display: block;
+	width: 1rem;
+	height: 1rem;
+	background: currentColor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2'/%3E%3Cpath d='M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+div[class*='language-'] > button.copy.copied::before {
+	content: 'Copied';
+	width: auto;
+	height: auto;
+	background: transparent;
+	mask: none;
+	font-family: var(--font-sans);
+	font-size: 0.75rem;
+	font-weight: 600;
+	color: var(--ct-positive-ink);
+}
+div[class*='language-'] > button.copy:hover {
+	color: var(--ct-ink);
+}
+div[class*='language-']:hover > button.copy,
+div[class*='language-'] > button.copy:focus-visible,
+div[class*='language-'] > button.copy.copied {
+	opacity: 1;
+}
+div[class*='language-']:hover > span.lang,
+div[class*='language-']:has(> button.copy:focus-visible) > span.lang {
+	opacity: 0;
+}
+@media (hover: none) {
+	div[class*='language-'] > button.copy {
+		opacity: 1;
+	}
+	div[class*='language-'] > span.lang {
+		display: none;
+	}
+}
+
+div[class*='language-'] pre,
+.ct-code pre {
+	margin: 0;
+	padding: 0.875rem 1.125rem;
+	overflow-x: auto;
+	font-size: 0.875rem;
+	line-height: 1.65;
+	background: transparent !important;
+	tab-size: 2;
+}
+div[class*='language-'] pre code {
+	display: flex;
+	flex-direction: column;
+	width: fit-content;
+	min-width: 100%;
+	padding-right: 2.5rem;
+}
+div[class*='language-'] .line {
+	display: block;
+	min-height: 1lh;
+}
+.shiki span {
+	color: var(--shiki-light);
+}
+.dark .shiki span {
+	color: var(--shiki-dark);
+}
+
+/* `// →` lines: the value the code above returns */
+div[class*='language-'] .line.output-line {
+	color: var(--ct-syn-output);
+}
+div[class*='language-'] .line.output-line:not(.output-line + .output-line) {
+	margin-top: 0.25rem;
+}
+div[class*='language-'] .output-arrow,
+div[class*='language-'] .output-indent {
+	display: inline-block;
+	width: 1.5em;
+	color: var(--ct-ink-tertiary);
+}
+
+/* Highlighted and focused lines */
+div[class*='language-'] .line.highlighted {
+	background: var(--ct-fill);
+	margin: 0 -1.25rem;
+	padding: 0 1.25rem;
+}
+div[class*='language-'] .line.diff.add {
+	background: var(--ct-positive-soft);
+	margin: 0 -1.25rem;
+	padding: 0 1.25rem;
+}
+div[class*='language-'] .line.diff.remove {
+	background: var(--ct-negative-soft);
+	margin: 0 -1.25rem;
+	padding: 0 1.25rem;
+	opacity: 0.75;
+}
+
+/* Code groups: ::: code-group */
+.ct-prose .vp-code-group {
+	max-width: var(--ct-wide);
+	background: var(--ct-code);
+	border-radius: var(--ct-radius-md);
+	box-shadow: inset 0 0 0 1px var(--ct-line);
+}
+.vp-code-group .tabs {
+	display: flex;
+	gap: 0.25rem;
+	padding: 0.375rem 0.5rem 0;
+	overflow-x: auto;
+	border-bottom: 1px solid var(--ct-line);
+}
+.vp-code-group .tabs input {
+	position: fixed;
+	opacity: 0;
+	pointer-events: none;
+}
+.vp-code-group .tabs label {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	padding: 0.375rem 0.625rem 0.5rem;
+	font-size: 0.8125rem;
+	font-weight: 500;
+	color: var(--ct-ink-muted);
+	white-space: nowrap;
+	cursor: pointer;
+	transition: color 150ms var(--ease-out);
+}
+.vp-code-group .tabs label:hover {
+	color: var(--ct-ink);
+}
+.vp-code-group .tabs label::after {
+	content: '';
+	position: absolute;
+	left: 0.5rem;
+	right: 0.5rem;
+	bottom: -1px;
+	height: 2px;
+	border-radius: 2px;
+	background: transparent;
+}
+.vp-code-group .tabs input:checked + label {
+	color: var(--ct-ink);
+}
+.vp-code-group .tabs input:checked + label::after {
+	background: var(--ct-accent);
+}
+.vp-code-group .tabs input:focus-visible + label {
+	outline: 2px solid var(--ct-accent);
+	outline-offset: -2px;
+	border-radius: 0.375rem;
+}
+.vp-code-group .blocks > div[class*='language-'] {
+	display: none;
+	box-shadow: none;
+	background: transparent;
+	max-width: none;
+	margin: 0;
+}
+.vp-code-group .blocks > div[class*='language-'].active {
+	display: block;
+}
+
+/* Small screens: code runs to the screen edge so long lines get the room. */
+@media (max-width: 639px) {
+	:is(.ct-prose, .ct-prose > div:not([class])) > :where(div[class*='language-'], .vp-code-group),
+	.ct-section > :where(div[class*='language-'], .vp-code-group),
+	.ct-split > :where(div[class*='language-'], .vp-code-group) {
+		margin-left: calc(-1 * var(--ct-gutter, 1rem));
+		margin-right: calc(-1 * var(--ct-gutter, 1rem));
+		border-radius: 0;
+		box-shadow: inset 0 1px 0 var(--ct-line), inset 0 -1px 0 var(--ct-line);
+	}
+	div[class*='language-'] pre {
+		font-size: 0.8125rem;
+	}
+}
+
+/* Home page sections: prose beside the one code sample that goes with it, on wide screens. */
+@media (min-width: 1024px) {
+	.ct-split:has(> div[class*='language-'], > .playground-block) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+		column-gap: 3.5rem;
+		align-items: start;
+	}
+	.ct-split:has(> div[class*='language-'], > .playground-block) > * {
+		grid-column: 1;
+		margin-top: 1.25rem;
+	}
+	.ct-split:has(> div[class*='language-'], > .playground-block) > :first-child {
+		margin-top: 0;
+	}
+	.ct-split > :is(div[class*='language-'], .playground-block) {
+		grid-column: 2;
+		grid-row: 1 / span 20;
+		margin-top: 0 !important;
+	}
+}
+.ct-home .ct-section > h2 {
+	font-size: clamp(2rem, 1.5rem + 1.8vw, 3rem);
+	letter-spacing: -0.035em;
+}
+.ct-home .ct-section > .ct-sechead + h2 {
+	margin-top: 1rem;
+}
+.ct-home .ct-main {
+	padding-top: 4rem;
+}
+:is(.ct-prose, .ct-prose > div:not([class])) > * + .ct-method {
+	margin-top: 2.75rem;
+}
+:is(.ct-prose, .ct-prose > div:not([class])) > h2 + .ct-method {
+	margin-top: 1.5rem;
+}
+
+/* Printed results: `// →` values in live blocks and the playground */
+.json-key { color: var(--ct-ink); }
+.json-string { color: var(--ct-syn-string); }
+.json-number { color: var(--ct-syn-number); }
+.json-boolean,
+.json-null,
+.json-undefined { color: var(--ct-syn-keyword); }
+.json-bracket,
+.json-colon,
+.json-comma { color: var(--ct-syn-punct); }
+.json-note { color: var(--ct-ink-tertiary); font-style: italic; }
+.output-error { color: var(--ct-negative-ink); }
+.ct-json { color: var(--ct-ink); }
+
+/* The page title and the first method of a reference page sit apart. */
+:is(.ct-prose, .ct-prose > div:not([class])) > :is(h1, h1 + p) + .ct-method {
+	margin-top: 2.5rem;
+}
+
+/* A paragraph ending in a colon right before a code block is its caption: smaller, and close to it. */
+.ct-prose p.ct-caption {
+	font-size: 0.9375rem;
+	line-height: 1.55;
+	color: var(--ct-ink-muted);
+}
+.ct-prose p.ct-caption + :is(div[class*='language-'], .playground-block) {
+	margin-top: 0.625rem;
+}
+
+/* The method summary at the top of a reference page. */
+.ct-prose table.ct-summary {
+	display: table;
+	font-size: 0.9375rem;
+}
+.ct-prose table.ct-summary td {
+	padding-top: 0.5rem;
+	padding-bottom: 0.5rem;
+	vertical-align: baseline;
+}
+.ct-prose table.ct-summary td:first-child {
+	white-space: nowrap;
+}
+.ct-prose table.ct-summary td:first-child a {
+	text-decoration: none;
+}
+.ct-prose table.ct-summary td:first-child code {
+	background: transparent;
+	padding: 0;
+	font-weight: 600;
+	color: var(--ct-accent-ink);
+}
+.ct-prose table.ct-summary td:first-child a:hover code {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.ct-prose table.ct-summary td:nth-child(2) {
+	white-space: nowrap;
+}
+.ct-prose table.ct-summary td:nth-child(2) code {
+	background: transparent;
+	padding: 0;
+	font-size: 0.8125rem;
+	color: var(--ct-syn-type);
+}
+.ct-prose table.ct-summary td:last-child {
+	color: var(--ct-ink-muted);
+}
+@media (max-width: 767px) {
+	.ct-prose table.ct-summary {
+		display: block;
+	}
+	.ct-prose table.ct-summary :is(th, td):nth-child(2) {
+		display: none;
+	}
+}
+
+/* A list of nothing but code names (functions, methods, options) is set in columns, without bullets. */
+.ct-prose ul.ct-code-list {
+	list-style: none;
+	padding-left: 0;
+	columns: 9rem;
+	column-gap: 1.5rem;
+	max-width: var(--ct-wide);
+}
+.ct-prose ul.ct-code-list > li {
+	margin: 0;
+	padding: 0.125rem 0;
+	break-inside: avoid;
+}
+.ct-prose ul.ct-code-list > li > code {
+	background: transparent;
+	padding: 0;
+	font-size: 0.875rem;
+}

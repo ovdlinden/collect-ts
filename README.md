@@ -98,8 +98,8 @@ export default function ProductList() {
 
 | Import | Size (min + brotli) |
 | --- | --- |
-| `collect` from `collect-ts`, every method | ~13 kB |
-| `createCollection` with four methods | ~2.6 kB |
+| `collect` from `collect-ts`, every method | ~16 kB |
+| `createCollection` with four methods | ~3.5 kB |
 | One function from `collect-ts/fn` | under 100 B |
 
 ```ts
@@ -119,7 +119,7 @@ A bundler plugin (`collect-ts/plugin`, for Vite, Rollup, webpack and esbuild) ca
 
 ## Documentation
 
-[collect-ts.dev](https://collect-ts.dev): every method with examples, guides for [Laravel](https://collect-ts.dev/for/laravel-developers), [lodash](https://collect-ts.dev/for/lodash-users) and [JavaScript](https://collect-ts.dev/for/javascript-developers) developers, TypeScript patterns, lazy collections, benchmarks and an in-browser playground.
+[collect-ts.dev](https://collect-ts.dev): every method with examples, guides for [Laravel](https://collect-ts.dev/coming-from/laravel), [lodash](https://collect-ts.dev/coming-from/lodash) and [JavaScript](https://collect-ts.dev/coming-from/javascript) developers, TypeScript patterns, lazy collections, benchmarks and an in-browser playground.
 
 ## Versioning
 

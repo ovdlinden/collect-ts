@@ -1,116 +1,154 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
-import { type DefaultTheme, defineConfig } from 'vitepress';
+import { defineConfigWithTheme } from 'vitepress';
 import { groupIconMdPlugin, groupIconVitePlugin } from 'vitepress-plugin-group-icons';
 import llmstxt from 'vitepress-plugin-llms';
-import { outputContainerPlugin } from './plugins/markdown-output.ts';
+import pkg from '../../package.json' with { type: 'json' };
+import { directivesPlugin } from './plugins/markdown-directives.ts';
+import { playgroundPlugin } from './plugins/markdown-playground.ts';
 import { transformerOutputLines } from './plugins/shiki-output.ts';
+import { tokensCssPlugin } from './plugins/tokens-css.ts';
+import { relayDark, relayLight } from './theme/shiki.ts';
+import type { NavGroup, ThemeConfig } from './theme/site.ts';
 
 const site = {
-	title: 'Laravel Collection for TypeScript',
-	siteTitle: 'collect-ts',
-	description: 'A TypeScript port of Laravel Collection with full type safety. Always in sync with Laravel.',
-	boosted: ['/00-quickstart', '/collections/'],
+	title: 'collect-ts',
+	description:
+		"Laravel's collections, typed for TypeScript. The same methods, with keys, paths and item types that follow every step.",
+	github: 'https://github.com/ovdlinden/collect-ts',
 };
 
-const sidebar: DefaultTheme.SidebarItem[] = [
-	{ text: 'Quick Start', link: '/00-quickstart' },
+// How many methods each reference page holds, from the generated method list.
+const methodsFile = fileURLToPath(new URL('./theme/data/methods.json', import.meta.url));
+const methods: { category: string }[] = existsSync(methodsFile) ? JSON.parse(readFileSync(methodsFile, 'utf8')) : [];
+const count = (category: string) => methods.filter((m) => m.category === category).length || undefined;
+
+const REFERENCE = [
+	'creating',
+	'finding',
+	'filtering',
+	'transforming',
+	'grouping',
+	'aggregating',
+	'sorting',
+	'combining',
+	'checking',
+];
+const title = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+const sidebar: NavGroup[] = [
 	{
 		text: 'Guide',
 		items: [
-			{ text: 'TypeScript', link: '/01-typescript' },
-			{ text: 'Common Patterns', link: '/02-patterns' },
-			{ text: 'LazyCollection', link: '/03-lazy' },
-			{ text: 'Tree-Shaking', link: '/guide/tree-shaking' },
-			{ text: 'Performance', link: '/05-benchmarks' },
-			{
-				text: 'Coming From...',
-				collapsed: true,
-				items: [
-					{ text: 'Laravel', link: '/for/laravel-developers' },
-					{ text: 'JavaScript', link: '/for/javascript-developers' },
-					{ text: 'Lodash', link: '/for/lodash-users' },
-				],
-			},
+			{ text: 'Quick start', link: '/guide/quick-start' },
+			{ text: 'Types', link: '/guide/types' },
+			{ text: 'Lazy collections', link: '/guide/lazy' },
+			{ text: 'Patterns', link: '/guide/patterns' },
+			{ text: 'Tree-shaking', link: '/guide/tree-shaking' },
+			{ text: 'Extending', link: '/guide/extending' },
+			{ text: 'Performance', link: '/guide/performance' },
 		],
 	},
 	{
-		text: 'Collections',
+		text: 'Coming from',
 		items: [
-			{ text: 'Overview', link: '/collections/' },
-			{ text: 'Creating', link: '/collections/creating' },
-			{ text: 'Finding', link: '/collections/finding' },
-			{ text: 'Filtering', link: '/collections/filtering' },
-			{ text: 'Transforming', link: '/collections/transforming' },
-			{ text: 'Grouping', link: '/collections/grouping' },
-			{ text: 'Aggregating', link: '/collections/aggregating' },
-			{ text: 'Sorting', link: '/collections/sorting' },
-			{ text: 'Combining', link: '/collections/combining' },
-			{ text: 'Checking', link: '/collections/checking' },
+			{ text: 'Laravel', link: '/coming-from/laravel' },
+			{ text: 'JavaScript', link: '/coming-from/javascript' },
+			{ text: 'Lodash', link: '/coming-from/lodash' },
 		],
 	},
 	{
-		text: 'Advanced',
-		items: [{ text: 'Extending Collections', link: '/collections/extending' }],
+		text: 'Reference',
+		items: [
+			{ text: 'All methods', link: '/reference/', count: methods.length || undefined },
+			...REFERENCE.map((c) => ({ text: title(c), link: `/reference/${c}`, count: count(c) })),
+		],
 	},
 ];
 
-const nav = [
-	{ text: 'Quick Start', link: '/00-quickstart' },
-	{ text: 'Collections', link: '/collections/' },
-	{ text: 'Playground', link: '/playground' },
-] satisfies DefaultTheme.NavItem[];
+// Addresses from before 1.0. Each gets a page that forwards to the new one, keeping the #method.
+const REDIRECTS: Record<string, string> = {
+	'/00-quickstart': '/guide/quick-start',
+	'/01-typescript': '/guide/types',
+	'/02-patterns': '/guide/patterns',
+	'/03-lazy': '/guide/lazy',
+	'/05-benchmarks': '/guide/performance',
+	'/for/laravel-developers': '/coming-from/laravel',
+	'/for/javascript-developers': '/coming-from/javascript',
+	'/for/lodash-users': '/coming-from/lodash',
+	'/collections/': '/reference/',
+	'/collections/extending': '/guide/extending',
+	...Object.fromEntries(REFERENCE.map((c) => [`/collections/${c}`, `/reference/${c}`])),
+};
 
-export default defineConfig({
+export default defineConfigWithTheme<ThemeConfig>({
 	title: site.title,
 	description: site.description,
+	lang: 'en',
 	base: '/',
+	cleanUrls: true,
+	lastUpdated: true,
+	appearance: true,
+
+	srcExclude: ['README.md', '.ai/**', 'scripts/**'],
 
 	head: [
 		['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
-		['meta', { name: 'theme-color', content: '#FF2D20' }],
+		['meta', { name: 'theme-color', content: '#f5f6f8', media: '(prefers-color-scheme: light)' }],
+		['meta', { name: 'theme-color', content: '#0f131a', media: '(prefers-color-scheme: dark)' }],
 	],
 
-	cleanUrls: true,
-	lastUpdated: true,
+	// Link previews: the page's own title and description.
+	transformHead({ title, description }) {
+		return [
+			['meta', { property: 'og:type', content: 'website' }],
+			['meta', { property: 'og:site_name', content: site.title }],
+			['meta', { property: 'og:title', content: title }],
+			['meta', { property: 'og:description', content: description }],
+			['meta', { name: 'twitter:card', content: 'summary' }],
+		];
+	},
 
-	srcExclude: ['README.md'],
+	buildEnd({ outDir }) {
+		for (const [from, to] of Object.entries(REDIRECTS)) {
+			const file = join(outDir, from.endsWith('/') ? `${from}index.html` : `${from}.html`);
+			mkdirSync(dirname(file), { recursive: true });
+			writeFileSync(
+				file,
+				`<!doctype html><meta charset="utf-8"><title>Moved to ${to}</title><link rel="canonical" href="${to}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${to}"><script>location.replace(${JSON.stringify(to)} + location.hash)</script><p>This page moved to <a href="${to}">${to}</a>.</p>\n`,
+			);
+		}
+	},
 
 	markdown: {
 		config: (md) => {
 			md.use(groupIconMdPlugin);
-			md.use(outputContainerPlugin);
-			// Note: outputPreprocessPlugin removed - using Shiki transformer instead
+			md.use(playgroundPlugin);
+			md.use(directivesPlugin);
 		},
 		codeTransformers: [transformerOutputLines()],
-		theme: {
-			light: 'github-light',
-			dark: 'github-dark',
-		},
+		theme: { light: relayLight, dark: relayDark },
 		lineNumbers: false,
 	},
 
 	themeConfig: {
-		logo: '/logo.svg',
-		siteTitle: false,
-		outline: { level: [2, 3], label: 'On this page' },
-
-		nav,
+		nav: [
+			{ text: 'Guide', link: '/guide/quick-start', match: '/guide/' },
+			{ text: 'Reference', link: '/reference/', match: '/reference/' },
+			{ text: 'Playground', link: '/playground' },
+		],
 		sidebar,
-
-		socialLinks: [{ icon: 'github', link: 'https://github.com/ovdlinden/collect-ts' }],
-
-		footer: {
-			message: 'Released under the MIT License.',
-			copyright: 'TypeScript port of Laravel Collection',
-		},
-
-		// Custom search powered by collect-ts - see FastSearch.vue
-		// search: { provider: 'local' },
+		github: site.github,
+		editLink: `${site.github}/edit/main/:path`,
+		version: pkg.version,
+		laravelVersion: pkg.laravelCollectionVersion,
+		methodCount: methods.length,
 	},
 
 	vite: {
-		plugins: [tailwindcss(), groupIconVitePlugin(), llmstxt({ excludeIndexPage: false })],
+		plugins: [tokensCssPlugin(), tailwindcss(), groupIconVitePlugin(), llmstxt({ excludeIndexPage: false })],
 		resolve: {
 			alias: {
 				'collect-ts': fileURLToPath(new URL('../../dist/index.js', import.meta.url)),

@@ -12,6 +12,14 @@ function handleKeydown(e: KeyboardEvent) {
 	if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
 		e.preventDefault();
 		openSearch();
+		return;
+	}
+	// "/" opens search too, unless you are typing somewhere
+	const target = e.target as HTMLElement | null;
+	const typing = target?.closest('input, textarea, select, [contenteditable="true"], .monaco-editor');
+	if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+		e.preventDefault();
+		openSearch();
 	}
 }
 

@@ -1,18 +1,13 @@
 import type { KnipConfig } from 'knip';
 
 export default {
-	project: ['src/**/*.ts'],
 	ignoreExportsUsedInFile: true,
-	ignoreDependencies: [
-		'@babel/parser',
-		'@babel/traverse',
-		'@types/babel__traverse',
-		// VitePress docs (not in src/ scope; .vue imports are not followed)
-		'acorn-loose',
-		'monaco-editor',
-		'reka-ui',
-		'@monaco-editor/loader',
-		'markdown-it-container',
-		'tailwindcss',
-	],
+	workspaces: {
+		'.': {
+			project: ['src/**/*.ts'],
+			ignoreDependencies: ['@babel/parser', '@babel/traverse', '@types/babel__traverse'],
+		},
+	},
+	// The docs site is its own workspace (docs/package.json) with its own dependencies.
+	ignoreWorkspaces: ['docs'],
 } satisfies KnipConfig;

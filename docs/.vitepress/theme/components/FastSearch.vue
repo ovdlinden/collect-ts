@@ -65,7 +65,7 @@ watch(
 				inputRef.value?.select();
 				announceText.value = query.value
 					? 'Search dialog opened with previous search.'
-					: 'Search dialog opened. Type to search methods.';
+					: 'Search dialog opened. Type to search methods and guides.';
 			});
 		} else {
 			dialogRef.value?.close();
@@ -114,7 +114,7 @@ const results = computed<ProcessedResult[]>(() => {
 function getSnippet(text: string, query: string): string {
 	// Clean up markdown artifacts from text
 	const cleanText = text
-		.replace(/\/collections\/\w+#\w+/g, '') // Remove internal links
+		.replace(/\/reference\/\w+#\w+/g, '') // Remove internal links
 		.replace(/\s+/g, ' ') // Normalize whitespace
 		.replace(/[→←↑↓]/g, '') // Remove arrows
 		.replace(/---/g, '') // Remove separators
@@ -228,7 +228,7 @@ function getResultId(index: number): string {
 			@click="handleDialogClick"
 			@keydown="handleKeydown"
 		>
-			<div class="flex flex-col overflow-hidden rounded-xl shadow-2xl bg-(--vp-c-bg) w-[min(600px,90vw)] max-h-[70vh]">
+			<div class="flex flex-col overflow-hidden rounded-[var(--ct-radius-lg)] bg-surface-raised shadow-[0_0_0_1px_var(--ct-line),0_24px_64px_-16px_rgb(0_0_0/0.35)] w-[min(40rem,calc(100vw-2rem))] max-h-[70vh]">
 				<h2 id="search-title" class="sr-only">Search documentation</h2>
 
 				<!-- Live region for screen reader announcements -->
@@ -236,9 +236,9 @@ function getResultId(index: number): string {
 					{{ announceText }}
 				</div>
 
-				<div class="flex items-center gap-3 p-4 border-b border-(--vp-c-divider)">
+				<div class="flex items-center gap-3 p-4 border-b border-line">
 					<svg
-						class="w-5 h-5 shrink-0 text-(--vp-c-text-3)"
+						class="w-5 h-5 shrink-0 text-ink-muted"
 						viewBox="0 0 24 24"
 						fill="none"
 						stroke="currentColor"
@@ -252,20 +252,20 @@ function getResultId(index: number): string {
 						ref="inputRef"
 						v-model="query"
 						type="search"
-						placeholder="Search methods..."
-						class="fast-search-input flex-1 border-none bg-transparent text-base outline-none text-(--vp-c-text-1) placeholder:text-(--vp-c-text-3)"
+						placeholder="Search methods and guides"
+						class="fast-search-input flex-1 border-none bg-transparent text-base outline-none text-ink placeholder:text-ink-tertiary"
 						autocomplete="off"
 						aria-label="Search documentation"
 						aria-controls="search-results"
 						aria-expanded="true"
 						:aria-activedescendant="results.length > 0 ? getResultId(selectedIndex) : undefined"
 					/>
-					<kbd class="text-xs px-1.5 py-0.5 rounded border font-[inherit] bg-(--vp-c-bg-soft) text-(--vp-c-text-3) border-(--vp-c-divider)" aria-hidden="true">ESC</kbd>
+					<kbd class="text-xs px-1.5 py-0.5 rounded-md font-[inherit] bg-fill text-ink-muted border-line" aria-hidden="true">ESC</kbd>
 				</div>
 
-				<div v-if="isLoading" class="p-8 text-center text-(--vp-c-text-3)" role="status">
+				<div v-if="isLoading" class="p-8 text-center text-ink-muted" role="status">
 					<span class="sr-only">Loading</span>
-					Loading search index...
+					Loading the index…
 				</div>
 
 				<ul
@@ -282,35 +282,33 @@ function getResultId(index: number): string {
 						:key="result.id"
 						role="option"
 						:aria-selected="i === selectedIndex"
-						class="fast-search-result flex flex-col w-full py-3 px-4 text-left bg-transparent cursor-pointer border-b border-(--vp-c-divider) last:border-b-0"
+						class="fast-search-result flex flex-col w-full py-3 px-4 text-left bg-transparent cursor-pointer border-b border-line last:border-b-0"
 						:class="{ selected: i === selectedIndex }"
 						@click="navigate(result)"
 						@mouseenter="selectedIndex = i"
 					>
-						<span v-if="result.breadcrumb" class="text-xs mb-0.5 text-(--vp-c-text-3)" aria-hidden="true">
+						<span v-if="result.breadcrumb" class="text-xs mb-0.5 text-ink-muted" aria-hidden="true">
 							{{ result.breadcrumb }}
 						</span>
-						<span class="fast-search-result-title text-sm text-(--vp-c-text-1)" v-html="result.highlightedTitle" />
-						<span v-if="result.snippet" class="fast-search-result-snippet text-[13px] mt-1.5 leading-relaxed line-clamp-2 text-(--vp-c-text-2)" v-html="result.snippet" />
+						<span class="fast-search-result-title text-sm text-ink" v-html="result.highlightedTitle" />
+						<span v-if="result.snippet" class="fast-search-result-snippet text-[13px] mt-1.5 leading-relaxed line-clamp-2 text-ink-muted" v-html="result.snippet" />
 						<span class="sr-only">
 							{{ result.breadcrumb ? `in ${result.breadcrumb}` : '' }}
 						</span>
 					</li>
 				</ul>
 
-				<div v-else-if="query.length >= 2" class="p-8 text-center text-(--vp-c-text-3)" role="status">
+				<div v-else-if="query.length >= 2" class="p-8 text-center text-ink-muted" role="status">
 					No results for "{{ query }}"
 				</div>
 
-				<div v-else class="p-8 text-center text-(--vp-c-text-3)" role="status">Type at least 2 characters to search</div>
+				<div v-else class="p-8 text-center text-ink-muted" role="status">Type a method name or a word from the guides</div>
 
-				<div class="flex flex-wrap gap-3 py-3 px-4 border-t text-xs border-(--vp-c-divider) text-(--vp-c-text-3)" aria-hidden="true">
-					<span><kbd class="text-[11px] px-1 py-px rounded-sm mr-1 border font-[inherit] bg-(--vp-c-bg-soft) border-(--vp-c-divider)">↑↓</kbd> Navigate</span>
-					<span><kbd class="text-[11px] px-1 py-px rounded-sm mr-1 border font-[inherit] bg-(--vp-c-bg-soft) border-(--vp-c-divider)">↵</kbd> Select</span>
-					<span><kbd class="text-[11px] px-1 py-px rounded-sm mr-1 border font-[inherit] bg-(--vp-c-bg-soft) border-(--vp-c-divider)">Esc</kbd> Close</span>
-					<span class="ml-auto">
-						Powered by <strong class="text-(--vp-c-brand-1)">collect-ts</strong>
-					</span>
+				<div class="flex flex-wrap gap-3 py-3 px-4 border-t text-xs border-line text-ink-muted" aria-hidden="true">
+					<span><kbd class="text-[11px] px-1 py-px rounded mr-1 font-[inherit] bg-fill border-line">↑↓</kbd> Navigate</span>
+					<span><kbd class="text-[11px] px-1 py-px rounded mr-1 font-[inherit] bg-fill border-line">↵</kbd> Select</span>
+					<span><kbd class="text-[11px] px-1 py-px rounded mr-1 font-[inherit] bg-fill border-line">Esc</kbd> Close</span>
+					<span class="ml-auto">Search results are sorted with collect-ts</span>
 				</div>
 			</div>
 		</dialog>
@@ -330,28 +328,29 @@ function getResultId(index: number): string {
 }
 
 .fast-search-dialog::backdrop {
-	background: rgba(0, 0, 0, 0.5);
+	background: rgb(11 14 19 / 0.45);
+	backdrop-filter: blur(2px);
 }
 
 /* Animations */
 @media (prefers-reduced-motion: no-preference) {
 	.fast-search-dialog[open] {
-		animation: dialog-fade-in 150ms ease;
+		animation: dialog-fade-in 180ms var(--ease-out);
 	}
 
 	.fast-search-dialog::backdrop {
-		animation: backdrop-fade-in 150ms ease;
+		animation: backdrop-fade-in 180ms var(--ease-out);
 	}
 }
 
 @keyframes dialog-fade-in {
 	from {
 		opacity: 0;
-		transform: translateY(-10px);
+		transform: translateY(-6px) scale(0.99);
 	}
 	to {
 		opacity: 1;
-		transform: translateY(0);
+		transform: none;
 	}
 }
 
@@ -363,23 +362,22 @@ function getResultId(index: number): string {
 /* Selected/focus state */
 .fast-search-result.selected,
 .fast-search-result:focus {
-	background: var(--vp-c-brand-soft);
-	border-left: 3px solid var(--vp-c-brand-1);
-	padding-left: 13px;
+	background: var(--ct-accent-soft);
+	box-shadow: inset 3px 0 0 var(--ct-accent);
 	outline: none;
 }
 
 .fast-search-result:focus-visible {
-	outline: 2px solid var(--vp-c-brand-1);
+	outline: 2px solid var(--ct-accent);
 	outline-offset: -2px;
 }
 
 /* Deep selectors for highlighted marks */
 .fast-search-result-title :deep(mark),
 .fast-search-result-snippet :deep(mark) {
-	background: var(--vp-c-brand-soft);
-	color: var(--vp-c-brand-1);
-	border-radius: 2px;
+	background: var(--ct-accent-soft);
+	color: var(--ct-accent-ink);
+	border-radius: 3px;
 	padding: 0 2px;
 }
 

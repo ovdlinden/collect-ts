@@ -1,15 +1,10 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, onUnmounted, nextTick } from 'vue';
-import loader from '@monaco-editor/loader';
 import type * as Monaco from 'monaco-editor';
-import { collect } from 'collect-ts';
-import { parse } from 'acorn';
-import { parse as looseParse } from 'acorn-loose';
-import { transform } from 'sucrase';
 import { SplitterGroup, SplitterPanel, SplitterResizeHandle } from 'reka-ui';
 import { examples, defaultCode, getExamplesByCategory, type Example } from './examples';
-// Import simplified type definitions for clean autocomplete
-import { collectTypeDefinitions } from './collectTypes';
+import { runSnippet } from './run.ts';
+import { followSiteTheme, loadMonaco, monacoTheme } from '../../composables/monaco.ts';
 
 const isWide = ref(false);
 
@@ -18,68 +13,6 @@ onMounted(() => {
 	isWide.value = mq.matches;
 	mq.addEventListener('change', (e) => (isWide.value = e.matches));
 });
-
-/**
- * Transpile TypeScript to JavaScript, stripping type annotations.
- */
-function transpileTypeScript(code: string): string {
-	const result = transform(code, {
-		transforms: ['typescript'],
-	});
-	return result.code;
-}
-
-/**
- * Execute playground code with REPL-like behavior:
- * - TypeScript is transpiled to JavaScript
- * - Variable declarations return their value
- * - Object literals at statement position are correctly interpreted (not as blocks)
- * Uses acorn-loose for tolerant parsing that handles ambiguous syntax.
- */
-function runPlayground(code: string, collect: typeof import('collect-ts').collect): unknown {
-	const jsCode = transpileTypeScript(code);
-	const finalCode = transformForRepl(jsCode);
-	return eval(finalCode);
-}
-
-/**
- * Transform code for REPL-like evaluation:
- * - Append variable name after declarations so they return their value
- * - Wrap trailing object literals in parentheses so they're not parsed as blocks
- */
-function transformForRepl(code: string): string {
-	const ast = looseParse(code, { ecmaVersion: 'latest' });
-	const lastStmt = ast.body[ast.body.length - 1];
-	if (!lastStmt) return code;
-
-	const prefix = code.slice(0, lastStmt.start);
-	const lastSource = code.slice(lastStmt.start, lastStmt.end);
-
-	// Variable declaration: append variable name to return its value
-	if (lastStmt.type === 'VariableDeclaration' && lastStmt.declarations.length > 0) {
-		const lastDecl = lastStmt.declarations[lastStmt.declarations.length - 1];
-		if (lastDecl.id.type === 'Identifier') {
-			return code + '\n' + lastDecl.id.name;
-		}
-	}
-
-	// Block statement: check if wrapping makes it a valid object literal
-	if (lastStmt.type === 'BlockStatement') {
-		try {
-			const wrapped = '(' + lastSource + ')';
-			const exprAst = parse(wrapped, { ecmaVersion: 'latest', sourceType: 'script' });
-			const exprStmt = exprAst.body[0];
-			if (exprStmt?.type === 'ExpressionStatement' && exprStmt.expression.type === 'ObjectExpression') {
-				// Add semicolon to prevent ASI issues (e.g., `x = 1\n({a})` being parsed as `x = 1({a})`)
-				return prefix.trimEnd() + ';\n' + wrapped;
-			}
-		} catch {
-			// Not a valid object literal when wrapped, use original
-		}
-	}
-
-	return code;
-}
 
 interface OutputEntry {
 	name: string;
@@ -100,6 +33,7 @@ const executionTime = ref<number | null>(null);
 const copied = ref(false);
 
 let monaco: typeof Monaco | null = null;
+let themeObserver: MutationObserver | undefined;
 let editor: Monaco.editor.IStandaloneCodeEditor | null = null;
 let runTimeout: ReturnType<typeof setTimeout> | null = null;
 
@@ -242,6 +176,7 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+	themeObserver?.disconnect();
 	editor?.getModel()?.dispose();
 	editor?.dispose();
 });
@@ -250,38 +185,13 @@ async function initMonaco() {
 	if (!editorRef.value) return;
 
 	try {
-		monaco = await loader.init();
-
-		// Configure TypeScript compiler options for playground context
-		monaco.languages.typescript.typescriptDefaults.setCompilerOptions({
-			target: monaco.languages.typescript.ScriptTarget.ESNext,
-			allowNonTsExtensions: true,
-			moduleResolution: monaco.languages.typescript.ModuleResolutionKind.NodeJs,
-			module: monaco.languages.typescript.ModuleKind.ESNext,
-			noEmit: true,
-			strict: false,
-			esModuleInterop: true,
-			skipLibCheck: true,
-			allowJs: true,
-			// Playground-specific: don't warn about unused code (common in REPL context)
-			noUnusedLocals: false,
-			noUnusedParameters: false,
-			// Allow expressions as statements (for REPL-style final expressions)
-			allowUnusedLabels: true,
-			allowUnreachableCode: true,
-		});
+		monaco = await loadMonaco();
 
 		// Enable diagnostics for IntelliSense
 		monaco.languages.typescript.typescriptDefaults.setDiagnosticsOptions({
 			noSemanticValidation: false,
 			noSyntaxValidation: false,
 		});
-
-		// Add simplified collect-ts type definitions for clean autocomplete
-		monaco.languages.typescript.typescriptDefaults.addExtraLib(
-			collectTypeDefinitions,
-			'file:///collect-ts.d.ts'
-		);
 
 		// Create a model with a .ts URI so TypeScript recognizes type syntax
 		const modelUri = monaco.Uri.parse('file:///playground.ts');
@@ -290,12 +200,12 @@ async function initMonaco() {
 		// Create editor with the TypeScript model
 		editor = monaco.editor.create(editorRef.value, {
 			model,
-			theme: document.documentElement.classList.contains('dark') ? 'vs-dark' : 'vs',
+			theme: monacoTheme(),
 			minimap: { enabled: false },
 			fontSize: 14,
 			lineHeight: 24,
-			fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace',
-			fontLigatures: true,
+			fontFamily: '"Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace',
+			fontLigatures: false,
 			lineNumbers: 'on',
 			scrollBeyondLastLine: false,
 			automaticLayout: true,
@@ -304,6 +214,7 @@ async function initMonaco() {
 			wordWrap: 'on',
 			quickSuggestions: true,
 			suggestOnTriggerCharacters: true,
+			wordBasedSuggestions: 'off',
 			parameterHints: { enabled: true },
 			hover: { enabled: true },
 			folding: false,
@@ -323,10 +234,7 @@ async function initMonaco() {
 			debouncedRun();
 		});
 
-		const observer = new MutationObserver(() => {
-			monaco?.editor.setTheme(document.documentElement.classList.contains('dark') ? 'vs-dark' : 'vs');
-		});
-		observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+		themeObserver = followSiteTheme(monaco);
 
 		isLoading.value = false;
 	} catch (e) {
@@ -365,7 +273,7 @@ async function runCode() {
 		console.log = (...args) => logs.push(args.map((a) => formatValue(a)).join(' '));
 
 		try {
-			const result = runPlayground(code.value, collect);
+			const result = runSnippet(code.value);
 			console.log = originalLog;
 
 			// Build structured output entries
@@ -514,234 +422,104 @@ function copyOutput() {
 
 <template>
 	<ClientOnly>
-		<!-- Container -->
-		<div
-			class="flex flex-col h-[calc(100vh-200px)] min-h-[500px] rounded-xl bg-white ring-1 ring-zinc-900/10 shadow-xl shadow-zinc-900/5 overflow-hidden dark:bg-zinc-900 dark:ring-white/10 dark:shadow-black/30"
-		>
-			<!-- Toolbar -->
-			<div
-				class="flex items-center justify-between gap-4 px-5 py-3.5 bg-zinc-50/50 border-b border-zinc-200/60 dark:bg-zinc-800/40 dark:border-zinc-700/40"
-			>
-				<!-- Left: Example selector -->
-				<select
-					:value="selectedExample"
-					class="h-8 w-auto max-w-[280px] px-2.5 pr-8 text-sm font-medium text-zinc-700 bg-white border border-zinc-200 rounded-md appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20stroke%3D%22%236b7280%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%20d%3D%22m6%208%204%204%204-4%22%2F%3E%3C%2Fsvg%3E')] bg-[length:20px] bg-[right_4px_center] bg-no-repeat cursor-pointer transition-colors hover:border-zinc-300 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary dark:text-zinc-200 dark:bg-zinc-800 dark:border-zinc-700 dark:hover:border-zinc-600"
-					@change="(e) => {
-						const ex = examples.find((ex) => ex.name === (e.target as HTMLSelectElement).value);
-						if (ex) selectExample(ex);
-					}"
-				>
-					<option value="" disabled>Select example...</option>
-					<optgroup v-for="[category, exs] in examplesByCategory" :key="category" :label="category">
-						<option v-for="ex in exs" :key="ex.name" :value="ex.name">{{ ex.name }}</option>
-					</optgroup>
-				</select>
-
+		<div class="ct-playground flex flex-col h-[calc(100dvh-var(--ct-header)-9rem)] min-h-[32rem] ct-panel overflow-hidden">
+			<div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-b border-line">
+				<label class="flex items-center gap-2.5 text-[0.875rem] text-ink-muted">
+					<span>Example</span>
+					<select
+						id="ct-playground-example"
+						:value="selectedExample"
+						class="ct-select h-8 max-w-[18rem] pl-3 pr-8 rounded-[var(--ct-radius-sm)] bg-surface text-[0.875rem] font-medium text-ink shadow-[inset_0_0_0_1px_var(--ct-line-strong)] cursor-pointer"
+						@change="(e) => {
+							const ex = examples.find((ex) => ex.name === (e.target as HTMLSelectElement).value);
+							if (ex) selectExample(ex);
+						}"
+					>
+						<option value="" disabled>Pick an example</option>
+						<optgroup v-for="[category, exs] in examplesByCategory" :key="category" :label="category">
+							<option v-for="ex in exs" :key="ex.name" :value="ex.name">{{ ex.name }}</option>
+						</optgroup>
+					</select>
+				</label>
+				<p class="m-0 text-[0.8125rem] text-ink-muted">Runs as you type. Everything collect-ts exports is in scope.</p>
 			</div>
 
-			<!-- Editor + Output (resizable) -->
 			<SplitterGroup :direction="isWide ? 'horizontal' : 'vertical'" class="flex-1 min-h-0">
-				<!-- Code pane -->
-				<SplitterPanel :default-size="60" :min-size="20" class="flex flex-col min-h-0 min-w-0">
-					<div class="flex items-center justify-between h-9 px-4 border-b border-zinc-100/80 dark:border-zinc-800/40">
-						<span class="text-[11px] font-medium tracking-wider uppercase text-zinc-400 dark:text-zinc-500">Code</span>
-					</div>
+				<SplitterPanel :default-size="58" :min-size="20" class="flex flex-col min-h-0 min-w-0 bg-code">
+					<div class="flex items-center h-9 px-4 border-b border-line text-[0.8125rem] font-semibold text-ink-muted">Code</div>
 					<div ref="editorRef" class="relative flex-1 min-h-0">
-						<div v-if="isLoading" class="absolute inset-0 flex items-center justify-center bg-white dark:bg-zinc-900">
-							<div class="w-5 h-5 border-2 border-zinc-200 border-t-primary rounded-full animate-spin dark:border-zinc-700" />
-						</div>
+						<div v-if="isLoading" class="absolute inset-0 grid place-items-center text-[0.875rem] text-ink-muted">Loading the editor…</div>
 					</div>
 				</SplitterPanel>
 
-				<!-- Resize handle -->
 				<SplitterResizeHandle
-					class="group relative flex items-center justify-center data-[orientation=horizontal]:w-2 data-[orientation=vertical]:h-2 bg-zinc-100 dark:bg-zinc-800 transition-colors hover:bg-zinc-200 dark:hover:bg-zinc-700"
+					class="group relative flex items-center justify-center data-[orientation=horizontal]:w-2 data-[orientation=vertical]:h-2 bg-surface-sunken transition-colors hover:bg-fill-strong"
 				>
-					<div
-						class="rounded-full bg-zinc-300 dark:bg-zinc-600 group-hover:bg-zinc-400 dark:group-hover:bg-zinc-500 group-data-[orientation=horizontal]:h-8 group-data-[orientation=horizontal]:w-1 group-data-[orientation=vertical]:w-8 group-data-[orientation=vertical]:h-1 transition-colors"
-					/>
+					<div class="rounded-full bg-line-strong group-data-[orientation=horizontal]:h-8 group-data-[orientation=horizontal]:w-1 group-data-[orientation=vertical]:w-8 group-data-[orientation=vertical]:h-1" />
 				</SplitterResizeHandle>
 
-				<!-- Output pane -->
-				<SplitterPanel :default-size="40" :min-size="15" class="flex flex-col min-h-0 min-w-0">
-					<!-- Output header -->
-					<div class="flex items-center justify-between h-9 px-4 border-b border-zinc-100/80 dark:border-zinc-800/40">
-						<div class="flex items-center gap-1">
-							<span class="text-[11px] font-medium tracking-wider uppercase text-zinc-400 dark:text-zinc-500">Output</span>
-							<span
-								v-if="executionTime !== null"
-								class="ml-2 text-[10px] font-medium tabular-nums text-zinc-400 dark:text-zinc-500"
-							>
-								{{ executionTime }}ms
-							</span>
-						</div>
+				<SplitterPanel :default-size="42" :min-size="15" class="flex flex-col min-h-0 min-w-0">
+					<div class="flex items-center justify-between h-9 px-4 border-b border-line">
+						<span class="text-[0.8125rem] font-semibold text-ink-muted">
+							Result
+							<span v-if="executionTime !== null" class="ml-2 font-medium tabular-nums text-ink-tertiary">{{ executionTime }} ms</span>
+						</span>
 						<button
-							class="flex items-center justify-center w-6 h-6 text-zinc-400 rounded hover:text-zinc-600 hover:bg-zinc-100 dark:hover:text-zinc-300 dark:hover:bg-zinc-800 transition-colors"
-							title="Copy output"
+							type="button"
+							class="h-7 px-2.5 rounded-[var(--ct-radius-sm)] text-[0.8125rem] font-semibold transition-colors"
+							:class="copied ? 'bg-positive-soft text-positive-ink' : 'text-ink-muted hover:text-ink hover:bg-fill'"
 							@click="copyOutput"
-						>
-							<svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
-								<path d="M7 3.5A1.5 1.5 0 018.5 2h3.879a1.5 1.5 0 011.06.44l3.122 3.12A1.5 1.5 0 0117 6.622V12.5a1.5 1.5 0 01-1.5 1.5h-1v-3.379a3 3 0 00-.879-2.121L10.5 5.379A3 3 0 008.379 4.5H7v-1z" />
-								<path d="M4.5 6A1.5 1.5 0 003 7.5v9A1.5 1.5 0 004.5 18h7a1.5 1.5 0 001.5-1.5v-5.879a1.5 1.5 0 00-.44-1.06L9.44 6.439A1.5 1.5 0 008.378 6H4.5z" />
-							</svg>
-						</button>
+						>{{ copied ? 'Copied' : 'Copy' }}</button>
 					</div>
 
-					<!-- Output view -->
-					<div class="flex-1 p-4 overflow-auto bg-white dark:bg-zinc-900">
-						<!-- Type errors section -->
-						<div v-if="typeErrors.length > 0" class="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 dark:bg-red-950/30 dark:border-red-900/50">
-							<div class="flex items-center gap-1.5 mb-2">
-								<svg class="w-3.5 h-3.5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-									<circle cx="12" cy="12" r="10" />
-									<line x1="12" y1="8" x2="12" y2="12" />
-									<line x1="12" y1="16" x2="12.01" y2="16" />
-								</svg>
-								<span class="text-[11px] font-semibold tracking-wider uppercase text-red-600 dark:text-red-400">Type Errors</span>
-							</div>
-							<div v-for="(err, i) in typeErrors" :key="i" class="text-[12px] font-mono text-red-700 dark:text-red-300 mb-1 last:mb-0">
-								<span class="text-red-500 dark:text-red-400">Line {{ err.line }}:</span> {{ err.message }}
-							</div>
+					<div class="flex-1 p-4 overflow-auto" aria-live="polite">
+						<div v-if="typeErrors.length > 0" class="mb-4 p-3 rounded-[var(--ct-radius-md)] bg-caution-soft">
+							<p class="m-0 mb-1.5 text-[0.8125rem] font-semibold text-caution-ink">Type errors</p>
+							<p v-for="(err, i) in typeErrors" :key="i" class="m-0 font-mono text-[0.8125rem] text-caution-ink">
+								Line {{ err.line }}: {{ err.message }}
+							</p>
 						</div>
 
-						<div
-							v-if="error"
-							class="p-2.5 text-[13px] font-mono text-red-600 bg-red-50 rounded-md dark:text-red-400 dark:bg-red-950/30"
-						>
-							{{ error }}
-						</div>
+						<p v-if="error" class="m-0 mb-4 p-3 rounded-[var(--ct-radius-md)] bg-negative-soft font-mono text-[0.8125rem] text-negative-ink">{{ error }}</p>
 
-						<!-- Console.log output (if any, shown above structured output) -->
 						<pre
 							v-if="output && outputEntries.length > 0"
-							class="mb-4 pb-4 text-[13px] leading-relaxed font-mono text-zinc-600 whitespace-pre-wrap break-words border-b border-zinc-200 dark:text-zinc-400 dark:border-zinc-700"
+							class="m-0 mb-4 pb-4 font-mono text-[0.8125rem] leading-relaxed text-ink-muted whitespace-pre-wrap break-words border-b border-line"
 						>{{ output }}</pre>
 
-						<!-- Structured output entries -->
-						<div v-if="outputEntries.length > 0" class="output-entries space-y-4">
-							<div v-for="entry in outputEntries" :key="entry.name" class="output-entry">
-								<div class="output-header flex items-center gap-2 mb-1.5">
-									<span class="var-name text-[13px] font-semibold text-zinc-800 dark:text-zinc-200">{{ entry.name }}</span>
-									<span v-if="entry.type" class="type-badge">{{ entry.type }}</span>
+						<div v-if="outputEntries.length > 0" class="flex flex-col">
+							<div v-for="entry in outputEntries" :key="entry.name" class="py-3 border-b border-line first:pt-0 last:border-b-0">
+								<div class="flex flex-wrap items-center gap-2 mb-1.5">
+									<span class="font-mono text-[0.875rem] font-semibold text-ink">{{ entry.name }}</span>
+									<span v-if="entry.type" class="px-2 py-0.5 rounded-[var(--ct-radius-sm)] bg-accent-soft font-mono text-[0.75rem] text-accent-ink">{{ entry.type }}</span>
 								</div>
-								<pre class="output-value text-[13px] leading-relaxed font-mono whitespace-pre-wrap break-words" v-html="highlightJson(entry.value)" />
+								<pre class="ct-json m-0 font-mono text-[0.8125rem] leading-relaxed whitespace-pre-wrap break-words" v-html="highlightJson(entry.value)" />
 							</div>
 						</div>
 
-						<!-- Plain output fallback -->
 						<pre
 							v-else-if="output && !error"
-							class="text-[13px] leading-relaxed font-mono text-zinc-700 whitespace-pre-wrap break-words dark:text-zinc-300"
+							class="m-0 font-mono text-[0.8125rem] leading-relaxed text-ink whitespace-pre-wrap break-words"
 						>{{ output }}</pre>
 
-						<span v-else-if="!error" class="text-sm italic text-zinc-400 dark:text-zinc-500">
-							Run code to see output
-						</span>
+						<p v-else-if="!error" class="m-0 text-[0.875rem] text-ink-muted">The result of the last line shows here.</p>
 					</div>
 				</SplitterPanel>
 			</SplitterGroup>
 		</div>
 
-		<!-- Fallback skeleton -->
 		<template #fallback>
-			<div class="h-[480px] rounded-xl bg-zinc-100 animate-pulse dark:bg-zinc-800" />
+			<div class="h-[32rem] ct-panel" />
 		</template>
 	</ClientOnly>
 </template>
 
 <style scoped>
-/* Type badge styling */
-.type-badge {
-	font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
-	font-size: 11px;
-	padding: 2px 8px;
-	border-radius: 4px;
-	background: rgba(0, 119, 182, 0.1);
-	color: #0077b6;
-	white-space: nowrap;
-}
-
-.dark .type-badge {
-	background: rgba(96, 165, 250, 0.15);
-	color: #60a5fa;
-}
-
-/* JSON syntax highlighting - Light mode */
-.output-value :deep(.json-key) {
-	color: #0550ae;
-}
-
-.output-value :deep(.json-string) {
-	color: #0a3069;
-}
-
-.output-value :deep(.json-number) {
-	color: #0550ae;
-}
-
-.output-value :deep(.json-boolean) {
-	color: #cf222e;
-}
-
-.output-value :deep(.json-null),
-.output-value :deep(.json-undefined) {
-	color: #6e7781;
-}
-
-.output-value :deep(.json-bracket),
-.output-value :deep(.json-colon),
-.output-value :deep(.json-comma) {
-	color: #57606a;
-}
-
-/* JSON syntax highlighting - Dark mode */
-.dark .output-value :deep(.json-key) {
-	color: #79c0ff;
-}
-
-.dark .output-value :deep(.json-string) {
-	color: #a5d6ff;
-}
-
-.dark .output-value :deep(.json-number) {
-	color: #79c0ff;
-}
-
-.dark .output-value :deep(.json-boolean) {
-	color: #ff7b72;
-}
-
-.dark .output-value :deep(.json-null),
-.dark .output-value :deep(.json-undefined) {
-	color: #8b949e;
-}
-
-.dark .output-value :deep(.json-bracket),
-.dark .output-value :deep(.json-colon),
-.dark .output-value :deep(.json-comma) {
-	color: #8b949e;
-}
-
-/* Output entry styling */
-.output-entry {
-	padding-bottom: 1rem;
-	border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-}
-
-.output-entry:last-child {
-	border-bottom: none;
-	padding-bottom: 0;
-}
-
-.dark .output-entry {
-	border-bottom-color: rgba(255, 255, 255, 0.06);
-}
-
-.output-value {
-	color: #24292f;
-}
-
-.dark .output-value {
-	color: #c9d1d9;
+.ct-select {
+	appearance: none;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23808898' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+	background-size: 1.25rem;
+	background-position: right 0.375rem center;
+	background-repeat: no-repeat;
 }
 </style>

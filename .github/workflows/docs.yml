@@ -6,6 +6,8 @@ on:
     paths:
       - 'docs/**'
       - 'scripts/docs/**'
+      - 'scripts/generate-*.ts'
+      - 'src/core/api.ts'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
   workflow_run:
@@ -35,23 +37,17 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
       - name: Install dependencies
-        run: pnpm install
+        run: bun install --frozen-lockfile
 
       - name: Build with VitePress
-        run: pnpm docs:build
+        run: bun run docs:build
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4

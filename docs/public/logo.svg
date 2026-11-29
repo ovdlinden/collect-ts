@@ -1,17 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 145 32" width="145" height="32">
-  <defs>
-    <linearGradient id="collectGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" style="stop-color:#FF2D20"/>
-      <stop offset="100%" style="stop-color:#3178C6"/>
-    </linearGradient>
-  </defs>
-
-  <!-- Opening bracket -->
-  <text x="2" y="23" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco, Consolas, monospace" font-size="18" font-weight="600" fill="#FF2D20">[</text>
-
-  <!-- collect.ts text with gradient -->
-  <text x="14" y="23" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco, Consolas, monospace" font-size="18" font-weight="700" fill="url(#collectGradient)">collect.ts</text>
-
-  <!-- Closing bracket -->
-  <text x="123" y="23" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco, Consolas, monospace" font-size="18" font-weight="600" fill="#3178C6">]</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <style>
+    .rail { stroke: #141821; }
+    .node { fill: #ffffff; stroke: #141821; }
+    .end { fill: #2f54eb; }
+    @media (prefers-color-scheme: dark) {
+      .rail { stroke: #e9edf3; }
+      .node { fill: #0f131a; stroke: #e9edf3; }
+      .end { fill: #7b95ff; }
+    }
+  </style>
+  <path class="rail" d="M6 16h20" stroke-width="2" stroke-linecap="round"/>
+  <circle class="node" cx="6" cy="16" r="4" stroke-width="2"/>
+  <circle class="node" cx="16" cy="16" r="3.25" stroke-width="2"/>
+  <circle class="end" cx="26" cy="16" r="4.5"/>
 </svg>

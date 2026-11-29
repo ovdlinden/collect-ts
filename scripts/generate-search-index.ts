@@ -1,5 +1,5 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import MiniSearch from 'minisearch';
 import { collect } from '../src/index.ts';
 
@@ -179,7 +179,7 @@ const searchIndex: SearchEntry[] = collect(methods)
 	.map((m) => {
 		const aliases = Object.hasOwn(METHOD_ALIASES, m.name) ? METHOD_ALIASES[m.name] : undefined;
 		return {
-			id: `/collections/${m.category}#${m.name.toLowerCase()}`,
+			id: `/reference/${m.category}#${m.name.toLowerCase()}`,
 			title: `${m.name}()`,
 			titles: [CATEGORY_TITLES[m.category] || m.category, `${m.name}()`],
 			text: m.description,
@@ -188,6 +188,64 @@ const searchIndex: SearchEntry[] = collect(methods)
 		};
 	})
 	.all();
+
+/** The same slugs VitePress gives headings, so a result lands on its section. */
+function slugify(text: string): string {
+	return text
+		.normalize('NFKD')
+		.replace(/[\u0300-\u036F]/g, '')
+		.replace(/\p{Cc}/gu, '')
+		.replace(/[\s~`!@#$%^&*()\-_+=[\]{}|\\;:"'“”‘’<>,.?/]+/g, '-')
+		.replace(/-{2,}/g, '-')
+		.replace(/^-+|-+$/g, '')
+		.replace(/^(\d)/, '_$1')
+		.toLowerCase();
+}
+
+/** Plain text of a markdown section: no code, directives, links or markup. */
+function plain(markdown: string): string {
+	return markdown
+		.replace(/```[\s\S]*?```/g, ' ')
+		.replace(/<!--[\s\S]*?-->/g, ' ')
+		.replace(/<[^>]+>/g, ' ')
+		.replace(/^:::.*$/gm, ' ')
+		.replace(/^\|.*\|$/gm, (row) => (/^\|[\s|:-]+\|$/.test(row) ? ' ' : row.replace(/\|/g, ' ')))
+		.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+		.replace(/[*_`#>]/g, '')
+		.replace(/\s+/g, ' ')
+		.trim();
+}
+
+// The hand-written pages, one entry per h2 section, so guides show up next to methods.
+const GUIDE_DIRS = ['guide', 'coming-from'];
+const guideEntries: SearchEntry[] = [];
+for (const dir of GUIDE_DIRS) {
+	for (const name of readdirSync(join(docsDir, dir)).filter((f) => f.endsWith('.md'))) {
+		const file = join(docsDir, dir, name);
+		const source = readFileSync(file, 'utf-8').replace(/^---\n[\s\S]*?\n---\n/, '');
+		const path = `/${relative(docsDir, file).replace(/\.md$/, '')}`;
+		const page = /^# (.+)$/m.exec(source)?.[1].trim() ?? name;
+		const [intro, ...sections] = source.split(/^## /m);
+		guideEntries.push({
+			id: path,
+			title: page,
+			titles: [dir === 'guide' ? 'Guide' : 'Coming from', page],
+			text: plain(intro.replace(/^# .+$/m, '')),
+		});
+		for (const section of sections) {
+			const [heading, ...body] = section.split('\n');
+			const title = heading.replace(/`/g, '').trim();
+			guideEntries.push({
+				id: `${path}#${slugify(title)}`,
+				title,
+				titles: [page, title],
+				text: plain(body.join('\n')),
+			});
+		}
+	}
+}
+searchIndex.push(...guideEntries);
+console.log(`Added ${guideEntries.length} guide sections`);
 
 // Build MiniSearch index with unique numeric IDs
 const miniSearch = new MiniSearch<SearchEntry & { _id: number }>({

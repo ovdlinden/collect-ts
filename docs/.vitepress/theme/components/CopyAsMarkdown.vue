@@ -24,17 +24,19 @@ async function copyMarkdown() {
 
 <template>
 	<button
-		class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-transparent border border-[var(--vp-c-divider)] cursor-pointer text-xs text-[var(--vp-c-text-2)] transition-all duration-150 hover:bg-[var(--vp-c-bg-soft)] hover:text-[var(--vp-c-text-1)] hover:border-primary"
-		:class="copied && 'bg-success-soft border-success text-success'"
+		type="button"
+		class="inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[0.8125rem] font-semibold transition-colors"
+		:class="copied ? 'bg-positive-soft text-positive-ink' : 'text-ink-muted shadow-[inset_0_0_0_1px_var(--ct-line)] hover:text-ink hover:shadow-[inset_0_0_0_1px_var(--ct-line-strong)]'"
+		title="Copy this page as markdown, for an AI assistant or your notes"
 		@click="copyMarkdown"
 	>
-		<svg v-if="copied" class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+		<svg v-if="copied" class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 			<path d="M20 6 9 17l-5-5" />
 		</svg>
-		<svg v-else class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-			<rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-			<path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+		<svg v-else class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+			<rect width="13" height="13" x="9" y="9" rx="2" />
+			<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
 		</svg>
-		<span class="font-medium">{{ copied ? 'Copied' : 'Copy' }}</span>
+		<span>{{ copied ? 'Copied' : 'Copy as markdown' }}</span>
 	</button>
 </template>

@@ -1,209 +1,101 @@
 ---
 layout: home
-
-hero:
-  name: Laravel Collection
-  text: for TypeScript
-  tagline: Same API. Faster than native. Zero dependencies.
+title: collect-ts
+description: Laravel's collections, typed for TypeScript. The same methods, with keys, paths and item types that follow every step.
 ---
 
-<script setup>
-import PluginSpotlight from './.vitepress/theme/components/PluginSpotlight.vue'
-</script>
+<!-- ct:hero -->
 
-<div class="showcase">
+# Laravel's collections, typed for TypeScript.
 
-<div class="transformation">
-  <div class="code-panel before">
+Chain the methods you know from Laravel. Keys, paths and item types follow every step, so your editor knows what `pluck('email')` returns before you run it.
 
-```javascript
-const result = users
-  .filter(u => u.active)
-  .map(u => u.email)
-  .reduce((acc, email) => {
-    if (!acc.includes(email)) acc.push(email);
-    return acc;
+1. **The same methods.** The names, arguments and results you know from Laravel's collections, kept in step with each Laravel release.
+2. **Typed all the way.** Paths like `'address.city'` are checked against your items, and every step knows the type it returns.
+3. **Only what you call.** The bundler plugin ships the methods your code uses and leaves out the rest.
+
+<!-- ct:label From arrays -->
+
+## Say what you want, not how to loop
+
+A chain of array methods describes the loop. A collection describes the result: the active users' unique emails.
+
+<!-- ct:compare -->
+
+```ts [Native]
+const emails = users
+  .filter((user) => user.active)
+  .map((user) => user.email)
+  .reduce((seen, email) => {
+    if (!seen.includes(email)) seen.push(email);
+    return seen;
   }, []);
 ```
 
-  </div>
-  <div class="arrow">→</div>
-  <div class="code-panel after">
-
-```typescript
-collect(users)
+```ts [collect-ts]
+const emails = collect(users)
   .where('active', true)
   .pluck('email')
   .unique()
   .all();
 ```
 
-  </div>
-</div>
+<!-- ct:label Keys -->
 
-<div class="benefits">
-  <div class="benefit">
-    <span class="benefit-value">60%</span>
-    <span class="benefit-label">less code</span>
-  </div>
-  <div class="benefit">
-    <span class="benefit-value"><BenchmarkSpeedup /></span>
-    <span class="benefit-label">faster</span>
-  </div>
-  <div class="benefit">
-    <span class="benefit-value">0</span>
-    <span class="benefit-label">dependencies</span>
-  </div>
-</div>
+## Keys survive every step
 
-<PluginSpotlight />
+Group, filter and map a keyed collection and the keys stay where they were, the way they do in Laravel. Click the example to change it.
 
-<HomepageLazyDemo />
+```ts
+const orders = [
+  { customer: 'Ada', country: 'NL', total: 120 },
+  { customer: 'Grace', country: 'BE', total: 80 },
+  { customer: 'Alan', country: 'NL', total: 45 },
+];
 
-<div class="quick-links">
-  <a href="/00-quickstart" class="quick-link">
-    <span class="link-title">Quick Start</span>
-    <span class="link-desc">Install in 2 minutes</span>
-  </a>
-  <a href="/collections/" class="quick-link">
-    <span class="link-title">155+ Methods</span>
-    <span class="link-desc">Full API reference</span>
-  </a>
-  <a href="/05-benchmarks" class="quick-link">
-    <span class="link-title">Benchmarks</span>
-    <span class="link-desc">Performance</span>
-  </a>
-</div>
+collect(orders)
+  .groupBy('country')
+  .map((group) => group.sum('total'))
+  .all()
+// → { NL: 165, BE: 80 }
+```
 
-</div>
+<!-- ct:label Lazy -->
 
-<style>
-.showcase {
-  max-width: 880px;
-  margin: 0 auto;
-  padding: 0 1rem;
-}
+## Stop when you have enough
 
-.transformation {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 2rem;
-}
+A lazy collection runs the chain one item at a time and stops as soon as the result is complete. Taking ten items from a million reads only as many as it needs.
 
-.arrow {
-  font-size: 2rem;
-  color: var(--doc-c-success);
-  font-weight: 300;
-}
+<!-- ct:replace <LazyReadout /> -->
 
-.code-panel {
-  border-radius: 12px;
-  overflow: hidden;
-}
+In the benchmarks, taking 10 items from 1,000,000 runs thousands of times as often lazily as eagerly.
 
-.code-panel.before {
-  opacity: 0.5;
-  border: 1px solid var(--vp-c-divider);
-}
+[Performance](/guide/performance) has every measurement, including the ones where plain arrays win.
 
-.code-panel.after {
-  border: 2px solid var(--doc-c-success);
-  box-shadow: 0 0 24px color-mix(in srgb, var(--doc-c-success) 20%, transparent);
-}
+<!-- ct:label Bundle size -->
 
-.code-panel div[class*="language-"] {
-  margin: 0 !important;
-  border-radius: 0 !important;
-}
+## Pay for the methods you call
 
-.code-panel .lang {
-  display: none !important;
-}
+Import `collect` and you get every method. Add the bundler plugin and your build keeps only the ones your code calls.
 
-.benefits {
-  display: flex;
-  justify-content: center;
-  gap: 3rem;
-  margin: 2rem 0;
-}
+<!-- ct:replace <BundleStats /> -->
 
-.benefit {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
+With the plugin, a chain of four methods comes to about 3 KB gzipped. One method imported on its own is a fraction of a kilobyte.
 
-.benefit-value {
-  font-size: 2rem;
-  font-weight: 700;
-  font-family: var(--vp-font-family-mono);
-  color: var(--doc-c-success);
-  line-height: 1;
-}
+The [tree-shaking guide](/guide/tree-shaking) has the numbers and the setup for Vite, Rollup, webpack and esbuild.
 
-.benefit-label {
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--vp-c-text-2);
-  margin-top: 0.25rem;
-}
+<!-- ct:label Coming from -->
 
-.quick-links {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.75rem;
-  margin-top: 2.5rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--vp-c-divider);
-}
+## Start from what you know
 
-.quick-link {
-  display: flex;
-  flex-direction: column;
-  padding: 1rem;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  background: var(--vp-c-bg-soft);
-  text-decoration: none !important;
-  transition: border-color 0.15s, transform 0.15s;
-}
+<!-- ct:cards -->
 
-.quick-link:hover {
-  border-color: var(--vp-c-brand-1);
-  transform: translateY(-2px);
-  text-decoration: none !important;
-}
+| Guide | What it covers |
+| --- | --- |
+| [Laravel](/coming-from/laravel) | What stays the same, and the few places JavaScript makes collect-ts differ from PHP. |
+| [JavaScript](/coming-from/javascript) | Your array methods as collection methods, and when plain arrays are still the better tool. |
+| [Lodash](/coming-from/lodash) | Lodash functions as one chain, with keys and types kept. |
 
-.quick-link * {
-  text-decoration: none !important;
-}
+<!-- ct:cta -->
 
-.link-title {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--vp-c-text-1);
-}
-
-.link-desc {
-  font-size: 0.8rem;
-  color: var(--vp-c-text-3);
-}
-
-@media (max-width: 768px) {
-  .transformation {
-    grid-template-columns: 1fr;
-  }
-  
-  .arrow {
-    transform: rotate(90deg);
-    justify-self: center;
-  }
-
-  .quick-links {
-    grid-template-columns: 1fr;
-  }
-}
-</style>
+[Read the quick start](/guide/quick-start)

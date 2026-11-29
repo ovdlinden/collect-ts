@@ -84,7 +84,7 @@ function createOutputElements(outputLines: string[]): any[] {
 		return {
 			type: 'element',
 			tagName: 'span',
-			properties: { class: 'line output-line' },
+			properties: { class: 'line output-line vp-copy-ignore' },
 			children: [
 				{
 					type: 'element',

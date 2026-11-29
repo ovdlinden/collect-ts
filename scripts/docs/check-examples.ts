@@ -1,16 +1,21 @@
 /**
- * Runs every example in the generated method guides (docs/collections/*.md) and
- * compares its result with the `// →` output written under it.
+ * Runs every example in the generated method guides (docs/reference/*.md) and
+ * compares its result with the `// →` output written under it. Then runs every
+ * live code block on the site through the browser's runner, which must not throw.
  *
- * Run: bun run docs:examples   (after bun run docs:guides)
- * Exits non-zero when an example's output does not match.
+ * Run: bun run docs:examples   (after bun run docs:generate)
+ * Exits non-zero when an example's output does not match or a live block throws.
  */
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import MarkdownIt from 'markdown-it';
+import { parseLiveExample } from '../../docs/.vitepress/plugins/markdown-playground.ts';
+import { formatResult } from '../../docs/.vitepress/theme/components/Playground/format.ts';
+import { runSnippet } from '../../docs/.vitepress/theme/components/Playground/run.ts';
 import * as lib from '../../src/index.ts';
 
-const GUIDES = 'docs/collections';
+const GUIDES = 'docs/reference';
 const transpiler = new Bun.Transpiler({ loader: 'ts' });
 
 Object.assign(globalThis, lib);
@@ -50,31 +55,8 @@ export function extractExamples(file: string, markdown: string): Example[] {
 }
 
 /** Render a value the way the docs write results. */
-export function render(value: unknown, depth = 0): string {
-	if (depth > 6) return '…';
-	if (lib.isCollection(value)) {
-		const c = value as unknown as { isAssociative: boolean; all(): unknown };
-		return `Collection ${render(c.all(), depth + 1)}`;
-	}
-	if (Array.isArray(value)) return `[${value.map((v) => render(v, depth + 1)).join(', ')}]`;
-	if (value instanceof Map) return `Map ${render(Object.fromEntries(value), depth + 1)}`;
-	if (
-		value &&
-		typeof value === 'object' &&
-		Object.getPrototypeOf(value) !== Object.prototype &&
-		Object.getPrototypeOf(value) !== null
-	) {
-		return value.constructor?.name ?? 'Object';
-	}
-	if (value && typeof value === 'object') {
-		const entries = Object.entries(value).map(
-			([k, v]) => `${/^[A-Za-z_$][\w$]*$/.test(k) ? k : `'${k}'`}: ${render(v, depth + 1)}`,
-		);
-		return entries.length ? `{ ${entries.join(', ')} }` : '{}';
-	}
-	if (typeof value === 'string') return `'${value}'`;
-	if (typeof value === 'function') return '[Function]';
-	return String(value);
+export function render(value: unknown): string {
+	return formatResult(value, lib.isCollection);
 }
 
 /** Compare loosely: whitespace, quotes, trailing commas, `Collection` labels and notes in parentheses do not matter. */
@@ -137,5 +119,32 @@ if (import.meta.main) {
 	}
 	for (const failure of results.failed) console.log(failure);
 	console.log(`\n${results.passed} passed, ${results.failed.length} failed, ${results.skipped} skipped`);
-	process.exit(results.failed.length ? 1 : 0);
+
+	// Every editable block must run as written; mark the ones that cannot as ```ts static
+	const live = { count: 0, failed: [] as string[] };
+	const md = new MarkdownIt();
+	const pages = readdirSync('docs', { recursive: true, encoding: 'utf-8' }).filter(
+		(path) => path.endsWith('.md') && !path.split('/').some((part) => part.startsWith('.') || part === 'node_modules'),
+	);
+	for (const page of pages.sort()) {
+		const file = join('docs', page);
+		for (const token of md.parse(readFileSync(file, 'utf-8'), {})) {
+			const example = token.type === 'fence' && parseLiveExample(token.info, token.content);
+			if (!example) continue;
+			live.count++;
+			const log = console.log;
+			console.log = () => {};
+			try {
+				runSnippet(example.code);
+			} catch (error) {
+				live.failed.push(`${file}:${(token.map?.[0] ?? 0) + 1}\n    throws: ${(error as Error).message}`);
+			} finally {
+				console.log = log;
+			}
+		}
+	}
+	for (const failure of live.failed) console.log(failure);
+	console.log(`${live.count - live.failed.length} live blocks run, ${live.failed.length} throw`);
+
+	process.exit(results.failed.length || live.failed.length ? 1 : 0);
 }

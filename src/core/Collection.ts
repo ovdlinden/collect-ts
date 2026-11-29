@@ -401,7 +401,8 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	// === Terminal Methods (always available) ===
 
 	/**
-	 * The `all` method returns the underlying array or object represented by the collection:
+	 * Returns the items as a plain array for a list, or a plain object for a keyed
+	 * collection.
 	 *
 	 * @returns The underlying items as an array or object
 	 *
@@ -432,10 +433,9 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	}
 
 	/**
-	 * The `toArray` method converts the collection into a plain array or object.
-	 * - For sequential arrays, returns a plain array
-	 * - For associative collections, preserves keys as an object
-	 * - Recursively converts nested Collections
+	 * Converts the collection to a plain array for a list, or a plain object with
+	 * its keys for a keyed collection. Nested collections are converted too, at
+	 * every depth.
 	 *
 	 * @returns Plain array or object of values
 	 *
@@ -464,7 +464,7 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	}
 
 	/**
-	 * The `count` method returns the total number of items in the collection.
+	 * Returns the number of items.
 	 *
 	 * @returns Number of items
 	 *
@@ -473,8 +473,8 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	 *     .count()
 	 * // → 5
 	 *
-	 * @see {@link countBy} - Count grouped by key
-	 * @see {@link isEmpty} - Check if empty
+	 * @see {@link countBy} - count per value or key
+	 * @see {@link isEmpty} - check whether the collection is empty
 	 *
 	 * @category Aggregating
 	 */
@@ -490,7 +490,7 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	}
 
 	/**
-	 * The `isEmpty` method returns `true` if the collection is empty; otherwise, `false` is returned.
+	 * Checks whether the collection has no items.
 	 *
 	 * @returns True if collection has no items
 	 *
@@ -499,19 +499,19 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	 *     .isEmpty()
 	 * // → true
 	 *
-	 * @example Non-empty:
+	 * @example With items:
 	 * collect([1, 2, 3])
 	 *     .isEmpty()
 	 * // → false
 	 *
-	 * @example With objects:
+	 * @example An empty object:
 	 * collect({})
 	 *     .isEmpty()
 	 * // → true
 	 *
-	 * @see {@link isNotEmpty} - Inverse check
-	 * @see {@link count} - Get number of items
-	 * @see {@link whenEmpty} - Execute callback when empty
+	 * @see {@link isNotEmpty} - check the opposite
+	 * @see {@link count} - get the number of items
+	 * @see {@link whenEmpty} - run a callback when the collection is empty
 	 *
 	 * @category Checking
 	 */
@@ -520,7 +520,7 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	}
 
 	/**
-	 * The `isNotEmpty` method returns `true` if the collection is not empty; otherwise, `false` is returned.
+	 * Checks whether the collection has at least one item.
 	 *
 	 * @returns True if collection has items
 	 *
@@ -529,14 +529,14 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	 *     .isNotEmpty()
 	 * // → true
 	 *
-	 * @example Empty:
+	 * @example When empty:
 	 * collect([])
 	 *     .isNotEmpty()
 	 * // → false
 	 *
-	 * @see {@link isEmpty} - Inverse check
-	 * @see {@link count} - Get number of items
-	 * @see {@link whenNotEmpty} - Execute callback when not empty
+	 * @see {@link isEmpty} - check the opposite
+	 * @see {@link count} - get the number of items
+	 * @see {@link whenNotEmpty} - run a callback when the collection has items
 	 *
 	 * @category Checking
 	 */
@@ -561,7 +561,7 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	}
 
 	/**
-	 * The `toJson` method converts the collection into a JSON serialized string.
+	 * Returns the collection as a JSON string.
 	 *
 	 * @returns JSON string representation
 	 *
@@ -570,13 +570,13 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	 *     .toJson()
 	 * // → '{"name":"Taylor","age":25}'
 	 *
-	 * @example With array:
+	 * @example For a list:
 	 * collect([1, 2, 3])
 	 *     .toJson()
 	 * // → '[1,2,3]'
 	 *
-	 * @see {@link toPrettyJson} - Format with indentation
-	 * @see {@link all} - Get raw items
+	 * @see {@link toPrettyJson} - get indented JSON
+	 * @see {@link all} - get the plain items
 	 *
 	 * @category Finding
 	 */

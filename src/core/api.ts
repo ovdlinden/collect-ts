@@ -162,8 +162,8 @@ type Items<T> = Record<string, T> | T[];
  * @example
  * ```ts
  * declare module 'collect-ts' {
- *   interface CollectionMacros<T> {
- *     toUpper: T extends string ? () => ProxiedCollection<string> : never;
+ *   interface CollectionMacros<_T> {
+ *     toUpper: _T extends string ? () => ProxiedCollection<string> : never;
  *   }
  * }
  * ```
@@ -313,8 +313,7 @@ export interface CollectionConstructor {
 	flushMacros(): void;
 	getMacro(name: string): ((...args: unknown[]) => unknown) | undefined;
 	/**
-	 * The `make` method creates a new collection instance from the given items.
-	 * You may pass an array, an object, or an existing collection:
+	 * Creates a collection from an array, an object or another collection.
 	 *
 	 * @param items - Array, object, or existing collection
 	 * @returns New collection
@@ -331,8 +330,7 @@ export interface CollectionConstructor {
 	 */
 	make<U>(items?: Items<U> | CollectionParam<U>): Collection<U>;
 	/**
-	 * The `wrap` method will wrap the given value in a collection. If the given
-	 * value is already a collection, it will be returned unchanged:
+	 * Wraps a value in a collection. A collection comes back unchanged.
 	 *
 	 * @param value - Value to wrap
 	 * @returns Collection containing the value
@@ -341,11 +339,11 @@ export interface CollectionConstructor {
 	 * Collection.wrap([1, 2, 3])
 	 * // → Collection [1, 2, 3]
 	 *
-	 * @example If the given value is a single item, it becomes a one-element collection:
+	 * @example A single value becomes a one-item collection:
 	 * Collection.wrap('hello')
 	 * // → Collection ['hello']
 	 *
-	 * @example If the value is already a collection, it is returned unchanged:
+	 * @example A collection comes back unchanged:
 	 * Collection.wrap(collect([1, 2]))
 	 * // → Collection [1, 2]
 	 *
@@ -353,9 +351,7 @@ export interface CollectionConstructor {
 	 */
 	wrap<U>(value: Iterable<U> | U): Collection<U>;
 	/**
-	 * The `unwrap` method returns the underlying items from the given value.
-	 * If the value is a collection, the underlying array is returned. If the
-	 * value is already an array, it is returned unchanged:
+	 * Returns the items behind a collection. An array comes back unchanged.
 	 *
 	 * @param value - Collection or array to unwrap
 	 * @returns Plain array
@@ -372,8 +368,7 @@ export interface CollectionConstructor {
 	 */
 	unwrap<U>(value: U[] | CollectionParam<U>): U[];
 	/**
-	 * The `empty` method returns an empty collection. This is useful when you
-	 * need a typed empty collection as a starting point:
+	 * Creates an empty collection, a typed starting point to build on.
 	 *
 	 * @returns Empty collection
 	 *
@@ -381,7 +376,7 @@ export interface CollectionConstructor {
 	 * Collection.empty()
 	 * // → Collection []
 	 *
-	 * @example You may specify a type parameter for type safety:
+	 * @example With a type parameter, the collection is typed from the start:
 	 * Collection.empty<User>()
 	 * // → Collection<User> []
 	 *
@@ -389,52 +384,53 @@ export interface CollectionConstructor {
 	 */
 	empty<U>(): Collection<U>;
 	/**
-	 * The `range` method creates a collection containing numbers within a specified range.
+	 * Creates a collection of the integers from `from` to `to`, both included.
 	 *
-	 * Works in both directions: ascending when `from < to`, descending otherwise.
+	 * The range counts up when `from` is below `to` and down otherwise.
 	 *
 	 * @param from - Start of range (inclusive)
 	 * @param to - End of range (inclusive)
 	 * @returns Collection of integers
 	 *
-	 * @example In ascending order:
+	 * @example Counting up:
 	 * Collection.range(1, 5)
 	 * // → Collection [1, 2, 3, 4, 5]
 	 *
-	 * @example In descending order:
+	 * @example Counting down:
 	 * Collection.range(5, 1)
 	 * // → Collection [5, 4, 3, 2, 1]
 	 *
-	 * @see {@link times} - Generate by calling a function N times
+	 * @see {@link times} - build a collection by calling a function n times
 	 *
 	 * @category Transforming
 	 */
 	range(from: number, to: number): Collection<number>;
 	/**
-	 * The `times` method creates a new collection by invoking the given closure a specified number of times.
+	 * Creates a collection by calling the callback the given number of times.
 	 *
-	 * The callback receives 1-based indices (1, 2, 3...). Without a callback,
-	 * returns a collection of numbers 1 through N.
+	 * The callback receives the index, counting from 1. Without a callback, the
+	 * result is the numbers 1 through n.
 	 *
 	 * @param number - How many times to call the callback
 	 * @param callback - Function receiving the 1-based index
 	 * @returns Collection of callback results
 	 *
-	 * @example You may also pass a callback:
+	 * @example With a callback:
 	 * Collection.times(3, i => i * 2)
 	 * // → Collection [2, 4, 6]
 	 *
-	 * @example Without a callback, it returns numbers 1 through N:
+	 * @example Without a callback, the result counts from 1 to n:
 	 * Collection.times(3)
 	 * // → Collection [1, 2, 3]
 	 *
-	 * @see {@link range} - Generate a range between two numbers
+	 * @see {@link range} - build a range between two numbers
 	 *
 	 * @category Transforming
 	 */
 	times<U>(number: number, callback?: (index: number) => U): Collection<U | number>;
 	/**
-	 * The `fromJson` method creates a collection from a JSON string:
+	 * Creates a collection from a JSON string. An array becomes a list, an
+	 * object a keyed collection.
 	 *
 	 * @param json - Valid JSON array or object string
 	 * @returns Collection from parsed JSON
@@ -452,11 +448,43 @@ export interface CollectionConstructor {
 	fromJson<U>(json: string): Collection<U>;
 }
 
-/** Every Collection method beyond the minimal CoreCollection. */
+/**
+ * Every Collection method beyond the minimal CoreCollection.
+ *
+ * Each `@categoryDescription` below opens a reference page. Keep its first
+ * sentence on the tag's line: it becomes the page's description.
+ *
+ * @categoryDescription Creating Static helpers that build a collection from arrays, objects, JSON or another collection.
+ * Call them on `Collection` itself, as in `Collection.make([1, 2, 3])`.
+ *
+ * @categoryDescription Finding Methods that read single items, keys or values out of a collection.
+ * Most return a plain value instead of a new collection, and a few remove what they return.
+ *
+ * @categoryDescription Filtering Methods that keep some items and drop the rest, by callback, by key and value, by position or by uniqueness.
+ * They return a new collection and leave the original as it is.
+ *
+ * @categoryDescription Transforming Methods that change the items, the keys or the shape of a collection.
+ * Most return a new collection, and the ones that change the collection in place say so.
+ *
+ * @categoryDescription Grouping Methods that split a collection into groups by a key, a callback, a size or a condition.
+ * The groups come back as collections, so you can keep chaining on each one.
+ *
+ * @categoryDescription Aggregating Methods that reduce a collection to one value: a count, a sum, an average or a joined string.
+ * They end a chain, and most take a key or callback to aggregate a property of each item.
+ *
+ * @categoryDescription Sorting Methods that put the items in a new order, by value, by a key, by the keys or at random.
+ * They return a new collection. Only the `sortKeys` methods keep the keys. The others return a list.
+ *
+ * @categoryDescription Combining Methods that combine a collection with other arrays or collections by merging, comparing or pairing them.
+ * Diff and intersect methods compare values, keys or both, and the `Using` variants take your own compare callback.
+ *
+ * @categoryDescription Checking Methods that answer a yes-or-no question about a collection: whether it is empty, holds a value or has a key.
+ * They return `true` or `false`, except `ensure`, which throws when an item has the wrong type.
+ */
 export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	/**
-	 * The `get` method returns the item at a given key. If the key does not exist,
-	 * `null` is returned. Optionally, pass a default value as the second argument.
+	 * Returns the item at a key, or `undefined` when the key is missing. Pass a
+	 * default value, or a callback that returns one, as the second argument.
 	 *
 	 * @param key - The key to retrieve
 	 * @param defaultValue - Default value if key doesn't exist (can be a callback)
@@ -467,30 +495,30 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .get('name')
 	 * // → 'Taylor'
 	 *
-	 * @example With default value:
+	 * @example With a default value:
 	 * collect({ name: 'Taylor' })
 	 *     .get('age', 25)
 	 * // → 25
 	 *
-	 * @example With callback default:
+	 * @example With a callback, the default is computed only when the key is missing:
 	 * collect({ name: 'Taylor' })
 	 *     .get('age', () => Date.now())
 	 * // → current timestamp
 	 *
-	 * @example Nested key with dot notation:
+	 * @example A dot path reaches into nested items:
 	 * collect({ user: { name: 'Taylor' } })
 	 *     .get('user.name')
 	 * // → 'Taylor'
 	 *
-	 * @see {@link pull} - to get and remove from collection
-	 * @see {@link first} - to get first item
+	 * @see {@link pull} - get an item and remove it from the collection
+	 * @see {@link first} - get the first item
 	 *
 	 * @category Finding
 	 */
 	get(key: string | number | null, defaultValue?: T | (() => T)): T | undefined;
 	/**
-	 * The `getOrPut` method retrieves the value for the given key. If the key does not
-	 * exist, the default value is stored in the collection and returned.
+	 * Returns the item at a key. When the key is missing, stores the default value
+	 * under it and returns that. The collection changes in place.
 	 *
 	 * @param key - Key to retrieve or set
 	 * @param value - Default value or callback to generate it
@@ -501,22 +529,22 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * collection.getOrPut('age', 25)
 	 * // → 25 (and collection now contains { name: 'Taylor', age: 25 })
 	 *
-	 * @example With callback:
+	 * @example With a callback, the default is computed only when the key is missing:
 	 * const collection = collect({ name: 'Taylor' })
 	 * collection.getOrPut('timestamp', () => Date.now())
 	 * // → current timestamp (computed only if key doesn't exist)
 	 *
-	 * @see {@link get} - Get without setting default
-	 * @see {@link put} - Set value by key
+	 * @see {@link get} - read a key without storing a default
+	 * @see {@link put} - set the value at a key
 	 *
 	 * @category Finding
 	 */
 	getOrPut(key: string | number | null, value: T | (() => T) | null): T;
 	/**
-	 * The `first` method returns the first element in the collection that passes a given truth test.
+	 * Returns the first item, or the first item that passes the callback.
 	 *
-	 * You may also call the method with no arguments to get the first element. If the collection
-	 * is empty, the default value or undefined is returned.
+	 * When nothing matches, the result is the default value, or `undefined`
+	 * without one.
 	 *
 	 * @param callback - Optional function to test each item
 	 * @param defaultValue - Value to return if no item found (can be a factory function)
@@ -527,20 +555,20 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .first()
 	 * // → 1
 	 *
-	 * @example You may also pass a callback:
+	 * @example With a callback:
 	 * collect([1, 2, 3, 4])
 	 *     .first(n => n > 2)
 	 * // → 3
 	 *
-	 * @example You may also pass a default:
+	 * @example With a default:
 	 * collect([])
 	 *     .first(null, 'default')
 	 * // → 'default'
 	 *
-	 * @see {@link last} - Get the last item instead
-	 * @see {@link firstOrFail} - throwing when no item found
-	 * @see {@link sole} - Get the only item, throws if not exactly one
-	 * @see {@link firstWhere} - Find by key/value pair
+	 * @see {@link last} - get the last item instead
+	 * @see {@link firstOrFail} - throw when no item matches
+	 * @see {@link sole} - get the only item, throwing unless there is exactly one
+	 * @see {@link firstWhere} - find by a key and value
 	 *
 	 * @category Finding
 	 */
@@ -549,10 +577,10 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	first(callback?: ((value: T, key: string) => boolean) | null): T | undefined;
 	first<D>(callback: ((value: T, key: string) => boolean) | null | undefined, defaultValue: D | (() => D)): T | D;
 	/**
-	 * The `last` method returns the last element in the collection that passes a given truth test.
+	 * Returns the last item, or the last item that passes the callback.
 	 *
-	 * You may also call the method with no arguments to get the last element. If the collection
-	 * is empty, the default value or undefined is returned.
+	 * When nothing matches, the result is the default value, or `undefined`
+	 * without one.
 	 *
 	 * @param callback - Optional function to test each item
 	 * @param defaultValue - Value to return if no item found (can be a factory function)
@@ -563,13 +591,13 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .last()
 	 * // → 3
 	 *
-	 * @example You may also pass a callback:
+	 * @example With a callback:
 	 * collect([1, 2, 3, 4])
 	 *     .last(n => n < 3)
 	 * // → 2
 	 *
-	 * @see {@link first} - Get the first item instead
-	 * @see {@link pop} - Remove and return the last item
+	 * @see {@link first} - get the first item instead
+	 * @see {@link pop} - remove and return the last item
 	 *
 	 * @category Finding
 	 */
@@ -578,51 +606,48 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	last(callback?: ((value: T, key: string) => boolean) | null): T | undefined;
 	last<D>(callback: ((value: T, key: string) => boolean) | null | undefined, defaultValue: D | (() => D)): T | D;
 	/**
-	 * The `keys` method returns all of the collection's keys as a new collection.
-	 * For array-backed collections, this returns the numeric indices as strings.
+	 * Returns the keys as a new collection. A list gives its indexes as strings.
 	 *
 	 * @returns Collection of keys
 	 *
-	 * @example For an associative collection:
+	 * @example For a keyed collection:
 	 * collect({ a: 1, b: 2 }).keys()
 	 * // → Collection ['a', 'b']
 	 *
-	 * @example For an array collection:
+	 * @example For a list:
 	 * collect([10, 20, 30]).keys()
 	 * // → Collection ['0', '1', '2']
 	 *
-	 * @see {@link values} - Get all values
-	 * @see {@link has} - Check if a key exists
+	 * @see {@link values} - get the values
+	 * @see {@link has} - check whether a key exists
 	 *
 	 * @category Finding
 	 */
 	keys(): Collection<string>;
 	/**
-	 * The `values` method returns all of the collection's values as a new
-	 * collection with reset, sequential integer keys.
+	 * Returns the values as a list, with the keys reset to 0, 1, 2 and so on.
 	 *
 	 * @returns Collection of values
 	 *
-	 * @example For an associative collection:
+	 * @example For a keyed collection:
 	 * collect({ a: 1, b: 2, c: 3 }).values()
 	 * // → Collection [1, 2, 3]
 	 *
-	 * @example To reset keys after filtering:
+	 * @example At the end of a chain, it gives a plain list:
 	 * collect([1, 2, 3, 4, 5])
 	 *     .filter(n => n > 2)
 	 *     .values()
 	 * // → Collection [3, 4, 5]
 	 *
-	 * @see {@link keys} - Get all keys
-	 * @see {@link all} - Get the raw underlying data
+	 * @see {@link keys} - get the keys
+	 * @see {@link all} - get the underlying array or object
 	 *
 	 * @category Finding
 	 */
 	values(): Collection<T>;
 	/**
-	 * The `map` method iterates over the collection and passes each value to the given callback.
-	 * The callback is free to modify the item and return it, thus forming a new collection of
-	 * modified items.
+	 * Passes each item and its key to the callback and collects the results in a
+	 * new collection. The keys stay the same.
 	 *
 	 * @param callback - Function to transform each item. Receives value and key.
 	 * @returns New collection with transformed items
@@ -632,7 +657,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .map(n => n * 2)
 	 * // → Collection [2, 4, 6]
 	 *
-	 * @example To extract a property:
+	 * @example Reading one property of each item:
 	 * collect([
 	 *   { name: 'Taylor' },
 	 *   { name: 'Abigail' },
@@ -640,18 +665,17 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .map(u => u.name)
 	 * // → ['Taylor', 'Abigail']
 	 *
-	 * @see {@link pluck} - Extract a single property by key
-	 * @see {@link mapWithKeys} - Transform and change keys
-	 * @see {@link flatMap} - Map and flatten results
-	 * @see {@link transform} - Mutate the collection in place
+	 * @see {@link pluck} - read one property by its key
+	 * @see {@link mapWithKeys} - transform the items and change the keys
+	 * @see {@link flatMap} - map and flatten the results
+	 * @see {@link transform} - change the collection in place
 	 *
 	 * @category Transforming
 	 */
 	map<U>(callback: (value: T, key: CollectionKey<CK>) => U): Collection<U, CK>;
 	/**
-	 * The `mapWithKeys` method iterates through the collection and passes each value
-	 * to the given callback. The callback should return an associative array containing
-	 * a single key/value pair.
+	 * Builds a keyed collection from a callback that returns a `[key, value]` pair
+	 * for each item.
 	 *
 	 * @param callback - Function returning [key, value] tuple
 	 * @returns New associative collection
@@ -664,15 +688,15 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .all()
 	 * // → { John: 'Sales', Jane: 'Marketing' }
 	 *
-	 * @see {@link map} - Transform values keeping original keys
-	 * @see {@link keyBy} - Key by a property without transforming values
+	 * @see {@link map} - transform the values and keep the keys
+	 * @see {@link keyBy} - key the items by a property without changing them
 	 *
 	 * @category Transforming
 	 */
 	mapWithKeys<U>(callback: (value: T, key: string) => [string, U]): Collection<U, 'assoc'>;
 	/**
-	 * The `mapToDictionary` method runs the given callback over each item and groups
-	 * the returned values by their keys.
+	 * Groups values by key, from a callback that returns a `[key, value]` pair for
+	 * each item. Each group is a plain array.
 	 *
 	 * @param callback - Function returning a [groupKey, value] tuple for each item
 	 * @returns Collection of arrays grouped by the returned keys
@@ -687,15 +711,15 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .all()
 	 * // → { Sales: ['John', 'Jane'], Marketing: ['Bob'] }
 	 *
-	 * @see {@link mapToGroups} - Similar but returns nested Collections
-	 * @see {@link groupBy} - Group by key without value transformation
+	 * @see {@link mapToGroups} - get each group as a collection
+	 * @see {@link groupBy} - group the items without changing them
 	 *
 	 * @category Transforming
 	 */
 	mapToDictionary<U>(callback: (value: T, key: string) => [string, U]): Collection<U[], 'assoc'>;
 	/**
-	 * The `mapToGroups` method groups the collection's items by the given callback.
-	 * The callback returns a [key, value] tuple that determines the grouping.
+	 * Groups values by key, from a callback that returns a `[key, value]` pair for
+	 * each item. Each group is a collection.
 	 *
 	 * @param callback - Function returning a [groupKey, value] tuple for each item
 	 * @returns Collection of Collections grouped by the returned keys
@@ -709,15 +733,15 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .mapToGroups(emp => [emp.department, emp.name])
 	 * // → { Sales: Collection ['John', 'Jane'], Marketing: Collection ['Bob'] }
 	 *
-	 * @see {@link mapToDictionary} - Similar but returns plain arrays
-	 * @see {@link groupBy} - Group by key without value transformation
+	 * @see {@link mapToDictionary} - get each group as a plain array
+	 * @see {@link groupBy} - group the items without changing them
 	 *
 	 * @category Transforming
 	 */
 	mapToGroups<K extends string, V>(callback: (value: T, key: string) => [K, V]): Collection<Collection<V>, 'assoc'>;
 	/**
-	 * The `mapInto` method iterates over the collection and creates a new instance
-	 * of the given class for each item, passing the item value and key to the constructor.
+	 * Creates an instance of the class for each item, passing the item and its key
+	 * to the constructor.
 	 *
 	 * @param classConstructor - Class to instantiate for each item
 	 * @returns New collection of class instances
@@ -733,15 +757,15 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → ['$100.00', '$250.00', '$50.00']
 	 *
-	 * @see {@link map} - Transform with arbitrary callback
-	 * @see {@link pipeInto} - Pass entire collection to constructor
+	 * @see {@link map} - transform the items with any callback
+	 * @see {@link pipeInto} - pass the whole collection to a constructor
 	 *
 	 * @category Transforming
 	 */
 	mapInto<U>(classType: new (value: T, key: CollectionKey<CK>) => U): Collection<U, CK>;
 	/**
-	 * The `mapSpread` method iterates over the collection's items, passing each nested
-	 * item value into the given callback as separate arguments.
+	 * Spreads each nested array into the callback as separate arguments and
+	 * collects the results. The key comes last.
 	 *
 	 * @param callback - Function that receives spread arguments
 	 * @returns New collection with callback results
@@ -752,20 +776,20 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → [3, 7, 11]
 	 *
-	 * @example You may also access the key:
+	 * @example The key follows the spread values:
 	 * collect([['Taylor', 'Laravel'], ['Caleb', 'Livewire']])
 	 *     .mapSpread((name, project, key) => `${key}: ${name} - ${project}`)
 	 *     .all()
 	 * // → ['0: Taylor - Laravel', '1: Caleb - Livewire']
 	 *
-	 * @see {@link eachSpread} - Iterate without transforming
-	 * @see {@link flatMap} - Map and flatten results
+	 * @see {@link eachSpread} - loop over the items without transforming them
+	 * @see {@link flatMap} - map and flatten the results
 	 *
 	 * @category Transforming
 	 */
 	mapSpread<U>(callback: (...args: unknown[]) => U): Collection<U, CK>;
 	/**
-	 * Map each item then flatten the results by one level.
+	 * Maps each item to an array, then flattens the results by one level.
 	 *
 	 * @param callback - Function returning an array for each item
 	 * @returns New collection with mapped and flattened results
@@ -775,17 +799,18 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .flatMap(arr => arr.map(n => n * 2))
 	 * // → Collection [2, 4, 6, 8]
 	 *
-	 * @see {@link map} - Transform without flattening
-	 * @see {@link flatten} - Flatten without mapping
-	 * @see {@link collapse} - Flatten arrays of arrays
+	 * @see {@link map} - transform without flattening
+	 * @see {@link flatten} - flatten without mapping
+	 * @see {@link collapse} - flatten a list of arrays
 	 *
 	 * @category Transforming
 	 */
 	flatMap<U>(callback: (value: T, key: CollectionKey<CK>) => U[]): Collection<U, CK>;
 	/**
-	 * The `filter` method filters the collection using the given callback, keeping only
-	 * items that pass a given truth test. If no callback is supplied, all falsy values
-	 * (`false`, `null`, `undefined`, `0`, `''`) are removed.
+	 * Keeps the items that pass the callback. Without a callback, removes the
+	 * falsy values: `false`, `null`, `undefined`, `0` and `''`.
+	 *
+	 * A list stays a list, numbered from 0. A keyed collection keeps its keys.
 	 *
 	 * @param callback - Function to test each item. Receives value and key. If omitted, removes falsy values.
 	 * @returns New collection containing only items that passed the test
@@ -795,21 +820,20 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .filter(n => n > 2)
 	 * // → [3, 4]
 	 *
-	 * @example To remove falsy values, call without arguments:
+	 * @example Without a callback, the falsy values go:
 	 * collect([0, 1, '', 'hello', null])
 	 *     .filter()
 	 * // → [1, 'hello']
 	 *
-	 * @see {@link reject} - the inverse (keeps items that fail)
-	 * @see {@link where} - Filter by key/value instead of callback
+	 * @see {@link reject} - remove the items that pass instead
+	 * @see {@link where} - filter by a key and value instead of a callback
 	 *
 	 * @category Filtering
 	 */
 	filter<S extends T>(callback: (value: T, key: CollectionKey<CK>) => value is S): Collection<S, CK>;
 	filter(callback?: (value: T, key: CollectionKey<CK>) => boolean): Collection<T, CK>;
 	/**
-	 * The `reject` method filters the collection using the given callback, removing
-	 * items that pass the truth test. It is the inverse of the `filter` method.
+	 * Removes the items that pass the callback. It is the inverse of `filter`.
 	 *
 	 * @param callback - Function to test each item, or a value to reject by loose equality
 	 * @returns New collection with matching items removed
@@ -819,21 +843,20 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .reject(n => n > 2)
 	 * // → [1, 2]
 	 *
-	 * @example You may also pass a value directly to reject by loose equality:
+	 * @example With a value instead of a callback, items loosely equal to it go:
 	 * collect([1, null, 3])
 	 *     .reject(null)
 	 * // → [1, 3]
 	 *
-	 * @see {@link filter} - the inverse (keeps items that pass)
-	 * @see {@link whereNotIn} - excluding items in an array
+	 * @see {@link filter} - keep the items that pass instead
+	 * @see {@link whereNotIn} - remove the items whose value is in a list
 	 *
 	 * @category Filtering
 	 */
 	reject<S extends T>(callback: (value: T, key: CollectionKey<CK>) => value is S): Collection<Exclude<T, S>, CK>;
 	reject(callback: T | ((value: T, key: CollectionKey<CK>) => boolean)): Collection<T, CK>;
 	/**
-	 * The `collapse` method collapses a collection of arrays into a single, flat collection.
-	 * It merges the elements of nested arrays or Collections into one level.
+	 * Merges a list of arrays or collections into one flat list, one level deep.
 	 *
 	 * @returns New collection with all nested arrays merged into one
 	 *
@@ -842,20 +865,20 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .collapse()
 	 * // → [1, 2, 3, 4, 5]
 	 *
-	 * @example You may also use nested Collections:
+	 * @example Nested collections merge the same way:
 	 * collect([collect([1, 2]), collect([3, 4])])
 	 *     .collapse()
 	 * // → [1, 2, 3, 4]
 	 *
-	 * @see {@link flatten} - Recursively flatten to any depth
-	 * @see {@link flatMap} - Map then collapse
+	 * @see {@link flatten} - flatten to any depth
+	 * @see {@link flatMap} - map, then collapse
 	 *
 	 * @category Transforming
 	 */
 	collapse(): Collection<Collapse<T>>;
 	/**
-	 * The `collapseWithKeys` method collapses a collection of arrays into a single, flat
-	 * collection while preserving the original keys.
+	 * Merges nested objects into one keyed collection, one level deep. The inner
+	 * keys are kept, and a later key overwrites an earlier one.
 	 *
 	 * @returns Flattened collection with preserved keys
 	 *
@@ -868,32 +891,31 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .all()
 	 * // → { x: 1, y: 2 }
 	 *
-	 * @see {@link collapse} - Collapse without preserving keys
-	 * @see {@link flatten} - Flatten nested structures
+	 * @see {@link collapse} - merge without keeping the keys
+	 * @see {@link flatten} - flatten nested structures
 	 *
 	 * @category Transforming
 	 */
 	collapseWithKeys(): Collection<unknown>;
 	/**
-	 * The `flatten` method flattens a multi-dimensional collection into a single dimension.
-	 * You may optionally pass a depth argument to limit how many levels deep the flattening
-	 * should go.
+	 * Flattens nested arrays into a single list. Pass a depth to stop after that
+	 * many levels.
 	 *
 	 * @param depth - Maximum depth to flatten (default: infinite)
 	 * @returns New collection with nested arrays flattened
 	 *
-	 * @example To flatten all levels:
+	 * @example Without a depth, every level goes:
 	 * collect([[1, [2, [3]]], [4]])
 	 *     .flatten()
 	 * // → [1, 2, 3, 4]
 	 *
-	 * @example To flatten just one level:
+	 * @example With a depth of 1, one level goes:
 	 * collect([[1, [2]], [3]])
 	 *     .flatten(1)
 	 * // → [1, [2], 3]
 	 *
-	 * @see {@link collapse} - Flatten by exactly one level
-	 * @see {@link dot} - Flatten to dot notation keys
+	 * @see {@link collapse} - flatten by exactly one level
+	 * @see {@link dot} - flatten to dot-path keys
 	 *
 	 * @category Transforming
 	 */
@@ -905,8 +927,8 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	flatten(depth: 5): Collection<Collapse<Collapse<Collapse<Collapse<Collapse<T>>>>>>;
 	flatten(depth: number): Collection<unknown>;
 	/**
-	 * The `flip` method swaps the collection's keys with their corresponding values. Values
-	 * are converted to strings since object keys must be strings.
+	 * Swaps keys and values. The values become keys, so they are converted to
+	 * strings.
 	 *
 	 * @returns New collection with keys and values swapped
 	 *
@@ -915,19 +937,20 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .flip()
 	 * // → { taylor: 'name', laravel: 'framework' }
 	 *
-	 * @example For an array, keys become values:
+	 * @example For a list, the indexes become the values:
 	 * collect(['a', 'b', 'c'])
 	 *     .flip()
 	 * // → { a: '0', b: '1', c: '2' }
 	 *
-	 * @see {@link keys} - Get just the keys
-	 * @see {@link values} - Get just the values
+	 * @see {@link keys} - get only the keys
+	 * @see {@link values} - get only the values
 	 *
 	 * @category Transforming
 	 */
 	flip(): Collection<string, 'assoc'>;
 	/**
-	 * Split the collection into chunks of the given size.
+	 * Splits the collection into chunks of the given size. The last chunk holds
+	 * what is left.
 	 *
 	 * @param size - Maximum number of items per chunk
 	 * @param preserveKeys - Keep original keys in chunks
@@ -942,26 +965,25 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * //   Collection [5],
 	 * // ]
 	 *
-	 * @see {@link split} - Split into N groups
-	 * @see {@link sliding} - Create overlapping windows
-	 * @see {@link groupBy} - Group by key/callback
+	 * @see {@link split} - split into a set number of groups
+	 * @see {@link sliding} - make overlapping windows
+	 * @see {@link groupBy} - group by a key or callback
 	 *
 	 * @category Grouping
 	 */
 	chunk(size: number, preserveKeys?: boolean): Collection<Collection<T>>;
 	/**
-	 * The `chunkBy` method breaks the collection into multiple, smaller collections
-	 * by grouping adjacent items that have the same value for a given key or callback.
-	 * Unlike `groupBy`, items with the same value that are not adjacent are placed in
-	 * separate chunks.
+	 * Splits the collection into chunks of adjacent items that share a value for a
+	 * key or callback. Unlike `groupBy`, equal values that are not next to each
+	 * other land in separate chunks.
 	 *
-	 * @example To chunk adjacent equal values:
+	 * @example By the value itself:
 	 * collect([1, 1, 2, 2, 1])
 	 *     .chunkBy(value => value)
 	 *     .toArray()
 	 * // → [[1, 1], [2, 2], [1]]
 	 *
-	 * @example To chunk by a key:
+	 * @example By a key:
 	 * collect([
 	 *     { name: 'Desk', parent: 'office' },
 	 *     { name: 'Chair', parent: 'office' },
@@ -971,20 +993,20 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → [['Desk', 'Chair'], ['Lamp']]
 	 *
-	 * @see {@link chunkWhile} - Chunk with a custom condition
-	 * @see {@link groupBy} - Group all equal values, adjacent or not
+	 * @see {@link chunkWhile} - chunk on a custom condition
+	 * @see {@link groupBy} - group all equal values, adjacent or not
 	 *
 	 * @category Grouping
 	 */
 	chunkBy(keyOrCallback: ValueRetriever<T, unknown>, preserveKeys?: boolean): Collection<Collection<T>>;
 	/**
-	 * The `chunkWhile` method breaks the collection into multiple, smaller collections
-	 * based on the evaluation of the given callback.
+	 * Splits the collection into chunks, starting a new chunk whenever the callback
+	 * returns false. The callback receives the item, its key and the current chunk.
 	 *
 	 * @param callback - Function that returns true to continue the current chunk
 	 * @returns Collection of collections
 	 *
-	 * @example Group consecutive ascending numbers:
+	 * @example Consecutive numbers:
 	 * collect([1, 2, 3, 5, 6, 10])
 	 *     .chunkWhile((value, key, chunk) =>
 	 *         chunk.last() === value - 1
@@ -992,7 +1014,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .toArray()
 	 * // → [[1, 2, 3], [5, 6], [10]]
 	 *
-	 * @example Group by first letter:
+	 * @example Words by their first letter:
 	 * collect(['apple', 'apricot', 'banana', 'berry'])
 	 *     .chunkWhile((value, key, chunk) =>
 	 *         chunk.first()?.[0] === value[0]
@@ -1000,15 +1022,15 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .toArray()
 	 * // → [['apple', 'apricot'], ['banana', 'berry']]
 	 *
-	 * @see {@link chunk} - Fixed-size chunks
-	 * @see {@link groupBy} - Group by key/callback
+	 * @see {@link chunk} - split into chunks of a fixed size
+	 * @see {@link groupBy} - group by a key or callback
 	 *
 	 * @category Grouping
 	 */
 	chunkWhile(callback: (value: T, key: string, chunk: Collection<T>) => boolean): Collection<Collection<T>>;
 	/**
-	 * The `split` method breaks a collection into the given number of groups,
-	 * distributing extra items across earlier groups to balance sizes.
+	 * Splits the collection into the given number of groups. Extra items go to the
+	 * first groups, so the sizes differ by at most one.
 	 *
 	 * @param numberOfGroups - Number of groups to create
 	 * @returns Collection of collections
@@ -1019,22 +1041,21 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .toArray()
 	 * // → [[1, 2], [3, 4], [5]]
 	 *
-	 * @example With even division:
+	 * @example When the count divides evenly:
 	 * collect([1, 2, 3, 4, 5, 6])
 	 *     .split(3)
 	 *     .toArray()
 	 * // → [[1, 2], [3, 4], [5, 6]]
 	 *
-	 * @see {@link splitIn} - Split with fewer groups allowed
-	 * @see {@link chunk} - Fixed-size chunks
+	 * @see {@link splitIn} - fill each group before starting the next
+	 * @see {@link chunk} - split into chunks of a fixed size
 	 *
 	 * @category Grouping
 	 */
 	split(numberOfGroups: number): Collection<Collection<T>>;
 	/**
-	 * The `splitIn` method breaks a collection into the given number of groups,
-	 * filling non-terminal groups completely before allocating the remainder
-	 * to the final group.
+	 * Splits the collection into the given number of groups. Every group but the
+	 * last is filled completely, and the last one takes what is left.
 	 *
 	 * @param numberOfGroups - Number of groups to create
 	 * @returns Collection of collections
@@ -1045,16 +1066,15 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .toArray()
 	 * // → [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10]]
 	 *
-	 * @see {@link split} - Balanced distribution
-	 * @see {@link chunk} - Fixed-size chunks
+	 * @see {@link split} - spread the items evenly over the groups
+	 * @see {@link chunk} - split into chunks of a fixed size
 	 *
 	 * @category Grouping
 	 */
 	splitIn(numberOfGroups: number): Collection<Collection<T>>;
 	/**
-	 * The `slice` method returns a slice of the collection starting at the
-	 * given index. You may pass a second argument to limit the size of the
-	 * returned slice.
+	 * Returns the items from the given offset onward. Pass a length as the second
+	 * argument to limit how many.
 	 *
 	 * @param offset - The starting index (0-based)
 	 * @param length - Optional maximum number of items to include
@@ -1064,24 +1084,23 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * collect([1, 2, 3, 4, 5]).slice(2)
 	 * // → Collection [3, 4, 5]
 	 *
-	 * @example You may also pass a length limit:
+	 * @example With a length:
 	 * collect([1, 2, 3, 4, 5]).slice(1, 2)
 	 * // → Collection [2, 3]
 	 *
-	 * @example With a negative offset, it counts from the end:
+	 * @example A negative offset counts from the end:
 	 * collect([1, 2, 3, 4, 5]).slice(-2)
 	 * // → Collection [4, 5]
 	 *
-	 * @see {@link take} - Take items from beginning or end
-	 * @see {@link skip} - Skip items from the beginning
-	 * @see {@link forPage} - Paginate the collection
+	 * @see {@link take} - take items from the start or the end
+	 * @see {@link skip} - skip items at the start
+	 * @see {@link forPage} - get one page of items
 	 *
 	 * @category Finding
 	 */
 	slice(offset: number, length?: number): Collection<T>;
 	/**
-	 * The `reverse` method reverses the order of the collection's items, preserving the
-	 * original keys.
+	 * Reverses the order of the items. The result is a list, as with `sort`.
 	 *
 	 * @returns New collection with items in reverse order
 	 *
@@ -1090,17 +1109,16 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .reverse()
 	 * // → [5, 4, 3, 2, 1]
 	 *
-	 * @see {@link sort} - Sort items
-	 * @see {@link sortDesc} - Sort in descending order
-	 * @see {@link shuffle} - Randomize order
+	 * @see {@link sort} - sort the items
+	 * @see {@link sortDesc} - sort in descending order
+	 * @see {@link shuffle} - put the items in random order
 	 *
 	 * @category Sorting
 	 */
 	reverse(): Collection<T>;
 	/**
-	 * The `shuffle` method randomly shuffles the items in the collection.
-	 *
-	 * Uses the Fisher-Yates algorithm for unbiased shuffling.
+	 * Puts the items in random order. The shuffle is Fisher-Yates, so every order
+	 * is equally likely. The result is a list, as with `sort`.
 	 *
 	 * @returns New collection with items in random order
 	 *
@@ -1109,51 +1127,51 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .shuffle()
 	 * // → [3, 1, 4, 5, 2] (random order)
 	 *
-	 * @see {@link random} - Get random item(s)
-	 * @see {@link sort} - Sort items
-	 * @see {@link reverse} - Reverse order
+	 * @see {@link random} - pick one or more random items
+	 * @see {@link sort} - sort the items
+	 * @see {@link reverse} - reverse the order
 	 *
 	 * @category Sorting
 	 */
 	shuffle(): Collection<T>;
 	/**
-	 * The `pad` method fills the array with the given value until the array reaches
-	 * the specified size. This method behaves like PHP's `array_pad` function.
+	 * Fills the collection with the given value until it reaches the given size,
+	 * like PHP's `array_pad`.
 	 *
-	 * To pad to the left, specify a negative size. No padding occurs if the absolute
-	 * value of the given size is less than or equal to the length of the array.
+	 * A negative size pads on the left. When the collection already has that many
+	 * items or more, nothing is added.
 	 *
 	 * @param size - Target size (negative for left padding)
 	 * @param value - Value to pad with
 	 * @returns New padded collection
 	 *
-	 * @example Pad to the right:
+	 * @example On the right:
 	 * collect([1, 2, 3])
 	 *     .pad(5, 0)
 	 *     .all()
 	 * // → [1, 2, 3, 0, 0]
 	 *
-	 * @example Pad to the left:
+	 * @example On the left:
 	 * collect([1, 2, 3])
 	 *     .pad(-5, 0)
 	 *     .all()
 	 * // → [0, 0, 1, 2, 3]
 	 *
-	 * @example No padding needed:
+	 * @example When the collection is already long enough:
 	 * collect([1, 2, 3])
 	 *     .pad(2, 0)
 	 *     .all()
 	 * // → [1, 2, 3]
 	 *
-	 * @see {@link take} - Take items from start or end
-	 * @see {@link splice} - Insert items at position
+	 * @see {@link take} - take items from the start or the end
+	 * @see {@link splice} - insert items at a position
 	 *
 	 * @category Transforming
 	 */
 	pad(size: number, value: T): Collection<T>;
 	/**
-	 * The `zip` method merges together the values of the given array with the values
-	 * of the original collection at their corresponding index.
+	 * Pairs each item with the items at the same index in the given arrays. The
+	 * result is as long as the longest input.
 	 *
 	 * @param arrays - Arrays or collections to zip with
 	 * @returns New collection of tuples, as long as the longest input
@@ -1164,22 +1182,23 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → [['a', 1], ['b', 2], ['c', 3]]
 	 *
-	 * @example With different lengths, missing values are undefined:
+	 * @example With different lengths, the missing values are `undefined`:
 	 * collect(['a', 'b'])
 	 *     .zip([1, 2, 3])
 	 *     .all()
 	 * // → [['a', 1], ['b', 2], [undefined, 3]]
 	 *
-	 * @see {@link combine} - Use values as keys/values
+	 * @see {@link combine} - use one list as keys and another as values
 	 *
 	 * @category Combining
 	 */
 	zip<U>(...arrays: U[][]): Collection<Collection<T | U>>;
 	/**
-	 * The `contains` method determines whether the collection contains a given item.
+	 * Checks whether the collection holds a value, an item that passes a callback,
+	 * or an item whose value at a key matches.
 	 *
-	 * Uses loose equality (`==`) to match Laravel behavior. Note that JS differs from PHP:
-	 * `0 == false`, `null == undefined`, `"" == 0`.
+	 * The comparison is loose (`==`), as in Laravel. JavaScript's loose rules differ
+	 * from PHP's: `0 == false`, `null == undefined` and `"" == 0` are all true.
 	 *
 	 * @param keyOrCallback - Value to find, property key, or callback function
 	 * @param operator - Comparison operator when using key/value syntax
@@ -1191,7 +1210,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .contains(2)
 	 * // → true
 	 *
-	 * @example You may pass a callback to check for a matching item:
+	 * @example With a callback:
 	 * collect([
 	 *   { name: 'Taylor', active: true },
 	 *   { name: 'Abigail', active: false },
@@ -1199,7 +1218,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .contains(u => u.active)
 	 * // → true
 	 *
-	 * @example You may also use key/value syntax:
+	 * @example With a key and a value:
 	 * collect([
 	 *   { name: 'Taylor', role: 'admin' },
 	 *   { name: 'Abigail', role: 'editor' },
@@ -1207,8 +1226,8 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .contains('role', 'admin')
 	 * // → true
 	 *
-	 * @see {@link containsStrict} - strict equality (`===`)
-	 * @see {@link doesntContain} - the inverse (true if not found)
+	 * @see {@link containsStrict} - compare with strict equality (`===`)
+	 * @see {@link doesntContain} - check that a value is missing
 	 *
 	 * @category Filtering
 	 */
@@ -1218,8 +1237,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 		value?: unknown,
 	): boolean;
 	/**
-	 * The `containsStrict` method determines if the collection contains a given item
-	 * using strict comparison (`===`).
+	 * Checks whether the collection holds a value, using strict equality (`===`).
 	 *
 	 * @param key - Key to check, or value if only one argument
 	 * @param value - Value to check for
@@ -1230,25 +1248,25 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .containsStrict(2)
 	 * // → true
 	 *
-	 * @example Strict comparison:
+	 * @example A string does not match a number:
 	 * collect([1, 2, 3])
 	 *     .containsStrict('2')
 	 * // → false (strict: 2 !== '2')
 	 *
-	 * @example With key/value:
+	 * @example With a key and a value:
 	 * collect([{ id: 1 }, { id: 2 }])
 	 *     .containsStrict('id', 1)
 	 * // → true
 	 *
-	 * @see {@link contains} - Loose equality
-	 * @see {@link doesntContain} - Negation
+	 * @see {@link contains} - compare with loose equality
+	 * @see {@link doesntContain} - check that a value is missing
 	 *
 	 * @category Checking
 	 */
 	containsStrict(keyOrValue: T | string | ((value: T, key: string) => boolean), value?: unknown): boolean;
 	/**
-	 * The `doesntContain` method determines if the collection does not contain a given item.
-	 * This is the inverse of {@link contains}.
+	 * Checks that the collection does not hold a value. It is the inverse of
+	 * `contains`.
 	 *
 	 * @param key - Key to check, or value/callback
 	 * @param value - Value to check for
@@ -1259,18 +1277,18 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .doesntContain(4)
 	 * // → true
 	 *
-	 * @example Item exists:
+	 * @example When the value is there:
 	 * collect([1, 2, 3])
 	 *     .doesntContain(2)
 	 * // → false
 	 *
-	 * @example With key/value:
+	 * @example With a key and a value:
 	 * collect([{ id: 1 }, { id: 2 }])
 	 *     .doesntContain('id', 3)
 	 * // → true
 	 *
-	 * @see {@link contains} - Check if item exists
-	 * @see {@link containsStrict} - Strict equality check
+	 * @see {@link contains} - check that a value is there
+	 * @see {@link containsStrict} - check with strict equality
 	 *
 	 * @category Checking
 	 */
@@ -1280,8 +1298,8 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 		value?: unknown,
 	): boolean;
 	/**
-	 * The `doesntContainStrict` method determines if the collection does not contain
-	 * a given item using strict comparison.
+	 * Checks that the collection does not hold a value, using strict equality
+	 * (`===`).
 	 *
 	 * @param keyOrValue - Value to find or property key
 	 * @param value - Value to compare when using key
@@ -1292,16 +1310,14 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .doesntContainStrict('1')
 	 * // → true (strict comparison: '1' !== 1)
 	 *
-	 * @see {@link doesntContain} - Loose comparison
-	 * @see {@link containsStrict} - Inverse check
+	 * @see {@link doesntContain} - compare with loose equality
+	 * @see {@link containsStrict} - check that a value is there
 	 *
 	 * @category Checking
 	 */
 	doesntContainStrict(keyOrValue: T | string | ((value: T, key: string) => boolean), value?: T): boolean;
 	/**
-	 * The `diff` method compares the collection against another array or collection
-	 * based on its values. This method returns the values in the original collection
-	 * that are not present in the given collection.
+	 * Returns the values that are not in the given array or collection.
 	 *
 	 * @param values - Array or collection to compare against
 	 * @returns New collection with values not in the given collection
@@ -1318,23 +1334,22 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → ['a', 'c']
 	 *
-	 * @see {@link diffKeys} - Compare by keys
-	 * @see {@link diffAssoc} - Compare by key and value
-	 * @see {@link intersect} - Get values present in both
+	 * @see {@link diffKeys} - compare by keys
+	 * @see {@link diffAssoc} - compare by key and value
+	 * @see {@link intersect} - get the values present in both
 	 *
 	 * @category Combining
 	 */
 	diff(items: Arrayable<T>): Collection<T, CK>;
 	/**
-	 * The `diffUsing` method compares the collection against another array or collection
-	 * using a callback for comparison. The callback should return 0 when two values are
-	 * considered equal.
+	 * Returns the values that are not in the given array or collection, compared
+	 * with your callback. The callback returns 0 when two values are equal.
 	 *
 	 * @param items - Array or collection to compare against
 	 * @param callback - Comparison function returning 0 for equal values
 	 * @returns New collection with values not matching via the callback
 	 *
-	 * @example Case-insensitive diff:
+	 * @example Ignoring case:
 	 * collect(['Apple', 'Banana', 'Cherry'])
 	 *     .diffUsing(['apple', 'cherry'], (a, b) =>
 	 *         a.toLowerCase().localeCompare(b.toLowerCase())
@@ -1342,15 +1357,13 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → ['Banana']
 	 *
-	 * @see {@link diff} - Compare using default equality
+	 * @see {@link diff} - compare with the default equality
 	 *
 	 * @category Combining
 	 */
 	diffUsing(items: Arrayable<T>, callback: (a: T, b: T) => number): Collection<T, CK>;
 	/**
-	 * The `diffKeys` method compares the collection against another array or collection
-	 * based on its keys. This method returns the key/value pairs in the original collection
-	 * that are not present in the given collection.
+	 * Returns the items whose keys are not in the given object or collection.
 	 *
 	 * @param values - Object or collection to compare keys against
 	 * @returns New collection with key/value pairs whose keys are not in the given collection
@@ -1361,22 +1374,21 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → { b: 2 }
 	 *
-	 * @see {@link diff} - Compare by values
-	 * @see {@link diffAssoc} - Compare by key and value
+	 * @see {@link diff} - compare by values
+	 * @see {@link diffAssoc} - compare by key and value
 	 *
 	 * @category Combining
 	 */
 	diffKeys(items: Record<string, unknown> | CollectionParam): Collection<T, CK>;
 	/**
-	 * The `diffKeysUsing` method compares the collection against another array or collection
-	 * based on its keys using a callback. The callback should return 0 when two keys are
-	 * considered equal.
+	 * Returns the items whose keys are not in the given object or collection,
+	 * compared with your callback. The callback returns 0 when two keys are equal.
 	 *
 	 * @param items - Object or collection to compare keys against
 	 * @param callback - Comparison function returning 0 for equal keys
 	 * @returns New collection containing items whose keys don't match via the callback
 	 *
-	 * @example Case-insensitive key comparison:
+	 * @example Ignoring the case of keys:
 	 * collect({ Name: 'Alice', AGE: 30 })
 	 *     .diffKeysUsing({ name: '', age: 0 }, (a, b) =>
 	 *         a.toLowerCase().localeCompare(b.toLowerCase())
@@ -1384,7 +1396,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → {} (all keys match case-insensitively)
 	 *
-	 * @see {@link diffKeys} - Compare keys using default equality
+	 * @see {@link diffKeys} - compare keys with the default equality
 	 *
 	 * @category Combining
 	 */
@@ -1393,9 +1405,9 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 		callback: (a: string, b: string) => number,
 	): Collection<T, CK>;
 	/**
-	 * The `diffAssoc` method compares the collection against another array or collection
-	 * based on its keys and values. This method returns the key/value pairs in the original
-	 * collection that are not present in the given collection.
+	 * Returns the key and value pairs that are not in the given object or
+	 * collection. An item stays when its key is missing there or holds a different
+	 * value.
 	 *
 	 * @param values - Object or collection to compare against
 	 * @returns New collection with key/value pairs not in the given collection
@@ -1406,22 +1418,22 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → { b: 2, c: 3 }
 	 *
-	 * @see {@link diff} - Compare by values only
-	 * @see {@link diffKeys} - Compare by keys only
+	 * @see {@link diff} - compare by values only
+	 * @see {@link diffKeys} - compare by keys only
 	 *
 	 * @category Combining
 	 */
 	diffAssoc(items: Collectable<T>): Collection<T, CK>;
 	/**
-	 * The `diffAssocUsing` method compares the collection against another array or collection
-	 * based on its keys and values, using a callback for key comparison. The callback should
-	 * return 0 when two keys are considered equal.
+	 * Returns the key and value pairs that are not in the given object or
+	 * collection, comparing keys with your callback. The callback returns 0 when two
+	 * keys are equal.
 	 *
 	 * @param items - Object or collection to compare against
 	 * @param callback - Comparison function returning 0 for equal keys
 	 * @returns New collection containing items whose key/value pairs don't match
 	 *
-	 * @example Case-insensitive key comparison:
+	 * @example Ignoring the case of keys:
 	 * collect({ Name: 'Alice', Age: 30 })
 	 *     .diffAssocUsing({ name: 'Alice', age: 25 }, (a, b) =>
 	 *         a.toLowerCase().localeCompare(b.toLowerCase())
@@ -1429,15 +1441,14 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → { Age: 30 } (Name matches, Age differs in value)
 	 *
-	 * @see {@link diffAssoc} - Compare using default key equality
-	 * @see {@link diffUsing} - Compare values with a custom callback
+	 * @see {@link diffAssoc} - compare keys with the default equality
+	 * @see {@link diffUsing} - compare values with your own callback
 	 *
 	 * @category Combining
 	 */
 	diffAssocUsing(items: Collectable<T>, callback: (a: string, b: string) => number): Collection<T, CK>;
 	/**
-	 * The `intersect` method removes any values from the original collection that are not
-	 * present in the given array or collection.
+	 * Keeps the values that are also in the given array or collection.
 	 *
 	 * @param values - Array or collection to intersect with
 	 * @returns New collection with only values present in both
@@ -1454,22 +1465,21 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → ['b', 'c']
 	 *
-	 * @see {@link intersectByKeys} - Intersect by keys
-	 * @see {@link diff} - Get values NOT in the other collection
+	 * @see {@link intersectByKeys} - intersect by keys
+	 * @see {@link diff} - get the values that are not in the other collection
 	 *
 	 * @category Combining
 	 */
 	intersect(items: Arrayable<T>): Collection<T, CK>;
 	/**
-	 * The `intersectUsing` method removes values not present in the given array or collection,
-	 * using a callback for comparison. The callback should return 0 when two values are
-	 * considered equal.
+	 * Keeps the values that are also in the given array or collection, compared
+	 * with your callback. The callback returns 0 when two values are equal.
 	 *
 	 * @param items - Array or collection to intersect with
 	 * @param callback - Comparison function returning 0 for equal values
 	 * @returns New collection containing only items that match via the callback
 	 *
-	 * @example Case-insensitive intersection:
+	 * @example Ignoring case:
 	 * collect(['Apple', 'Banana', 'Cherry'])
 	 *     .intersectUsing(['apple', 'cherry'], (a, b) =>
 	 *         a.toLowerCase().localeCompare(b.toLowerCase())
@@ -1477,42 +1487,41 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → ['Apple', 'Cherry']
 	 *
-	 * @see {@link intersect} - Intersect using default equality
+	 * @see {@link intersect} - intersect with the default equality
 	 *
 	 * @category Combining
 	 */
 	intersectUsing(items: Arrayable<T>, callback: (a: T, b: T) => number): Collection<T, CK>;
 	/**
-	 * The `intersectAssoc` method compares the collection against another array or collection,
-	 * returning key/value pairs that are present in both. Unlike `intersect`, this method
-	 * considers both keys and values when determining matches.
+	 * Keeps the key and value pairs that are also in the given object or
+	 * collection. Unlike `intersect`, both the key and the value must match.
 	 *
 	 * @param items - Object or collection to intersect with
 	 * @returns New collection containing items with matching key/value pairs
 	 *
-	 * @example Find matching key-value pairs:
+	 * @example Only pairs with the same key and value stay:
 	 * collect({ name: 'Alice', age: 30, city: 'NYC' })
 	 *     .intersectAssoc({ name: 'Alice', age: 25, city: 'NYC' })
 	 *     .all()
 	 * // → { name: 'Alice', city: 'NYC' }
 	 *
-	 * @see {@link intersect} - Intersect by values only
-	 * @see {@link intersectByKeys} - Intersect by keys only
-	 * @see {@link intersectAssocUsing} - Intersect with a custom key callback
+	 * @see {@link intersect} - intersect by values only
+	 * @see {@link intersectByKeys} - intersect by keys only
+	 * @see {@link intersectAssocUsing} - compare keys with your own callback
 	 *
 	 * @category Combining
 	 */
 	intersectAssoc(items: Collectable<T>): Collection<T, CK>;
 	/**
-	 * The `intersectAssocUsing` method compares the collection against another array or collection
-	 * based on both keys and values, using a callback for key comparison. The callback should
-	 * return 0 when two keys are considered equal.
+	 * Keeps the key and value pairs that are also in the given object or
+	 * collection, comparing keys with your callback. The callback returns 0 when two
+	 * keys are equal.
 	 *
 	 * @param items - Object or collection to intersect with
 	 * @param callback - Comparison function returning 0 for equal keys
 	 * @returns New collection containing items with matching key/value pairs via the callback
 	 *
-	 * @example Case-insensitive key matching:
+	 * @example Ignoring the case of keys:
 	 * collect({ Name: 'Alice', AGE: 30 })
 	 *     .intersectAssocUsing({ name: 'Alice', age: 30 }, (a, b) =>
 	 *         a.toLowerCase().localeCompare(b.toLowerCase())
@@ -1520,14 +1529,13 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → { Name: 'Alice', AGE: 30 }
 	 *
-	 * @see {@link intersectAssoc} - Intersect using default key equality
+	 * @see {@link intersectAssoc} - compare keys with the default equality
 	 *
 	 * @category Combining
 	 */
 	intersectAssocUsing(items: Collectable<T>, callback: (a: string, b: string) => number): Collection<T, CK>;
 	/**
-	 * The `intersectByKeys` method removes any keys from the original collection that are
-	 * not present in the given array or collection.
+	 * Keeps the items whose keys are also in the given object or collection.
 	 *
 	 * @param values - Object or collection to intersect keys with
 	 * @returns New collection with only key/value pairs whose keys are in both
@@ -1538,14 +1546,17 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → { a: 1, c: 3 }
 	 *
-	 * @see {@link intersect} - Intersect by values
-	 * @see {@link diffKeys} - Get keys NOT in the other collection
+	 * @see {@link intersect} - intersect by values
+	 * @see {@link diffKeys} - get the items whose keys are not in the other collection
 	 *
 	 * @category Combining
 	 */
 	intersectByKeys(items: Record<string, unknown> | CollectionParam): Collection<T, CK>;
 	/**
-	 * The `duplicates` method retrieves and returns duplicate values from the collection.
+	 * Returns the items whose value already appeared earlier in the collection, keyed
+	 * by their position. Pass a key or callback to compare by a derived value.
+	 *
+	 * The comparison is loose, so `1` and `'1'` count as the same value.
 	 *
 	 * @param callback - Property key or callback to determine uniqueness
 	 * @param strict - Use strict comparison (default: false)
@@ -1557,7 +1568,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → { '2': 'a', '4': 'b' }
 	 *
-	 * @example With key:
+	 * @example By a key:
 	 * collect([
 	 *   { email: 'alice@example.com', name: 'Alice' },
 	 *   { email: 'bob@example.com', name: 'Bob' },
@@ -1567,15 +1578,16 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .all()
 	 * // → { '2': { email: 'alice@example.com', name: 'Alice 2' } }
 	 *
-	 * @see {@link duplicatesStrict} - Strict comparison
-	 * @see {@link unique} - Get unique items
+	 * @see {@link duplicatesStrict} - compare with strict equality
+	 * @see {@link unique} - get the unique items
 	 *
 	 * @category Filtering
 	 */
 	duplicates(callback?: ValueRetriever<T, unknown>, strict?: boolean): Collection<T>;
 	/**
-	 * The `duplicatesStrict` method retrieves duplicate values from the collection using strict
-	 * equality (`===`). Unlike `duplicates`, this method distinguishes between values like `1` and `'1'`.
+	 * Returns the items whose value already appeared earlier in the collection,
+	 * compared with strict equality (`===`). Unlike `duplicates`, it tells `1` and
+	 * `'1'` apart.
 	 *
 	 * @param callback - Optional key or callback to derive comparison value
 	 * @returns Collection of duplicate items
@@ -1596,28 +1608,30 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .all()
 	 * // → [{ id: 3, email: 'a@test.com' }]
 	 *
-	 * @example Strict comparison treats 1 and '1' as different:
+	 * @example With strict equality, `1` and `'1'` differ:
 	 * collect([1, '1', 1])
 	 *     .duplicatesStrict()
 	 *     .all()
 	 * // → [1]
 	 *
-	 * @example Loose comparison treats 1 and '1' as equal:
+	 * @example With loose equality, `duplicates` treats them as the same:
 	 * collect([1, '1', 1])
 	 *     .duplicates()
 	 *     .all()
 	 * // → ['1', 1]
 	 *
-	 * @see {@link duplicates} - Loose equality comparison
-	 * @see {@link unique} - Remove duplicates
+	 * @see {@link duplicates} - compare with loose equality
+	 * @see {@link unique} - remove the duplicates
 	 *
 	 * @category Filtering
 	 */
 	duplicatesStrict(callback?: ValueRetriever<T, unknown>): Collection<T>;
 	/**
-	 * The `median` method returns the median value of a given key.
-	 * The median is the middle value when all values are sorted in order.
-	 * For collections with an even number of items, it returns the average of the two middle values.
+	 * Returns the median: the middle value once the values are sorted. With an even
+	 * count, it is the average of the two middle values.
+	 *
+	 * Pass a key to take the median of that property. An empty collection gives
+	 * `null`.
 	 *
 	 * @param key - Property key to extract values from (optional for numeric arrays)
 	 * @returns The median value, or null if the collection is empty
@@ -1627,7 +1641,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .median()
 	 * // → 6
 	 *
-	 * @example With even count (average of middle two):
+	 * @example With an even count, the two middle values are averaged:
 	 * collect([1, 2, 3, 4])
 	 *     .median()
 	 * // → 2.5
@@ -1641,16 +1655,18 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .median('score')
 	 * // → 85
 	 *
-	 * @see {@link avg} - Get the mean (average)
-	 * @see {@link mode} - Get most frequent value
+	 * @see {@link avg} - get the mean
+	 * @see {@link mode} - get the most frequent value
 	 *
 	 * @category Aggregating
 	 */
 	median(key?: string): number | null;
 	/**
-	 * The `mode` method returns the mode value of a given key.
-	 * The mode is the value that appears most often. If multiple values appear
-	 * with the same frequency, all of them are returned.
+	 * Returns the mode: the values that appear most often, as an array. When several
+	 * values tie, all of them are in it.
+	 *
+	 * Pass a key to take the mode of that property. An empty collection gives
+	 * `null`.
 	 *
 	 * @param key - Property key to extract values from (optional for numeric arrays)
 	 * @returns Array of mode values, or null if the collection is empty
@@ -1660,7 +1676,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .mode()
 	 * // → [3]
 	 *
-	 * @example Multiple modes:
+	 * @example When values tie:
 	 * collect([1, 1, 2, 2, 3])
 	 *     .mode()
 	 * // → [1, 2]
@@ -1675,35 +1691,35 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .mode('size')
 	 * // → ['M']
 	 *
-	 * @see {@link median} - Get the middle value
-	 * @see {@link avg} - Get the mean (average)
+	 * @see {@link median} - get the middle value
+	 * @see {@link avg} - get the mean
 	 *
 	 * @category Aggregating
 	 */
 	mode(key?: string): T[] | null;
 	/**
-	 * The `countBy` method counts the occurrences of values in the collection.
-	 * By default it counts by the value itself, but you can pass a callback or
-	 * property key to count by a derived grouping key.
+	 * Counts how often each value appears. Pass a key or callback to count by a
+	 * derived value instead.
 	 *
 	 * @example
 	 * collect([1, 2, 2, 3])
 	 *     .countBy()
 	 * // → {'1': 1, '2': 2, '3': 1}
 	 *
-	 * @example To count by email domain:
+	 * @example By email domain:
 	 * collect(['alice@gmail.com', 'bob@yahoo.com', 'carlos@gmail.com'])
 	 *     .countBy(email => email.split('@')[1])
 	 * // → {'gmail.com': 2, 'yahoo.com': 1}
 	 *
-	 * @see {@link groupBy} - Group items instead of counting them
-	 * @see {@link count} - Get total item count
+	 * @see {@link groupBy} - group the items instead of counting them
+	 * @see {@link count} - get the total number of items
 	 *
 	 * @category Grouping
 	 */
 	countBy(countBy?: ValueRetriever<T, string>): Collection<number, 'assoc'>;
 	/**
-	 * Sum all items, or a specific key/callback result.
+	 * Returns the sum of the items, or of a key or callback result. An empty
+	 * collection gives 0.
 	 *
 	 * @param keyOrCallback - Property key or callback returning number to sum
 	 * @returns Sum of values, or 0 if collection is empty
@@ -1713,7 +1729,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .sum()
 	 * // → 6
 	 *
-	 * @example To sum a property:
+	 * @example Of a property:
 	 * collect([
 	 *   { id: 1, total: 100 },
 	 *   { id: 2, total: 50 },
@@ -1721,16 +1737,17 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .sum('total')
 	 * // → 150
 	 *
-	 * @see {@link avg} - Calculate average instead
-	 * @see {@link min} - Get minimum value
-	 * @see {@link max} - Get maximum value
-	 * @see {@link count} - Count items instead
+	 * @see {@link avg} - get the average instead
+	 * @see {@link min} - get the lowest value
+	 * @see {@link max} - get the highest value
+	 * @see {@link count} - count the items instead
 	 *
 	 * @category Aggregating
 	 */
 	sum(keyOrCallback?: ValueRetriever<T, number>): number;
 	/**
-	 * The `avg` method returns the average value of a given key.
+	 * Returns the average of the items, or of a key or callback result. An empty
+	 * collection gives `null`.
 	 *
 	 * @param keyOrCallback - Property key or callback returning number
 	 * @returns Average value, or null if collection is empty
@@ -1740,7 +1757,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .avg()
 	 * // → 2
 	 *
-	 * @example By property:
+	 * @example By a property:
 	 * collect([
 	 *   { name: 'Desk', price: 200 },
 	 *   { name: 'Chair', price: 100 },
@@ -1748,17 +1765,17 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .avg('price')
 	 * // → 150
 	 *
-	 * @see {@link sum} - Get total instead of average
-	 * @see {@link min} - Get minimum value
-	 * @see {@link max} - Get maximum value
-	 * @see {@link median} - Get median value
+	 * @see {@link sum} - get the total instead
+	 * @see {@link min} - get the lowest value
+	 * @see {@link max} - get the highest value
+	 * @see {@link median} - get the median
 	 *
 	 * @category Aggregating
 	 */
 	avg(keyOrCallback?: ValueRetriever<T, number>): number | null;
 	/**
-	 * The `average` method returns the average value of a given key.
-	 * This is an alias for the {@link avg} method.
+	 * Returns the average of the items, or of a key or callback result. It is an
+	 * alias of `avg`.
 	 *
 	 * @param keyOrCallback - Property key or callback returning number
 	 * @returns Average value, or null if collection is empty
@@ -1785,15 +1802,16 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .average(item => item.quantity * item.price)
 	 * // → 40 ((20 + 60) / 2)
 	 *
-	 * @see {@link avg} - Primary method
-	 * @see {@link sum} - Sum all values
-	 * @see {@link median} - Get median value
+	 * @see {@link avg} - write the shorter name
+	 * @see {@link sum} - add up the values
+	 * @see {@link median} - get the median
 	 *
 	 * @category Aggregating
 	 */
 	average(keyOrCallback?: ValueRetriever<T, number>): number | null;
 	/**
-	 * The `min` method returns the minimum value of a given key.
+	 * Returns the lowest value of the items, or of a key or callback result. An
+	 * empty collection gives `null`.
 	 *
 	 * @param keyOrCallback - Property key or callback returning number
 	 * @returns Minimum value, or null if collection is empty
@@ -1803,7 +1821,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .min()
 	 * // → 1
 	 *
-	 * @example By property:
+	 * @example By a property:
 	 * collect([
 	 *   { name: 'Desk', price: 200 },
 	 *   { name: 'Chair', price: 100 },
@@ -1811,14 +1829,15 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .min('price')
 	 * // → 100
 	 *
-	 * @see {@link max} - Get maximum value
-	 * @see {@link avg} - Get average value
+	 * @see {@link max} - get the highest value
+	 * @see {@link avg} - get the average
 	 *
 	 * @category Aggregating
 	 */
 	min(keyOrCallback?: ValueRetriever<T, number>): number | null;
 	/**
-	 * The `max` method returns the maximum value of a given key.
+	 * Returns the highest value of the items, or of a key or callback result. An
+	 * empty collection gives `null`.
 	 *
 	 * @param keyOrCallback - Property key or callback returning number
 	 * @returns Maximum value, or null if collection is empty
@@ -1828,7 +1847,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .max()
 	 * // → 3
 	 *
-	 * @example By property:
+	 * @example By a property:
 	 * collect([
 	 *   { name: 'Desk', price: 200 },
 	 *   { name: 'Chair', price: 100 },
@@ -1836,15 +1855,16 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .max('price')
 	 * // → 200
 	 *
-	 * @see {@link min} - Get minimum value
-	 * @see {@link avg} - Get average value
+	 * @see {@link min} - get the lowest value
+	 * @see {@link avg} - get the average
 	 *
 	 * @category Aggregating
 	 */
 	max(keyOrCallback?: ValueRetriever<T, number>): number | null;
 	/**
-	 * The `percentage` method may be used to quickly determine the percentage of
-	 * items in the collection that pass a given truth test.
+	 * Returns the percentage of items that pass the callback, rounded to two
+	 * decimals. Pass a precision to round differently. An empty collection gives
+	 * `null`.
 	 *
 	 * @param callback - Function to test each item
 	 * @param precision - Decimal places (default: 2)
@@ -1855,7 +1875,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .percentage(value => value === 1)
 	 * // → 33.33
 	 *
-	 * @example With objects:
+	 * @example With a property check:
 	 * collect([
 	 *   { product: 'Desk', active: true },
 	 *   { product: 'Chair', active: true },
@@ -1864,73 +1884,72 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .percentage(item => item.active)
 	 * // → 66.67
 	 *
-	 * @example Custom precision:
+	 * @example With a precision of 0:
 	 * collect([1, 2, 3, 4, 5])
 	 *     .percentage(n => n > 3, 0)
 	 * // → 40
 	 *
-	 * @see {@link count} - Count items
-	 * @see {@link filter} - Filter matching items
+	 * @see {@link count} - count the items
+	 * @see {@link filter} - keep the matching items
 	 *
 	 * @category Aggregating
 	 */
 	percentage(callback: (value: T, key: CollectionKey<CK>) => boolean, precision?: number): number | null;
 	/**
-	 * The `merge` method merges the given array or collection with the original collection.
-	 * If a string key in the given items matches a string key in the original collection,
-	 * the given item's value will overwrite the value in the original collection.
+	 * Merges the given items into the collection. For a keyed collection, a key
+	 * that exists in both takes the given value. For a list, the items are appended.
 	 *
 	 * @param items - Array or collection to merge into this collection
 	 * @returns New collection with merged items
 	 *
-	 * @example To merge objects:
+	 * @example Two keyed collections:
 	 * collect({ name: 'Alice', age: 25 })
 	 *     .merge({ age: 30, city: 'NYC' })
 	 * // → { name: 'Alice', age: 30, city: 'NYC' }
 	 *
-	 * @example For arrays, items are appended:
+	 * @example Two lists:
 	 * collect([1, 2])
 	 *     .merge([3, 4])
 	 * // → [1, 2, 3, 4]
 	 *
-	 * @see {@link union} - keeping original values for duplicate keys
-	 * @see {@link mergeRecursive} - Merge nested objects recursively
-	 * @see {@link concat} - always appending without key consideration
+	 * @see {@link union} - keep the original value when a key exists in both
+	 * @see {@link mergeRecursive} - merge nested objects at every depth
+	 * @see {@link concat} - append the values and ignore the keys
 	 *
 	 * @category Combining
 	 */
 	merge(items: Collectable<T>): Collection<T, CK>;
 	/**
-	 * The `mergeRecursive` method merges the given array or collection recursively with
-	 * the original collection. If a string key in the given items matches a string key
-	 * in the original collection, then the values for these keys are merged together
-	 * into an array, and this is done recursively.
+	 * Merges the given object or collection into this one at every depth. When both
+	 * sides hold an object at a key, the two objects merge. Otherwise the given
+	 * value wins.
+	 *
+	 * This differs from Laravel, which collects two clashing values into an array.
 	 *
 	 * @param items - Object or collection to merge recursively
 	 * @returns New collection with deeply merged values
 	 *
-	 * @example Deep merge of settings:
+	 * @example Nested settings merge level by level:
 	 * collect({ user: { name: 'Alice', settings: { theme: 'dark' } } })
 	 *     .mergeRecursive({ user: { settings: { language: 'en' } } })
 	 *     .all()
 	 * // → { user: { name: 'Alice', settings: { theme: 'dark', language: 'en' } } }
 	 *
-	 * @example Merging nested objects:
+	 * @example Keys from both nested objects stay:
 	 * collect({ a: { b: 1 } })
 	 *     .mergeRecursive({ a: { c: 2 } })
 	 *     .all()
 	 * // → { a: { b: 1, c: 2 } }
 	 *
-	 * @see {@link merge} - Shallow merge (overwrites nested objects)
-	 * @see {@link replaceRecursive} - Similar but overwrites instead of merging arrays
+	 * @see {@link merge} - merge one level deep, replacing nested objects
+	 * @see {@link replaceRecursive} - replace nested values instead of merging them
 	 *
 	 * @category Combining
 	 */
 	mergeRecursive(items: Record<string, unknown> | CollectionParam): Collection<unknown, CK>;
 	/**
-	 * The `union` method adds the given array to the collection. If the given array
-	 * contains keys that are already in the original collection, the original
-	 * collection's values will be preferred.
+	 * Adds the given items whose keys are not in the collection yet. When a key
+	 * exists in both, the original value stays.
 	 *
 	 * @param values - Values to union with
 	 * @returns New collection with merged values
@@ -1941,15 +1960,15 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → { a: 1, b: 2, c: 4 }
 	 *
-	 * @see {@link merge} - Overwrites existing keys
-	 * @see {@link combine} - Use values as keys
+	 * @see {@link merge} - let the given values overwrite existing keys
+	 * @see {@link combine} - use the values as keys
 	 *
 	 * @category Combining
 	 */
 	union(items: Collectable<T>): Collection<T, CK>;
 	/**
-	 * The `combine` method combines the values of the collection, as keys, with the
-	 * values of another array or collection.
+	 * Uses the collection's values as keys and the given array or collection as
+	 * their values. Keys without a matching value get `undefined`.
 	 *
 	 * @param values - Values to combine with
 	 * @returns New associative collection
@@ -1960,26 +1979,26 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → { name: 'Taylor', age: 25 }
 	 *
-	 * @example With more keys than values:
+	 * @example With more keys than values, the rest are `undefined`:
 	 * collect(['a', 'b', 'c'])
 	 *     .combine([1, 2])
 	 *     .all()
 	 * // → { a: 1, b: 2, c: undefined }
 	 *
-	 * @see {@link zip} - Merge collections element-by-element
-	 * @see {@link mapWithKeys} - Create key/value pairs from callback
+	 * @see {@link zip} - pair the items of several lists by index
+	 * @see {@link mapWithKeys} - build key and value pairs with a callback
 	 *
 	 * @category Combining
 	 */
 	combine<U>(values: Arrayable<U>): Collection<U, 'assoc'>;
 	/**
-	 * The `crossJoin` method cross joins the collection's values among the given
-	 * arrays or collections, returning a Cartesian product with all possible permutations.
+	 * Returns every combination of the collection's values with the values of the
+	 * given arrays or collections, the Cartesian product.
 	 *
 	 * @param lists - Arrays or collections to cross join with
 	 * @returns Collection of arrays representing all combinations
 	 *
-	 * @example Two-way cross join:
+	 * @example With one list:
 	 * collect(['S', 'M', 'L'])
 	 *     .crossJoin(['red', 'blue'])
 	 *     .all()
@@ -1989,21 +2008,20 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * //   ['L', 'red'], ['L', 'blue']
 	 * // ]
 	 *
-	 * @example Three-way cross join:
+	 * @example With two lists:
 	 * collect([1, 2])
 	 *     .crossJoin(['a', 'b'], [true, false])
 	 *     .all()
 	 * // → [[1, 'a', true], [1, 'a', false], [1, 'b', true], ...]
 	 *
-	 * @see {@link zip} - Pair by index instead of creating all combinations
+	 * @see {@link zip} - pair by index instead of building every combination
 	 *
 	 * @category Combining
 	 */
 	crossJoin<U>(...lists: Arrayable<U>[]): Collection<(T | U)[]>;
 	/**
-	 * The `concat` method appends the given array or collection's values onto the end
-	 * of another collection. Unlike `merge`, this method does not consider keys and
-	 * simply appends all values to the end.
+	 * Appends the values of the given array or collection to the end. Unlike
+	 * `merge`, it ignores the keys of the given items.
 	 *
 	 * @param source - Array or collection to concatenate
 	 * @returns New collection with values appended
@@ -2013,21 +2031,20 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .concat([4, 5, 6])
 	 * // → [1, 2, 3, 4, 5, 6]
 	 *
-	 * @example You may chain multiple concatenations:
+	 * @example Calls chain:
 	 * collect(['a'])
 	 *     .concat(['b', 'c'])
 	 *     .concat(['d'])
 	 * // → ['a', 'b', 'c', 'd']
 	 *
-	 * @see {@link merge} - Merge with key consideration
-	 * @see {@link push} - Append single items (mutates collection)
+	 * @see {@link merge} - merge and respect the keys
+	 * @see {@link push} - append items to this collection in place
 	 *
 	 * @category Combining
 	 */
 	concat(source: Arrayable<T>): Collection<T>;
 	/**
-	 * The `put` method sets the given key and value in the this.
-	 * This method modifies the collection in place.
+	 * Sets the value at a key. The collection changes in place.
 	 *
 	 * @param key - Key to set
 	 * @param value - Value to set
@@ -2039,22 +2056,22 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → { name: 'Taylor', age: 25 }
 	 *
-	 * @example Update existing key:
+	 * @example An existing key gets the new value:
 	 * collect({ name: 'Taylor', age: 25 })
 	 *     .put('age', 26)
 	 *     .all()
 	 * // → { name: 'Taylor', age: 26 }
 	 *
-	 * @see {@link push} - Append to end of array
-	 * @see {@link prepend} - Add to beginning
-	 * @see {@link get} - Retrieve value by key
+	 * @see {@link push} - append to the end
+	 * @see {@link prepend} - add to the start
+	 * @see {@link get} - read the value at a key
 	 *
 	 * @category Transforming
 	 */
 	put(key: string | number, value: T): this;
 	/**
-	 * The `pull` method removes and returns an item from the collection by its key.
-	 * This method modifies the collection in place.
+	 * Removes the item at a key and returns it, or the default value when the key
+	 * is missing. The collection changes in place.
 	 *
 	 * @param key - Key to pull
 	 * @param defaultValue - Default value if key doesn't exist
@@ -2067,22 +2084,21 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * collection.all()
 	 * // → { name: 'Taylor' }
 	 *
-	 * @example With default value:
+	 * @example With a default value:
 	 * const collection = collect({ name: 'Taylor' })
 	 * collection.pull('age', 25)
 	 * // → 25
 	 *
-	 * @see {@link get} - Get without removing
-	 * @see {@link forget} - Remove without returning
-	 * @see {@link pop} - Remove last item
+	 * @see {@link get} - read a key without removing it
+	 * @see {@link forget} - remove a key without returning its value
+	 * @see {@link pop} - remove the last item
 	 *
 	 * @category Finding
 	 */
 	pull(key: string | number): T | undefined;
 	pull<D>(key: string | number, defaultValue: D | (() => D)): T | D;
 	/**
-	 * The `push` method appends an item to the end of the this.
-	 * This method modifies the collection in place.
+	 * Appends one or more items to the end. The collection changes in place.
 	 *
 	 * @param values - Values to append
 	 * @returns The collection (for chaining)
@@ -2093,22 +2109,22 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → [1, 2, 3, 4]
 	 *
-	 * @example Multiple values:
+	 * @example With several values:
 	 * collect([1, 2])
 	 *     .push(3, 4, 5)
 	 *     .all()
 	 * // → [1, 2, 3, 4, 5]
 	 *
-	 * @see {@link prepend} - Add to beginning
-	 * @see {@link put} - Set by key
-	 * @see {@link pop} - Remove from end
+	 * @see {@link prepend} - add to the start
+	 * @see {@link put} - set a value by key
+	 * @see {@link pop} - remove from the end
 	 *
 	 * @category Transforming
 	 */
 	push(...values: T[]): this;
 	/**
-	 * The `prepend` method adds an item to the beginning of the this.
-	 * This method modifies the collection in place.
+	 * Adds an item to the start. Pass a key as the second argument to set it on a
+	 * keyed collection. The collection changes in place.
 	 *
 	 * @param value - Value to prepend
 	 * @param key - Optional key for the value (for associative collections)
@@ -2120,20 +2136,20 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → [1, 2, 3, 4]
 	 *
-	 * @example With key:
+	 * @example With a key:
 	 * collect({ b: 2, c: 3 })
 	 *     .prepend(1, 'a')
 	 *     .all()
 	 * // → { a: 1, b: 2, c: 3 }
 	 *
-	 * @see {@link push} - Add to end
-	 * @see {@link shift} - Remove from beginning
+	 * @see {@link push} - add to the end
+	 * @see {@link shift} - remove from the start
 	 *
 	 * @category Transforming
 	 */
 	prepend(value: T, key?: string | number): this;
 	/**
-	 * The `unshift` method adds one or more items to the beginning of the collection.
+	 * Adds one or more items to the start. The collection changes in place.
 	 *
 	 * @param values - Items to prepend
 	 * @returns This collection (mutated)
@@ -2144,15 +2160,15 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → [1, 2, 3, 4, 5]
 	 *
-	 * @see {@link prepend} - Add single item to beginning
-	 * @see {@link push} - Add to end
+	 * @see {@link prepend} - add one item, with an optional key, to the start
+	 * @see {@link push} - add to the end
 	 *
 	 * @category Transforming
 	 */
 	unshift(...values: T[]): this;
 	/**
-	 * The `pop` method removes and returns the last item from the collection.
-	 * This method modifies the collection in place.
+	 * Removes the last item and returns it. Pass a count to remove that many, as a
+	 * collection. An empty collection gives `null`. The collection changes in place.
 	 *
 	 * @param count - Optional number of items to pop
 	 * @returns The removed item(s), or undefined if empty
@@ -2164,16 +2180,16 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * collection.all()
 	 * // → [1, 2, 3, 4]
 	 *
-	 * @example Pop multiple items:
+	 * @example With a count:
 	 * const collection = collect([1, 2, 3, 4, 5])
 	 * collection.pop(2)
 	 * // → [4, 5]
 	 * collection.all()
 	 * // → [1, 2, 3]
 	 *
-	 * @see {@link push} - Add to end
-	 * @see {@link shift} - Remove from beginning
-	 * @see {@link last} - Get last without removing
+	 * @see {@link push} - add to the end
+	 * @see {@link shift} - remove from the start
+	 * @see {@link last} - read the last item without removing it
 	 *
 	 * @category Transforming
 	 */
@@ -2181,8 +2197,8 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	pop(count: 1): T | null;
 	pop(count: number): Collection<T>;
 	/**
-	 * The `shift` method removes and returns the first item from the collection.
-	 * This method modifies the collection in place.
+	 * Removes the first item and returns it. Pass a count to remove that many, as a
+	 * collection. An empty collection gives `null`. The collection changes in place.
 	 *
 	 * @param count - Optional number of items to shift
 	 * @returns The removed item(s), or undefined if empty
@@ -2194,16 +2210,16 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * collection.all()
 	 * // → [2, 3, 4, 5]
 	 *
-	 * @example Shift multiple items:
+	 * @example With a count:
 	 * const collection = collect([1, 2, 3, 4, 5])
 	 * collection.shift(2)
 	 * // → [1, 2]
 	 * collection.all()
 	 * // → [3, 4, 5]
 	 *
-	 * @see {@link prepend} - Add to beginning
-	 * @see {@link pop} - Remove from end
-	 * @see {@link first} - Get first without removing
+	 * @see {@link prepend} - add to the start
+	 * @see {@link pop} - remove from the end
+	 * @see {@link first} - read the first item without removing it
 	 *
 	 * @category Transforming
 	 */
@@ -2211,8 +2227,8 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	shift(count: 1): T | null;
 	shift(count: number): Collection<T>;
 	/**
-	 * The `add` method appends an item to the end of the collection.
-	 * This is an alias for {@link push}.
+	 * Appends an item to the end. It works like `push` with one item, and
+	 * the collection changes in place.
 	 *
 	 * @param item - Item to add
 	 * @returns This collection (mutated)
@@ -2223,42 +2239,41 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → [1, 2, 3, 4]
 	 *
-	 * @see {@link push} - Add to end
-	 * @see {@link prepend} - Add to beginning
-	 * @see {@link put} - Set by key
+	 * @see {@link push} - add several items to the end
+	 * @see {@link prepend} - add to the start
+	 * @see {@link put} - set a value by key
 	 *
 	 * @category Transforming
 	 */
 	add(item: T): this;
 	/**
-	 * The `forget` method removes an item from the collection by its key.
-	 * This method modifies the collection in place. Unlike `except`, this method
-	 * modifies the collection directly.
+	 * Removes one key, or a list of keys. Unlike `except`, the collection changes
+	 * in place.
 	 *
 	 * @param keys - Key or array of keys to remove
 	 * @returns The collection (for chaining)
 	 *
-	 * @example Remove a single key:
+	 * @example One key:
 	 * collect({ a: 1, b: 2, c: 3 })
 	 *     .forget('b')
 	 *     .all()
 	 * // → { a: 1, c: 3 }
 	 *
-	 * @example Remove multiple keys:
+	 * @example Several keys:
 	 * collect({ a: 1, b: 2, c: 3 })
 	 *     .forget(['a', 'c'])
 	 *     .all()
 	 * // → { b: 2 }
 	 *
-	 * @see {@link except} - Return new collection without keys (immutable)
-	 * @see {@link pull} - Remove and return value
-	 * @see {@link only} - Keep only specified keys
+	 * @see {@link except} - get a new collection without the keys
+	 * @see {@link pull} - remove a key and return its value
+	 * @see {@link only} - keep only the given keys
 	 *
 	 * @category Transforming
 	 */
 	forget(keys: string | number | (string | number)[]): this;
 	/**
-	 * The `except` method returns all items in the collection except for those with the specified keys.
+	 * Returns a new collection without the given keys.
 	 *
 	 * @param keys - Keys to exclude from the result
 	 * @returns New collection without the specified keys
@@ -2268,14 +2283,14 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .except(['a', 'c'])
 	 * // → Collection { b: 2 }
 	 *
-	 * @see {@link only} - Include only specified keys
-	 * @see {@link filter} - Filter by custom callback
+	 * @see {@link only} - keep only the given keys
+	 * @see {@link filter} - filter with a callback
 	 *
 	 * @category Filtering
 	 */
 	except(keys: (string | number)[] | Collection<string | number> | null): Collection<T>;
 	/**
-	 * The `only` method returns the items in the collection with the specified keys.
+	 * Returns a new collection with only the given keys.
 	 *
 	 * @param keys - Keys to include in the result
 	 * @returns New collection with only the specified keys
@@ -2285,15 +2300,14 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .only(['a', 'c'])
 	 * // → Collection { a: 1, c: 3 }
 	 *
-	 * @see {@link except} - Exclude specified keys
-	 * @see {@link select} - Pick specific properties from each item
+	 * @see {@link except} - leave out the given keys
+	 * @see {@link select} - pick properties from each item
 	 *
 	 * @category Filtering
 	 */
 	only(keys: (string | number)[] | Collection<string | number> | null): Collection<T>;
 	/**
-	 * The `select` method selects the given keys from the collection, similar to
-	 * an SQL SELECT statement.
+	 * Picks the given properties from each item, like an SQL `SELECT`.
 	 *
 	 * @param keys - Keys to select from each item
 	 * @returns Collection of partial objects
@@ -2310,49 +2324,48 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * //   { name: 'Bob', email: 'bob@example.com' },
 	 * // ]
 	 *
-	 * @see {@link only} - Select keys from the collection itself
-	 * @see {@link pluck} - Extract single key values
+	 * @see {@link only} - pick keys of the collection itself
+	 * @see {@link pluck} - read one property of each item
 	 *
 	 * @category Transforming
 	 */
 	select(keys: (string | number)[] | Collection<string | number, CollectionKind> | null): Collection<Partial<T>, CK>;
 	/**
-	 * The `has` method determines if one or more keys exist in the collection.
-	 * When checking multiple keys, all must exist for the method to return true.
+	 * Checks whether a key exists. With a list of keys, all of them must exist.
+	 * Dot paths reach into nested items.
 	 *
 	 * @param keys - Key or array of keys to check
 	 * @returns True if all keys exist
 	 *
-	 * @example Single key:
+	 * @example One key:
 	 * collect({ name: 'Taylor', age: 25 })
 	 *     .has('name')
 	 * // → true
 	 *
-	 * @example Multiple keys (all must exist):
+	 * @example Several keys, all present:
 	 * collect({ name: 'Taylor', age: 25 })
 	 *     .has(['name', 'age'])
 	 * // → true
 	 *
-	 * @example Missing key:
+	 * @example A missing key:
 	 * collect({ name: 'Taylor' })
 	 *     .has('age')
 	 * // → false
 	 *
-	 * @example With dot notation:
+	 * @example A dot path:
 	 * collect({ user: { name: 'Taylor' } })
 	 *     .has('user.name')
 	 * // → true
 	 *
-	 * @see {@link hasAny} - True if ANY key exists
-	 * @see {@link get} - Get value at key
-	 * @see {@link contains} - Check if value exists
+	 * @see {@link hasAny} - check whether any of the keys exists
+	 * @see {@link get} - read the value at a key
+	 * @see {@link contains} - check whether a value exists
 	 *
 	 * @category Checking
 	 */
 	has(key: string | number | (string | number)[]): boolean;
 	/**
-	 * The `hasAny` method determines if any of the given keys exist in the collection.
-	 * Returns true if at least one key exists.
+	 * Checks whether at least one of the given keys exists.
 	 *
 	 * @param keys - Array of keys to check
 	 * @returns True if any key exists
@@ -2362,25 +2375,26 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .hasAny(['name', 'email'])
 	 * // → true (name exists)
 	 *
-	 * @example None exist:
+	 * @example When none exist:
 	 * collect({ name: 'Taylor' })
 	 *     .hasAny(['age', 'email'])
 	 * // → false
 	 *
-	 * @see {@link has} - True only if ALL keys exist
-	 * @see {@link contains} - Check if value exists
+	 * @see {@link has} - check that all of the keys exist
+	 * @see {@link contains} - check whether a value exists
 	 *
 	 * @category Checking
 	 */
 	hasAny(key: string | number | (string | number)[]): boolean;
 	/**
-	 * Group items by a key or callback result.
+	 * Groups the items by a key or by the result of a callback. Each group is a
+	 * collection, keyed by the group's name.
 	 *
 	 * @param groupBy - Property key or callback returning group key(s)
 	 * @param preserveKeys - Keep original keys within groups
 	 * @returns Collection of Collections, keyed by group
 	 *
-	 * @example By property:
+	 * @example By a property:
 	 * collect([
 	 *   { name: 'Taylor', role: 'admin' },
 	 *   { name: 'Abigail', role: 'editor' },
@@ -2395,7 +2409,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * //     ],
 	 * //   }
 	 *
-	 * @example You may also pass a callback:
+	 * @example By a callback:
 	 * collect([
 	 *   { id: 1, total: 150 },
 	 *   { id: 2, total: 50 },
@@ -2407,18 +2421,18 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * //     small: [{ id: 2, total: 50 }],
 	 * //   }
 	 *
-	 * @see {@link keyBy} - Similar but keeps only the last item per key
-	 * @see {@link partition} - Split into two groups by condition
-	 * @see {@link chunk} - Split into groups of fixed size
-	 * @see {@link countBy} - Count items per group instead of collecting
+	 * @see {@link keyBy} - keep only the last item per key
+	 * @see {@link partition} - split into two groups by a condition
+	 * @see {@link chunk} - split into groups of a fixed size
+	 * @see {@link countBy} - count the items per group instead
 	 *
 	 * @category Grouping
 	 */
 	groupBy(groupBy: ValueRetriever<T, string | string[]>, preserveKeys?: boolean): Collection<Collection<T>, 'assoc'>;
 	/**
-	 * Key the collection by a field or callback result.
+	 * Keys the items by a property or by the result of a callback.
 	 *
-	 * If multiple items have the same key, only the last one is kept.
+	 * When several items share a key, the last one wins.
 	 *
 	 * @param keyBy - Property key or callback returning the new key
 	 * @returns New collection keyed by the specified field
@@ -2434,14 +2448,15 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * //     2: { id: 2, name: 'Abigail' },
 	 * //   }
 	 *
-	 * @see {@link groupBy} - Similar but keeps all items per key
-	 * @see {@link mapWithKeys} - Transform and key in one step
+	 * @see {@link groupBy} - keep every item per key
+	 * @see {@link mapWithKeys} - transform and key in one step
 	 *
 	 * @category Grouping
 	 */
 	keyBy(keyBy: ValueRetriever<T, string>): Collection<T, 'assoc'>;
 	/**
-	 * Split the collection into two groups: items passing the test and items failing.
+	 * Splits the collection in two: the items that pass the test and the items that
+	 * fail it. Destructure the result into two collections.
 	 *
 	 * @param keyOrCallback - Callback function or key/operator/value syntax
 	 * @param operator - Comparison operator when using key/value syntax
@@ -2457,7 +2472,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * // active  → [{ name: 'Taylor', ... }, { name: 'James', ... }]
 	 * // inactive → [{ name: 'Abigail', ... }]
 	 *
-	 * @example You may also use key/value syntax:
+	 * @example With a key and a value:
 	 * const [admins, others] = collect([
 	 *   { name: 'Taylor', role: 'admin' },
 	 *   { name: 'Abigail', role: 'editor' },
@@ -2465,8 +2480,8 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * // admins → [{ name: 'Taylor', role: 'admin' }]
 	 * // others → [{ name: 'Abigail', role: 'editor' }]
 	 *
-	 * @see {@link groupBy} - Split into multiple groups
-	 * @see {@link filter} - Keep only passing items
+	 * @see {@link groupBy} - split into any number of groups
+	 * @see {@link filter} - keep only the passing items
 	 *
 	 * @category Grouping
 	 */
@@ -2479,8 +2494,11 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 		value?: unknown,
 	): [Collection<T, CK>, Collection<T, CK>];
 	/**
-	 * The `search` method searches the collection for the given value and returns
-	 * its key if found. If the item is not found, `false` is returned.
+	 * Returns the key of the first item equal to the value, or that passes the
+	 * callback. When nothing matches, the result is `false`.
+	 *
+	 * The comparison is loose. Pass `true` as the second argument to compare
+	 * strictly.
 	 *
 	 * @param value - Value to search for, or predicate function
 	 * @param strict - Use strict comparison
@@ -2491,12 +2509,12 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .search(4)
 	 * // → 1
 	 *
-	 * @example Not found:
+	 * @example When nothing matches:
 	 * collect([2, 4, 6, 8])
 	 *     .search(5)
 	 * // → false
 	 *
-	 * @example With callback:
+	 * @example With a callback:
 	 * collect([
 	 *   { name: 'Taylor', age: 25 },
 	 *   { name: 'Abigail', age: 28 },
@@ -2504,15 +2522,16 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .search(user => user.name === 'Abigail')
 	 * // → 1
 	 *
-	 * @see {@link contains} - Check if value exists
-	 * @see {@link firstWhere} - Get first matching item
+	 * @see {@link contains} - check whether a value exists
+	 * @see {@link firstWhere} - get the first matching item
 	 *
 	 * @category Finding
 	 */
 	search(value: T | ((value: T, key: CollectionKey<CK>) => boolean), strict?: boolean): CollectionKey<CK> | false;
 	/**
-	 * The `before` method returns the item before the given item.
-	 * Returns null if the item is not found or is the first item.
+	 * Returns the item before the given value, or before the first item that
+	 * passes the callback. The result is `null` when nothing matches or the match
+	 * is the first item.
 	 *
 	 * @param value - Value to find or callback to match
 	 * @param strict - Use strict comparison
@@ -2523,7 +2542,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .before(3)
 	 * // → 2
 	 *
-	 * @example With callback:
+	 * @example With a callback:
 	 * collect([
 	 *   { id: 1, name: 'Alice' },
 	 *   { id: 2, name: 'Bob' },
@@ -2532,20 +2551,21 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .before(item => item.name === 'Bob')
 	 * // → { id: 1, name: 'Alice' }
 	 *
-	 * @example First item returns null:
+	 * @example The first item has nothing before it:
 	 * collect([1, 2, 3])
 	 *     .before(1)
 	 * // → null
 	 *
-	 * @see {@link after} - Get the item after
-	 * @see {@link search} - Find item's key
+	 * @see {@link after} - get the item after
+	 * @see {@link search} - find an item's key
 	 *
 	 * @category Finding
 	 */
 	before(value: T | ((value: T, key: string) => boolean), strict?: boolean): T | null;
 	/**
-	 * The `after` method returns the item after the given item.
-	 * Returns null if the item is not found or is the last item.
+	 * Returns the item after the given value, or after the first item that passes
+	 * the callback. The result is `null` when nothing matches or the match is the
+	 * last item.
 	 *
 	 * @param value - Value to find or callback to match
 	 * @param strict - Use strict comparison
@@ -2556,7 +2576,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .after(3)
 	 * // → 4
 	 *
-	 * @example With callback:
+	 * @example With a callback:
 	 * collect([
 	 *   { id: 1, name: 'Alice' },
 	 *   { id: 2, name: 'Bob' },
@@ -2565,20 +2585,24 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .after(item => item.name === 'Bob')
 	 * // → { id: 3, name: 'Carol' }
 	 *
-	 * @example Last item returns null:
+	 * @example The last item has nothing after it:
 	 * collect([1, 2, 3])
 	 *     .after(3)
 	 * // → null
 	 *
-	 * @see {@link before} - Get the item before
-	 * @see {@link search} - Find item's key
+	 * @see {@link before} - get the item before
+	 * @see {@link search} - find an item's key
 	 *
 	 * @category Finding
 	 */
 	after(value: T | ((value: T, key: string) => boolean), strict?: boolean): T | null;
 	/**
-	 * The `sort` method sorts the collection. The sorted collection keeps the original
-	 * array keys for associative collections, but resets numeric keys for array collections.
+	 * Sorts the items, in ascending order by default. Pass a compare function, as
+	 * for `Array.prototype.sort`, to choose the order.
+	 *
+	 * The result is a list, also for a keyed collection. JavaScript orders
+	 * integer-like object keys numerically, so an object could not hold the sorted
+	 * order.
 	 *
 	 * @param callback - Optional comparison function
 	 * @returns New sorted collection
@@ -2589,27 +2613,27 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → [1, 1, 3, 4, 5]
 	 *
-	 * @example With custom comparator:
+	 * @example With a compare function:
 	 * collect(['banana', 'apple', 'cherry'])
 	 *     .sort((a, b) => a.length - b.length)
 	 *     .all()
 	 * // → ['apple', 'banana', 'cherry']
 	 *
-	 * @example Descending order:
+	 * @example A compare function can reverse the order:
 	 * collect([1, 2, 3])
 	 *     .sort((a, b) => b - a)
 	 *     .all()
 	 * // → [3, 2, 1]
 	 *
-	 * @see {@link sortDesc} - Sort in descending order
-	 * @see {@link sortBy} - Sort by a key or callback
-	 * @see {@link sortKeys} - Sort by keys
+	 * @see {@link sortDesc} - sort in descending order
+	 * @see {@link sortBy} - sort by a key or callback
+	 * @see {@link sortKeys} - sort by the keys
 	 *
 	 * @category Sorting
 	 */
 	sort(callback?: ((a: T, b: T) => number) | number): Collection<T>;
 	/**
-	 * The `sortDesc` method sorts the collection in descending order.
+	 * Sorts the items in descending order. The result is a list, as with `sort`.
 	 *
 	 * @returns New sorted collection (descending)
 	 *
@@ -2625,17 +2649,16 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → ['cherry', 'banana', 'apple']
 	 *
-	 * @see {@link sort} - Sort in ascending order
-	 * @see {@link sortByDesc} - Sort by key in descending order
+	 * @see {@link sort} - sort in ascending order
+	 * @see {@link sortByDesc} - sort by a key in descending order
 	 *
 	 * @category Sorting
 	 */
 	sortDesc(_options?: number): Collection<T>;
 	/**
-	 * The `sortBy` method sorts the collection by the given key.
-	 *
-	 * The sorted collection keeps the original array keys, so in the following example
-	 * we will use the `values` method to reset the keys to consecutively numbered indexes.
+	 * Sorts the items by a key or by the result of a callback, in ascending order.
+	 * Pass `true` as the third argument to sort in descending order. The result is
+	 * a list, as with `sort`.
 	 *
 	 * @param callback - Property key or callback returning value to sort by
 	 * @param _options - Unused, kept for Laravel API compatibility
@@ -2653,7 +2676,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * //     { name: 'Taylor', age: 32 },
 	 * //   ]
 	 *
-	 * @example You may also pass a callback:
+	 * @example With a callback:
 	 * collect([
 	 *   { name: 'Taylor', age: 32 },
 	 *   { name: 'Abigail', age: 28 },
@@ -2664,18 +2687,17 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * //     { name: 'Taylor', age: 32 },
 	 * //   ]
 	 *
-	 * @see {@link sortByDesc} - Sort in descending order
-	 * @see {@link sort} - Sort with custom comparator
-	 * @see {@link sortKeys} - Sort by keys instead of values
-	 * @see {@link reverse} - Reverse the order
+	 * @see {@link sortByDesc} - sort in descending order
+	 * @see {@link sort} - sort with a compare function
+	 * @see {@link sortKeys} - sort by the keys instead of the values
+	 * @see {@link reverse} - reverse the order
 	 *
 	 * @category Sorting
 	 */
 	sortBy(callback: ValueRetriever<T, unknown>, _options?: number, descending?: boolean): Collection<T>;
 	/**
-	 * The `sortByDesc` method sorts the collection in the opposite order as the `sortBy` method.
-	 *
-	 * This method has the same signature as `sortBy`, but will sort in descending order.
+	 * Sorts the items by a key or by the result of a callback, in descending order.
+	 * It takes the same arguments as `sortBy`, and the result is a list.
 	 *
 	 * @param callback - Property key or callback returning value to sort by
 	 * @param options - Unused, kept for Laravel API compatibility
@@ -2692,7 +2714,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * //     { name: 'Abigail', age: 28 },
 	 * //   ]
 	 *
-	 * @example You may also pass a callback:
+	 * @example With a callback:
 	 * collect([
 	 *   { name: 'Chair', price: 100 },
 	 *   { name: 'Desk', price: 200 },
@@ -2703,14 +2725,14 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * //     { name: 'Chair', price: 100 },
 	 * //   ]
 	 *
-	 * @see {@link sortBy} - Sort in ascending order
-	 * @see {@link sortDesc} - Sort simple values descending
+	 * @see {@link sortBy} - sort in ascending order
+	 * @see {@link sortDesc} - sort plain values in descending order
 	 *
 	 * @category Sorting
 	 */
 	sortByDesc(callback: ValueRetriever<T, unknown>, options?: number): Collection<T>;
 	/**
-	 * The `sortKeys` method sorts the collection by its keys.
+	 * Sorts a keyed collection by its keys, in ascending order.
 	 *
 	 * @returns New collection sorted by keys
 	 *
@@ -2720,14 +2742,14 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → { a: 1, b: 2, c: 3 }
 	 *
-	 * @see {@link sortKeysDesc} - Sort keys in descending order
-	 * @see {@link sort} - Sort by values
+	 * @see {@link sortKeysDesc} - sort the keys in descending order
+	 * @see {@link sort} - sort by the values
 	 *
 	 * @category Sorting
 	 */
 	sortKeys(_options?: number, descending?: boolean): Collection<T>;
 	/**
-	 * The `sortKeysDesc` method sorts the collection by its keys in descending order.
+	 * Sorts a keyed collection by its keys, in descending order.
 	 *
 	 * @returns New collection sorted by keys (descending)
 	 *
@@ -2737,56 +2759,57 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → { c: 3, b: 2, a: 1 }
 	 *
-	 * @see {@link sortKeys} - Sort keys in ascending order
-	 * @see {@link sortDesc} - Sort values in descending order
+	 * @see {@link sortKeys} - sort the keys in ascending order
+	 * @see {@link sortDesc} - sort the values in descending order
 	 *
 	 * @category Sorting
 	 */
 	sortKeysDesc(options?: number): Collection<T>;
 	/**
-	 * The `sortKeysUsing` method sorts the collection by its keys using a callback.
-	 * The callback should return a negative, zero, or positive integer based on comparison.
+	 * Sorts a keyed collection by its keys with your compare function. The callback
+	 * returns a negative number, zero or a positive number, as for
+	 * `Array.prototype.sort`.
 	 *
 	 * @param callback - Comparison function for keys
 	 * @returns New collection sorted by keys using the callback
 	 *
-	 * @example Numeric string sorting:
+	 * @example Numeric keys in numeric order:
 	 * collect({ '10': 'ten', '2': 'two', '1': 'one' })
 	 *     .sortKeysUsing((a, b) => a.localeCompare(b, undefined, { numeric: true }))
 	 *     .all()
 	 * // → { '1': 'one', '2': 'two', '10': 'ten' }
 	 *
-	 * @example Case-insensitive sorting:
+	 * @example Ignoring case:
 	 * collect({ B: 2, a: 1, C: 3 })
 	 *     .sortKeysUsing((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()))
 	 *     .all()
 	 * // → { a: 1, B: 2, C: 3 }
 	 *
-	 * @see {@link sortKeys} - Sort keys with default comparison
-	 * @see {@link sortKeysDesc} - Sort keys in descending order
+	 * @see {@link sortKeys} - sort the keys with the default comparison
+	 * @see {@link sortKeysDesc} - sort the keys in descending order
 	 *
 	 * @category Sorting
 	 */
 	sortKeysUsing(callback: (a: string, b: string) => number): Collection<T>;
 	/**
-	 * The `skip` method returns a new collection without the first N items.
+	 * Returns a new collection without the first n items.
 	 *
 	 * @example
 	 * collect([1, 2, 3, 4, 5])
 	 *     .skip(2)
 	 * // → [3, 4, 5]
 	 *
-	 * @see {@link take} - Take the first N items
-	 * @see {@link slice} - Skip and take in one call
-	 * @see {@link skipUntil} - Skip until a condition is met
-	 * @see {@link skipWhile} - Skip while a condition is true
+	 * @see {@link take} - take the first n items
+	 * @see {@link slice} - skip and take in one call
+	 * @see {@link skipUntil} - skip until a condition is met
+	 * @see {@link skipWhile} - skip while a condition holds
 	 *
 	 * @category Filtering
 	 */
 	skip(count: number): Collection<T>;
 	/**
-	 * The `skipUntil` method skips items until the given callback returns true,
-	 * then returns the remaining items.
+	 * Skips items until one equals the value or passes the callback, then returns
+	 * that item and the rest. When nothing matches, the result is empty.
 	 *
 	 * @param value - Value to match or callback returning true to stop skipping
 	 * @returns New collection starting from the matched item
@@ -2797,22 +2820,22 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → [3, 4]
 	 *
-	 * @example With callback:
+	 * @example With a callback:
 	 * collect([1, 2, 3, 4])
 	 *     .skipUntil(item => item >= 3)
 	 *     .all()
 	 * // → [3, 4]
 	 *
-	 * @see {@link skipWhile} - Skip while condition is true
-	 * @see {@link takeUntil} - Take until condition
-	 * @see {@link skip} - Skip fixed number
+	 * @see {@link skipWhile} - skip while a condition holds
+	 * @see {@link takeUntil} - take items until a condition is met
+	 * @see {@link skip} - skip a fixed number of items
 	 *
 	 * @category Filtering
 	 */
 	skipUntil(value: T | ((value: T, key: string) => boolean)): Collection<T>;
 	/**
-	 * The `skipWhile` method skips items while the given callback returns true,
-	 * then returns the remaining items.
+	 * Skips items while they pass the callback, then returns the first item that
+	 * fails and the rest.
 	 *
 	 * @param value - Value to match or callback returning true to continue skipping
 	 * @returns New collection starting after skipped items
@@ -2823,39 +2846,39 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → [3, 4]
 	 *
-	 * @see {@link skipUntil} - Skip until condition is true
-	 * @see {@link takeWhile} - Take while condition
-	 * @see {@link skip} - Skip fixed number
+	 * @see {@link skipUntil} - skip until a condition is met
+	 * @see {@link takeWhile} - take items while a condition holds
+	 * @see {@link skip} - skip a fixed number of items
 	 *
 	 * @category Filtering
 	 */
 	skipWhile(value: T | ((value: T, key: string) => boolean)): Collection<T>;
 	/**
-	 * The `take` method returns a new collection with the specified number of
-	 * items. You may pass a negative integer to take that many items from the
-	 * end of the collection.
+	 * Returns a new collection with the first n items. A negative number takes
+	 * from the end.
 	 *
 	 * @example
 	 * collect([1, 2, 3, 4, 5])
 	 *     .take(3)
 	 * // → [1, 2, 3]
 	 *
-	 * @example With negative values, it takes from the end:
+	 * @example A negative number takes from the end:
 	 * collect([1, 2, 3, 4, 5])
 	 *     .take(-2)
 	 * // → [4, 5]
 	 *
-	 * @see {@link skip} - Skip the first N items
-	 * @see {@link slice} - Skip and take in one call
-	 * @see {@link first} - Get just the first item
-	 * @see {@link takeUntil} - Take until a condition is met
-	 * @see {@link takeWhile} - Take while a condition is true
+	 * @see {@link skip} - skip the first n items
+	 * @see {@link slice} - skip and take in one call
+	 * @see {@link first} - get only the first item
+	 * @see {@link takeUntil} - take items until a condition is met
+	 * @see {@link takeWhile} - take items while a condition holds
 	 *
 	 * @category Filtering
 	 */
 	take(limit: number): Collection<T>;
 	/**
-	 * The `takeUntil` method returns items until the given callback returns true.
+	 * Returns the items before the first one that equals the value or passes the
+	 * callback. When nothing matches, every item is returned.
 	 *
 	 * @param value - Value to match or callback returning true to stop taking
 	 * @returns New collection of items before the match
@@ -2866,22 +2889,22 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → [1, 2]
 	 *
-	 * @example With callback:
+	 * @example With a callback:
 	 * collect([1, 2, 3, 4])
 	 *     .takeUntil(item => item >= 3)
 	 *     .all()
 	 * // → [1, 2]
 	 *
-	 * @see {@link takeWhile} - Take while condition is true
-	 * @see {@link skipUntil} - Skip until condition
-	 * @see {@link take} - Take fixed number
+	 * @see {@link takeWhile} - take items while a condition holds
+	 * @see {@link skipUntil} - skip items until a condition is met
+	 * @see {@link take} - take a fixed number of items
 	 *
 	 * @category Filtering
 	 */
 	takeUntil(value: T | ((value: T, key: string) => boolean)): Collection<T>;
 	/**
-	 * The `takeWhile` method returns items while the given callback returns true.
-	 * Once the callback returns false, it stops.
+	 * Returns items while they pass the callback, and stops at the first one that
+	 * fails.
 	 *
 	 * @param value - Value to match or callback returning true to continue taking
 	 * @returns New collection of items while condition was true
@@ -2892,30 +2915,27 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → [1, 2]
 	 *
-	 * @see {@link takeUntil} - Take until condition is true
-	 * @see {@link skipWhile} - Skip while condition
-	 * @see {@link take} - Take fixed number
+	 * @see {@link takeUntil} - take items until a condition is met
+	 * @see {@link skipWhile} - skip items while a condition holds
+	 * @see {@link take} - take a fixed number of items
 	 *
 	 * @category Filtering
 	 */
 	takeWhile(value: T | ((value: T, key: string) => boolean)): Collection<T>;
 	/**
-	 * The `implode` method joins items in a collection.
-	 *
-	 * Its arguments depend on the type of items in the collection. If the collection contains
-	 * arrays or objects, pass the key of the attribute you wish to join, and the "glue" string.
-	 * For simple values, pass just the glue string.
+	 * Joins the items into a string. For plain values, pass the glue string. For
+	 * objects, pass the key or a callback first and the glue second.
 	 *
 	 * @param value - Property key, callback, or glue string (for simple arrays)
 	 * @param glue - String to join items with (when first arg is key/callback)
 	 * @returns Joined string
 	 *
-	 * @example For a simple array:
+	 * @example For plain values:
 	 * collect([1, 2, 3, 4, 5])
 	 *     .implode('-')
 	 * // → '1-2-3-4-5'
 	 *
-	 * @example By property:
+	 * @example By a property:
 	 * collect([
 	 *   { name: 'Desk' },
 	 *   { name: 'Chair' },
@@ -2924,7 +2944,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .implode('name', ', ')
 	 * // → 'Desk, Chair, Bookcase'
 	 *
-	 * @example You may also pass a callback:
+	 * @example With a callback:
 	 * collect([
 	 *   { name: 'Desk' },
 	 *   { name: 'Chair' },
@@ -2932,17 +2952,15 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .implode(p => p.name.toUpperCase(), ', ')
 	 * // → 'DESK, CHAIR'
 	 *
-	 * @see {@link join} - Join with a final separator
-	 * @see {@link toString} - Convert to comma-separated string
+	 * @see {@link join} - join with a different separator before the last item
+	 * @see {@link toString} - get a comma-separated string
 	 *
 	 * @category Aggregating
 	 */
 	implode(value: string | ((value: T, key: CollectionKey<CK>) => unknown), glue?: string): string;
 	/**
-	 * The `join` method joins the collection's values with a string.
-	 *
-	 * Using its second argument, you may also specify how the final element should be appended,
-	 * which is useful for natural-language formatting like "and" or "or".
+	 * Joins the values with a string. Pass a second string to put before the last
+	 * value, for lists that end in "and" or "or".
 	 *
 	 * @param glue - String to join items with
 	 * @param finalGlue - String to use before the last item (optional)
@@ -2953,46 +2971,46 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .join(', ')
 	 * // → 'a, b, c'
 	 *
-	 * @example You may specify a final glue:
+	 * @example With a final glue:
 	 * collect(['a', 'b', 'c'])
 	 *     .join(', ', ', and ')
 	 * // → 'a, b, and c'
 	 *
-	 * @example For Oxford comma style:
+	 * @example With an Oxford comma:
 	 * collect(['Taylor', 'Abigail', 'Dayle'])
 	 *     .join(', ', ', and ')
 	 * // → 'Taylor, Abigail, and Dayle'
 	 *
-	 * @see {@link implode} - Join by property or callback
-	 * @see {@link toString} - Convert to comma-separated string
+	 * @see {@link implode} - join by a property or callback
+	 * @see {@link toString} - get a comma-separated string
 	 *
 	 * @category Aggregating
 	 */
 	join(glue: string, finalGlue?: string): string;
 	/**
-	 * The `toString` method returns the collection as a string representation.
-	 * For arrays, items are joined with commas. For objects, returns JSON.
+	 * Returns the collection as a string. A list joins its items with commas, and a
+	 * keyed collection becomes JSON.
 	 *
 	 * @returns String representation
 	 *
-	 * @example With array:
+	 * @example For a list:
 	 * collect([1, 2, 3])
 	 *     .toString()
 	 * // → '1,2,3'
 	 *
-	 * @example With object:
+	 * @example For a keyed collection:
 	 * collect({ a: 1, b: 2 })
 	 *     .toString()
 	 * // → '{"a":1,"b":2}'
 	 *
-	 * @see {@link join} - Join with custom separator
-	 * @see {@link toJson} - JSON serialization
+	 * @see {@link join} - join with your own separator
+	 * @see {@link toJson} - serialize to JSON
 	 *
 	 * @category Finding
 	 */
 	toString(): string;
 	/**
-	 * The `containsOneItem` method returns `true` if the collection contains exactly one item.
+	 * Checks whether the collection holds exactly one item.
 	 *
 	 * @returns True if collection has exactly one item
 	 *
@@ -3001,25 +3019,25 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .containsOneItem()
 	 * // → true
 	 *
-	 * @example Multiple items:
+	 * @example With two items:
 	 * collect([1, 2])
 	 *     .containsOneItem()
 	 * // → false
 	 *
-	 * @example Empty:
+	 * @example When empty:
 	 * collect([])
 	 *     .containsOneItem()
 	 * // → false
 	 *
-	 * @see {@link count} - Get number of items
-	 * @see {@link isEmpty} - Check if empty
+	 * @see {@link count} - get the number of items
+	 * @see {@link isEmpty} - check whether the collection is empty
 	 *
 	 * @category Checking
 	 */
 	containsOneItem(callback?: (value: T, key: CollectionKey<CK>) => boolean): boolean;
 	/**
-	 * The `hasMany` method determines if multiple items exist in the collection
-	 * that match the given criteria.
+	 * Checks whether more than one item matches. Without arguments, it checks
+	 * whether the collection holds more than one item.
 	 *
 	 * @param keyOrCallback - Property key or callback to filter items
 	 * @param operator - Comparison operator when using key/operator/value syntax
@@ -3031,12 +3049,12 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .hasMany()
 	 * // → true
 	 *
-	 * @example With callback:
+	 * @example With a callback:
 	 * collect([1, 2, 3, 4, 5])
 	 *     .hasMany(n => n > 3)
 	 * // → true (4 and 5)
 	 *
-	 * @example With key/value:
+	 * @example With a key and a value:
 	 * collect([
 	 *   { role: 'admin' },
 	 *   { role: 'user' },
@@ -3045,8 +3063,8 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .hasMany('role', 'user')
 	 * // → true
 	 *
-	 * @see {@link hasSole} - Check for exactly one
-	 * @see {@link count} - Get exact count
+	 * @see {@link hasSole} - check for exactly one match
+	 * @see {@link count} - get the exact count
 	 *
 	 * @category Checking
 	 */
@@ -3056,8 +3074,8 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 		value?: unknown,
 	): boolean;
 	/**
-	 * The `hasSole` method determines if exactly one item exists in the collection
-	 * that matches the given criteria.
+	 * Checks whether exactly one item matches. Without arguments, it checks
+	 * whether the collection holds exactly one item.
 	 *
 	 * @param keyOrCallback - Property key or callback to filter items
 	 * @param operator - Comparison operator when using key/operator/value syntax
@@ -3069,12 +3087,12 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .hasSole()
 	 * // → true
 	 *
-	 * @example With callback:
+	 * @example With a callback:
 	 * collect([1, 2, 3, 4, 5])
 	 *     .hasSole(n => n > 4)
 	 * // → true (only 5)
 	 *
-	 * @example With key/value:
+	 * @example With a key and a value:
 	 * collect([
 	 *   { role: 'admin' },
 	 *   { role: 'user' },
@@ -3083,8 +3101,8 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .hasSole('role', 'admin')
 	 * // → true
 	 *
-	 * @see {@link sole} - Get the sole item (throws if not exactly one)
-	 * @see {@link hasMany} - Check for more than one
+	 * @see {@link sole} - get the only item, throwing unless there is exactly one
+	 * @see {@link hasMany} - check for more than one match
 	 *
 	 * @category Checking
 	 */
@@ -3094,9 +3112,9 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 		value?: unknown,
 	): boolean;
 	/**
-	 * The `sole` method returns the first element in the collection that passes
-	 * a given truth test, but only if exactly one element matches. If no elements
-	 * match or more than one element matches, an exception is thrown.
+	 * Returns the only item that matches, or the only item without arguments. It
+	 * throws `ItemNotFoundException` when nothing matches and
+	 * `MultipleItemsFoundException` when more than one item does.
 	 *
 	 * @param callback - Optional predicate function
 	 * @returns The sole matching item
@@ -3108,18 +3126,18 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .sole(n => n === 2)
 	 * // → 2
 	 *
-	 * @example Throws on multiple matches:
+	 * @example More than one match throws:
 	 * collect([1, 2, 2, 3])
 	 *     .sole(n => n === 2)
 	 * // throws MultipleItemsFoundException
 	 *
-	 * @example With key/value:
+	 * @example With a key and a value:
 	 * collect([{ id: 1 }, { id: 2 }])
 	 *     .sole('id', 1)
 	 * // → { id: 1 }
 	 *
-	 * @see {@link first} - Get first without uniqueness check
-	 * @see {@link firstOrFail} - Get first, throw if empty
+	 * @see {@link first} - get the first item without checking for others
+	 * @see {@link firstOrFail} - get the first item, throwing when there is none
 	 *
 	 * @category Finding
 	 */
@@ -3130,8 +3148,8 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 		value?: unknown,
 	): T;
 	/**
-	 * The `firstOrFail` method returns the first element in the collection, or throws
-	 * an exception if the collection is empty.
+	 * Returns the first item, or the first item that passes the callback. It throws
+	 * `ItemNotFoundException` when there is none.
 	 *
 	 * @param callback - Optional predicate function
 	 * @returns First (matching) item
@@ -3142,25 +3160,25 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .firstOrFail()
 	 * // → 1
 	 *
-	 * @example With callback:
+	 * @example With a callback:
 	 * collect([1, 2, 3])
 	 *     .firstOrFail(n => n > 1)
 	 * // → 2
 	 *
-	 * @example Empty collection throws:
+	 * @example An empty collection throws:
 	 * collect([])
 	 *     .firstOrFail()
 	 * // throws ItemNotFoundException
 	 *
-	 * @see {@link first} - Returns undefined instead of throwing
-	 * @see {@link sole} - Requires exactly one match
+	 * @see {@link first} - get `undefined` instead of an error
+	 * @see {@link sole} - require exactly one match
 	 *
 	 * @category Finding
 	 */
 	firstOrFail<S extends T>(callback: (value: T, key: string) => value is S): S;
 	firstOrFail(keyOrCallback?: string | ((value: T, key: string) => boolean), operator?: unknown, value?: unknown): T;
 	/**
-	 * Extract values at a given path from each item.
+	 * Reads the value at a path from each item. Dot paths reach into nested items.
 	 *
 	 * @param path - Property path to extract (supports dot notation)
 	 * @param key - Optional key path to use as keys in result
@@ -3174,7 +3192,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .pluck('name')
 	 * // → ['Taylor', 'Abigail']
 	 *
-	 * @example You may also specify custom keys:
+	 * @example With a second path, the result is keyed by it:
 	 * collect([
 	 *   { id: 1, name: 'Taylor' },
 	 *   { id: 2, name: 'Abigail' },
@@ -3182,18 +3200,16 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .pluck('name', 'id')
 	 * // → { 1: 'Taylor', 2: 'Abigail' }
 	 *
-	 * @see {@link map} - Transform items with full callback control
-	 * @see {@link value} - Get first item's value at path
+	 * @see {@link map} - transform the items with a callback
+	 * @see {@link value} - get the first item's value at a path
 	 *
 	 * @category Transforming
 	 */
 	pluck<P extends Path<T>>(path: P): Collection<PathValue<T, P>, CK>;
 	pluck<P extends Path<T>, K extends Path<T>>(path: P, key: K): Collection<PathValue<T, P>, 'assoc'>;
 	/**
-	 * The `transform` method iterates over the collection and calls the given callback
-	 * with each item in the collection. The items in the collection will be replaced
-	 * by the values returned by the callback. Unlike `map`, this method modifies the
-	 * collection in place.
+	 * Replaces each item with the result of the callback. Unlike `map`, the
+	 * collection changes in place.
 	 *
 	 * @param callback - Function to transform each item
 	 * @returns The collection (for chaining)
@@ -3204,26 +3220,27 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * collection.all()
 	 * // → [2, 4, 6]
 	 *
-	 * @example You may chain after transform:
+	 * @example It returns the collection, so calls chain:
 	 * collect({ price: 100, tax: 10 })
 	 *     .transform((v, k) => k === 'price' ? v * 2 : v)
 	 *     .sum()
 	 * // → 210
 	 *
-	 * @example Transform object values:
+	 * @example On a keyed collection, the keys stay:
 	 * const collection = collect({ a: 1, b: 2 })
 	 * collection.transform(v => v * 10)
 	 * collection.all()
 	 * // → { a: 10, b: 20 }
 	 *
-	 * @see {@link map} - Transform without mutation (returns new collection)
-	 * @see {@link each} - Iterate without transforming
+	 * @see {@link map} - get a new collection and leave this one as is
+	 * @see {@link each} - loop over the items without transforming them
 	 *
 	 * @category Transforming
 	 */
 	transform(callback: (value: T, key: string) => T): this;
 	/**
-	 * The `nth` method returns every n-th element of the collection.
+	 * Returns every nth item, starting with the first. Pass an offset to start
+	 * later.
 	 *
 	 * @param step - Take every nth item
 	 * @param offset - Starting offset
@@ -3235,20 +3252,21 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → [1, 3, 5]
 	 *
-	 * @example With offset:
+	 * @example With an offset:
 	 * collect([1, 2, 3, 4, 5, 6])
 	 *     .nth(2, 1)
 	 *     .all()
 	 * // → [2, 4, 6]
 	 *
-	 * @see {@link filter} - Filter with custom callback
-	 * @see {@link take} - Take first n items
+	 * @see {@link filter} - filter with a callback
+	 * @see {@link take} - take the first n items
 	 *
 	 * @category Finding
 	 */
 	nth(step: number, offset?: number): Collection<T>;
 	/**
-	 * The `random` method returns a random item from the collection.
+	 * Returns a random item. Pass a count to get that many, as a collection. It
+	 * throws when the collection is empty or holds fewer items than requested.
 	 *
 	 * @param count - Optional number of random items to return
 	 * @returns Random item(s), or undefined if empty
@@ -3258,51 +3276,51 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .random()
 	 * // → 3 (random)
 	 *
-	 * @example Multiple random items:
+	 * @example With a count:
 	 * collect([1, 2, 3, 4, 5])
 	 *     .random(2)
 	 * // → [2, 5] (random pair)
 	 *
-	 * @see {@link shuffle} - Randomize entire collection
-	 * @see {@link first} - Get first item
+	 * @see {@link shuffle} - put every item in random order
+	 * @see {@link first} - get the first item
 	 *
 	 * @category Finding
 	 */
 	random(number?: number | ((collection: Collection<T>) => number), preserveKeys?: boolean): T | Collection<T>;
 	/**
-	 * The `sliding` method returns a new collection of chunks representing a
-	 * "sliding window" view of the items in the collection.
+	 * Returns overlapping windows of the given size, moving by `step` items each
+	 * time. The defaults are a size of 2 and a step of 1.
 	 *
 	 * @param size - Window size (default: 2)
 	 * @param step - Step between windows (default: 1)
 	 * @returns Collection of collections representing windows
 	 *
-	 * @example Default size=2, step=1:
+	 * @example With the defaults:
 	 * collect([1, 2, 3, 4, 5])
 	 *     .sliding()
 	 *     .toArray()
 	 * // → [[1, 2], [2, 3], [3, 4], [4, 5]]
 	 *
-	 * @example With step=2:
+	 * @example With a step of 2:
 	 * collect([1, 2, 3, 4, 5])
 	 *     .sliding(2, 2)
 	 *     .toArray()
 	 * // → [[1, 2], [3, 4]]
 	 *
-	 * @example With size=3:
+	 * @example With a size of 3:
 	 * collect([1, 2, 3, 4, 5])
 	 *     .sliding(3)
 	 *     .toArray()
 	 * // → [[1, 2, 3], [2, 3, 4], [3, 4, 5]]
 	 *
-	 * @see {@link chunk} - Fixed-size chunks without overlap
-	 * @see {@link split} - Split into N groups
+	 * @see {@link chunk} - split into chunks without overlap
+	 * @see {@link split} - split into a set number of groups
 	 *
 	 * @category Grouping
 	 */
 	sliding(size?: number, step?: number): Collection<Collection<T>>;
 	/**
-	 * The `multiply` method creates multiple copies of all items in the collection.
+	 * Repeats all items the given number of times.
 	 *
 	 * @param multiplier - Number of times to repeat
 	 * @returns New collection with repeated items
@@ -3313,45 +3331,43 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → [1, 2, 1, 2, 1, 2]
 	 *
-	 * @see {@link pad} - Pad to a specific size
+	 * @see {@link pad} - pad to a set size
 	 *
 	 * @category Transforming
 	 */
 	multiply(multiplier: number): Collection<T>;
 	/**
-	 * The `replace` method replaces items in the collection by key. Existing keys will be
-	 * overwritten with the new values. This is useful for merging settings or configurations
-	 * where you want to ensure certain keys are updated.
+	 * Overwrites items by key with the given values. Unlike `merge`, a given list
+	 * replaces the items at the same indexes instead of being appended.
 	 *
 	 * @param items - Object or collection with replacement values
 	 * @returns New collection with replaced values
 	 *
-	 * @example Replace by numeric index:
+	 * @example By index:
 	 * collect(['a', 'b', 'c'])
 	 *     .replace({ 1: 'B', 2: 'C' })
 	 *     .all()
 	 * // → ['a', 'B', 'C']
 	 *
-	 * @example Replace object properties:
+	 * @example By key:
 	 * collect({ name: 'Alice', age: 30 })
 	 *     .replace({ age: 31 })
 	 *     .all()
 	 * // → { name: 'Alice', age: 31 }
 	 *
-	 * @see {@link merge} - Merge without replacing by numeric key
-	 * @see {@link replaceRecursive} - Replace nested objects recursively
+	 * @see {@link merge} - append instead of replacing by numeric key
+	 * @see {@link replaceRecursive} - replace inside nested objects
 	 *
 	 * @category Combining
 	 */
 	replace(items: Collectable<T>): Collection<T, CK>;
 	/**
-	 * The `replaceRecursive` method works like `replace`, but it will recurse into
-	 * nested objects and apply the same replacement process to the inner values.
+	 * Works like `replace`, and also replaces inside nested objects, at every depth.
 	 *
 	 * @param items - Object or collection with replacement values
 	 * @returns New collection with recursively replaced values
 	 *
-	 * @example Recursive replacement:
+	 * @example Only the nested `theme` changes:
 	 * collect({
 	 *     user: { name: 'Alice', settings: { theme: 'dark', lang: 'en' } }
 	 * }).replaceRecursive({
@@ -3359,51 +3375,49 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * }).all()
 	 * // → { user: { name: 'Alice', settings: { theme: 'light', lang: 'en' } } }
 	 *
-	 * @see {@link replace} - Shallow replacement
-	 * @see {@link mergeRecursive} - Similar but merges arrays instead of replacing
+	 * @see {@link replace} - replace one level deep
+	 * @see {@link mergeRecursive} - merge nested objects instead
 	 *
 	 * @category Combining
 	 */
 	replaceRecursive(items: Record<string, unknown> | CollectionParam): Collection<unknown, CK>;
 	/**
-	 * The `splice` method removes and returns a slice of items starting at the
-	 * specified index. You may pass a second argument to limit the size of the
-	 * removed slice, and a third argument containing replacement items.
-	 * This method modifies the original collection.
+	 * Removes the items from an index onward and returns them. Pass a count to
+	 * remove fewer, and an array to insert in their place. The collection changes
+	 * in place.
 	 *
 	 * @param start - Starting index
 	 * @param deleteCount - Number of items to remove
 	 * @param replacement - Items to insert
 	 * @returns Collection of removed items
 	 *
-	 * @example Remove from an index:
+	 * @example From an index to the end:
 	 * const collection = collect([1, 2, 3, 4, 5])
 	 * const chunk = collection.splice(2)
 	 * // chunk      → [3, 4, 5]
 	 * // collection → [1, 2]
 	 *
-	 * @example Remove a specific length:
+	 * @example A set number of items:
 	 * const collection = collect([1, 2, 3, 4, 5])
 	 * const chunk = collection.splice(2, 1)
 	 * // chunk      → [3]
 	 * // collection → [1, 2, 4, 5]
 	 *
-	 * @example Replace items:
+	 * @example With replacement items:
 	 * const collection = collect([1, 2, 3, 4, 5])
 	 * collection.splice(2, 1, [10, 11])
 	 * collection.all()
 	 * // → [1, 2, 10, 11, 4, 5]
 	 *
-	 * @see {@link slice} - Extract without mutation
-	 * @see {@link take} - Take from start or end
+	 * @see {@link slice} - read a slice without changing the collection
+	 * @see {@link take} - take from the start or the end
 	 *
 	 * @category Transforming
 	 */
 	splice(offset: number, length?: number, replacement?: T | T[]): Collection<T, CK>;
 	/**
-	 * The `dot` method flattens a multi-dimensional collection into a single level
-	 * collection that uses "dot" notation to indicate depth. This is useful for
-	 * working with nested configuration or form data.
+	 * Flattens nested objects into one level, with dot paths as keys. Useful for
+	 * nested configuration or form data.
 	 *
 	 * @returns New collection with dot notation keys
 	 *
@@ -3413,7 +3427,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * }).dot().all()
 	 * // → { 'user.name': 'John', 'user.address.city': 'NYC' }
 	 *
-	 * @example Flatten configuration:
+	 * @example For configuration:
 	 * collect({
 	 *     database: { host: 'localhost', port: 3306 },
 	 *     cache: { driver: 'redis' }
@@ -3424,15 +3438,14 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * //     'cache.driver': 'redis'
 	 * //   }
 	 *
-	 * @see {@link undot} - Expand dot notation back to nested structure
-	 * @see {@link flatten} - Flatten nested arrays
+	 * @see {@link undot} - expand dot paths back into nested objects
+	 * @see {@link flatten} - flatten nested arrays
 	 *
 	 * @category Transforming
 	 */
 	dot(): Collection<unknown>;
 	/**
-	 * The `undot` method expands a single-level collection that uses "dot" notation
-	 * into a multi-dimensional collection. This is the inverse of the `dot` method.
+	 * Expands dot-path keys into nested objects. It is the inverse of `dot`.
 	 *
 	 * @returns New collection with nested structure
 	 *
@@ -3443,7 +3456,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * }).undot().all()
 	 * // → { user: { name: 'John', address: { city: 'NYC' } } }
 	 *
-	 * @example Expand form data:
+	 * @example For form data, numeric segments become object keys:
 	 * collect({
 	 *     'items.0.name': 'Widget',
 	 *     'items.0.price': 100,
@@ -3457,15 +3470,17 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * //     }
 	 * //   }
 	 *
-	 * @see {@link dot} - Flatten to dot notation
+	 * @see {@link dot} - flatten to dot paths
 	 *
 	 * @category Transforming
 	 */
 	undot(): Collection<unknown>;
 	/**
-	 * The `unique` method returns all of the unique items in the collection.
+	 * Removes duplicate values and keeps the first of each. Pass a key or callback
+	 * to compare objects by that value.
 	 *
-	 * When dealing with nested objects, you may specify a key used to determine uniqueness.
+	 * The comparison is loose. Pass `true` as the second argument, or use
+	 * `uniqueStrict`, to compare strictly.
 	 *
 	 * @param keyOrCallback - Property key or callback to determine uniqueness
 	 * @param strict - Use strict equality (`===`) instead of loose equality
@@ -3476,7 +3491,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .unique()
 	 * // → Collection [1, 2, 3]
 	 *
-	 * @example By property:
+	 * @example By a property:
 	 * collect([
 	 *   { id: 1, email: 'taylor@example.com' },
 	 *   { id: 2, email: 'abigail@example.com' },
@@ -3488,15 +3503,15 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * //     { id: 2, email: 'abigail@example.com' },
 	 * //   ]
 	 *
-	 * @see {@link uniqueStrict} - strict equality (always)
-	 * @see {@link duplicates} - Get the duplicate items instead
+	 * @see {@link uniqueStrict} - always compare with strict equality
+	 * @see {@link duplicates} - get the duplicate items instead
 	 *
 	 * @category Filtering
 	 */
 	unique(keyOrCallback?: ValueRetriever<T, unknown>, strict?: boolean): Collection<T>;
 	/**
-	 * The `uniqueStrict` method has the same signature as the `unique` method
-	 * but uses strict comparison (`===`) to filter unique values.
+	 * Removes duplicate values, compared with strict equality (`===`). It takes
+	 * the same arguments as `unique`.
 	 *
 	 * @param keyOrCallback - Property key or callback to determine uniqueness
 	 * @returns Collection with unique items (strict comparison)
@@ -3507,27 +3522,25 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → [1, '1', 2, '2', 3]
 	 *
-	 * @example Compare with loose unique:
+	 * @example With loose equality, `unique` treats `1` and `'1'` as the same:
 	 * collect([1, '1', 2, '2', 3])
 	 *     .unique()
 	 *     .all()
 	 * // → [1, 2, 3] (loose comparison treats 1 and '1' as equal)
 	 *
-	 * @see {@link unique} - Loose equality comparison
-	 * @see {@link duplicatesStrict} - Find duplicates using strict comparison
+	 * @see {@link unique} - compare with loose equality
+	 * @see {@link duplicatesStrict} - find duplicates with strict equality
 	 *
 	 * @category Filtering
 	 */
 	uniqueStrict(keyOrCallback?: ValueRetriever<T, unknown>): Collection<T>;
 	/**
-	 * The `where` method filters the collection by a given key/value pair.
+	 * Keeps the items whose value at a key matches. Dot paths reach into nested
+	 * items.
 	 *
-	 * The method uses "loose" comparisons when checking item values, meaning
-	 * a string with an integer value will be considered equal to an integer
-	 * of the same value. Use the `whereStrict` method for strict comparisons.
-	 *
-	 * You may optionally pass a comparison operator as the second argument.
-	 * Supported operators: `=`, `==`, `!=`, `<>`, `<`, `>`, `<=`, `>=`.
+	 * The comparison is loose, so the string `'100'` matches the number `100`. Use
+	 * `whereStrict` to compare strictly. Pass an operator as the second argument to
+	 * compare differently: `=`, `==`, `!=`, `<>`, `<`, `>`, `<=` or `>=`.
 	 *
 	 * @example
 	 * collect([
@@ -3537,7 +3550,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * ]).where('price', 100)
 	 * // → [{ product: 'Chair', price: 100 }]
 	 *
-	 * @example You may also pass a comparison operator:
+	 * @example With an operator:
 	 * collect([
 	 *   { id: 1, total: 150 },
 	 *   { id: 2, total: 50 },
@@ -3546,7 +3559,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .where('total', '>', 100)
 	 * // → [{ id: 1, total: 150 }, { id: 3, total: 200 }]
 	 *
-	 * @example To filter by nested property:
+	 * @example A dot path reaches a nested property:
 	 * collect([
 	 *   { name: 'Taylor', address: { city: 'Amsterdam' } },
 	 *   { name: 'Abigail', address: { city: 'London' } },
@@ -3554,19 +3567,19 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .where('address.city', 'Amsterdam')
 	 * // → [{ name: 'Taylor', address: { city: 'Amsterdam' } }]
 	 *
-	 * @see {@link whereStrict} - strict type comparisons
-	 * @see {@link whereIn} - matching against an array of values
-	 * @see {@link whereNotIn} - excluding items in an array
-	 * @see {@link whereBetween} - matching values in a range
-	 * @see {@link whereNull} - matching null values
-	 * @see {@link filter} - filtering with a custom callback
+	 * @see {@link whereStrict} - compare with strict equality
+	 * @see {@link whereIn} - match against a list of values
+	 * @see {@link whereNotIn} - exclude the items whose value is in a list
+	 * @see {@link whereBetween} - match values in a range
+	 * @see {@link whereNull} - match `null` values
+	 * @see {@link filter} - filter with a callback
 	 *
 	 * @category Filtering
 	 */
 	where(key: string, operatorOrValue?: WhereOperator | unknown, value?: unknown): Collection<T, CK>;
 	/**
-	 * The `whereStrict` method filters the collection by a given key/value pair using strict
-	 * comparison (`===`). Unlike `where`, this method distinguishes between values like `1` and `'1'`.
+	 * Keeps the items whose value at a key is strictly equal (`===`) to the given
+	 * value. Unlike `where`, it tells `1` and `'1'` apart.
 	 *
 	 * @param key - Property key to check
 	 * @param value - Value to match with strict equality
@@ -3583,7 +3596,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .all()
 	 * // → ['Jim', 'Mark']
 	 *
-	 * @example Distinguish between null and undefined:
+	 * @example It tells `null` and `undefined` apart:
 	 * collect([
 	 *   { id: 1, value: null },
 	 *   { id: 2, value: undefined },
@@ -3593,14 +3606,15 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .all()
 	 * // → [{ id: 1, value: null }]
 	 *
-	 * @see {@link where} - Loose equality comparison
-	 * @see {@link whereIn} - Match against array of values
+	 * @see {@link where} - compare with loose equality
+	 * @see {@link whereIn} - match against a list of values
 	 *
 	 * @category Filtering
 	 */
 	whereStrict(key: string, value: unknown): Collection<T, CK>;
 	/**
-	 * The `whereIn` method filters the collection by a given key/value contained within the given array.
+	 * Keeps the items whose value at a key is in the given list. The comparison is
+	 * loose. Pass `true` as the third argument to compare strictly.
 	 *
 	 * @param key - Property key to check
 	 * @param values - Array of values to match against
@@ -3619,14 +3633,15 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * //     { name: 'Abigail', role: 'editor' },
 	 * //   ]
 	 *
-	 * @see {@link whereNotIn} - excluding items in an array
-	 * @see {@link where} - Match single value
+	 * @see {@link whereNotIn} - exclude the items whose value is in a list
+	 * @see {@link where} - match a single value
 	 *
 	 * @category Filtering
 	 */
 	whereIn(key: string, values: unknown[], strict?: boolean): Collection<T, CK>;
 	/**
-	 * The `whereInStrict` method filters the collection using strict comparison.
+	 * Keeps the items whose value at a key is in the given list, compared with
+	 * strict equality (`===`).
 	 *
 	 * @param key - Property key to check
 	 * @param values - Array of values to match
@@ -3641,14 +3656,15 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .all()
 	 * // → [{ id: 2, value: 1 }]
 	 *
-	 * @see {@link whereIn} - Loose comparison
-	 * @see {@link whereNotInStrict} - Inverse
+	 * @see {@link whereIn} - compare with loose equality
+	 * @see {@link whereNotInStrict} - exclude the matches instead
 	 *
 	 * @category Filtering
 	 */
 	whereInStrict(key: string, values: unknown[]): Collection<T, CK>;
 	/**
-	 * The `whereNotIn` method filters the collection by a given key/value not contained within the given array.
+	 * Removes the items whose value at a key is in the given list. The comparison
+	 * is loose. Pass `true` as the third argument to compare strictly.
 	 *
 	 * @param key - Property key to check
 	 * @param values - Array of values to exclude
@@ -3667,14 +3683,15 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * //     { name: 'James', status: 'active' },
 	 * //   ]
 	 *
-	 * @see {@link whereIn} - Include items matching array
-	 * @see {@link reject} - Exclude by callback
+	 * @see {@link whereIn} - keep the items whose value is in a list
+	 * @see {@link reject} - remove items with a callback
 	 *
 	 * @category Filtering
 	 */
 	whereNotIn(key: string, values: unknown[], strict?: boolean): Collection<T, CK>;
 	/**
-	 * The `whereNotInStrict` method filters the collection using strict comparison.
+	 * Removes the items whose value at a key is in the given list, compared with
+	 * strict equality (`===`).
 	 *
 	 * @param key - Property key to check
 	 * @param values - Array of values to exclude
@@ -3689,15 +3706,15 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .all()
 	 * // → [{ id: 1, value: '1' }]
 	 *
-	 * @see {@link whereNotIn} - Loose comparison
-	 * @see {@link whereInStrict} - Inverse
+	 * @see {@link whereNotIn} - compare with loose equality
+	 * @see {@link whereInStrict} - keep the matches instead
 	 *
 	 * @category Filtering
 	 */
 	whereNotInStrict(key: string, values: unknown[]): Collection<T, CK>;
 	/**
-	 * The `whereBetween` method filters the collection by determining if a specified
-	 * item value is within a given range (inclusive).
+	 * Keeps the items whose value at a key lies within `[min, max]`, both ends
+	 * included.
 	 *
 	 * @param key - Property key to check
 	 * @param values - Tuple of [min, max] values defining the range
@@ -3718,7 +3735,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * //     { product: 'Bookcase', price: 150 },
 	 * //   ]
 	 *
-	 * @example Filter by age range:
+	 * @example By an age range:
 	 * collect([
 	 *   { name: 'Alice', age: 25 },
 	 *   { name: 'Bob', age: 17 },
@@ -3730,15 +3747,14 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .all()
 	 * // → ['Alice', 'Dave']
 	 *
-	 * @see {@link whereNotBetween} - Exclude items within a range
-	 * @see {@link where} - Filter by key/value comparison
+	 * @see {@link whereNotBetween} - exclude the items within a range
+	 * @see {@link where} - filter by a key and value
 	 *
 	 * @category Filtering
 	 */
 	whereBetween(key: string, values: [number, number]): Collection<T, CK>;
 	/**
-	 * The `whereNotBetween` method filters the collection by determining if a specified item value
-	 * is outside of a given range.
+	 * Keeps the items whose value at a key lies outside `[min, max]`.
 	 *
 	 * @param key - Property key to check
 	 * @param values - Tuple of [min, max] values defining the range to exclude
@@ -3760,7 +3776,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * //     { product: 'Monitor', price: 300 },
 	 * //   ]
 	 *
-	 * @example Filter ages outside working age:
+	 * @example Ages outside working age:
 	 * collect([
 	 *   { name: 'Alice', age: 25 },
 	 *   { name: 'Bob', age: 17 },
@@ -3772,15 +3788,15 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .all()
 	 * // → ['Bob', 'Carol']
 	 *
-	 * @see {@link whereBetween} - Include items within a range
-	 * @see {@link where} - Filter by key/value comparison
+	 * @see {@link whereBetween} - keep the items within a range
+	 * @see {@link where} - filter by a key and value
 	 *
 	 * @category Filtering
 	 */
 	whereNotBetween(key: string, values: [number, number]): Collection<T, CK>;
 	/**
-	 * The `whereNull` method filters the collection by determining if a specified
-	 * item value is null or undefined.
+	 * Keeps the items whose value at a key is `null` or `undefined`. Without a
+	 * key, it checks the items themselves.
 	 *
 	 * @param key - Property key to check (if omitted, checks item itself)
 	 * @returns New collection with null/undefined values
@@ -3798,21 +3814,21 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * //     { name: 'Victoria', email: undefined },
 	 * //   ]
 	 *
-	 * @example Filter items that are null:
+	 * @example Without a key:
 	 * collect([1, null, 3, undefined, 5])
 	 *     .whereNull()
 	 *     .all()
 	 * // → [null, undefined]
 	 *
-	 * @see {@link whereNotNull} - Filter items that are not null
-	 * @see {@link where} - Filter by key/value comparison
+	 * @see {@link whereNotNull} - keep the items that are not `null`
+	 * @see {@link where} - filter by a key and value
 	 *
 	 * @category Filtering
 	 */
 	whereNull(key?: string): Collection<T, CK>;
 	/**
-	 * The `whereNotNull` method filters the collection by determining if a specified
-	 * item value is not null and not undefined.
+	 * Keeps the items whose value at a key is neither `null` nor `undefined`.
+	 * Without a key, it checks the items themselves.
 	 *
 	 * @param key - Property key to check (if omitted, checks item itself)
 	 * @returns New collection with non-null values
@@ -3827,21 +3843,20 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .all()
 	 * // → [{ name: 'Taylor', email: 'taylor@example.com' }]
 	 *
-	 * @example Filter truthy items:
+	 * @example Without a key:
 	 * collect([1, null, 3, undefined, 5])
 	 *     .whereNotNull()
 	 *     .all()
 	 * // → [1, 3, 5]
 	 *
-	 * @see {@link whereNull} - Filter items that are null
-	 * @see {@link filter} - Filter with custom callback
+	 * @see {@link whereNull} - keep the `null` items
+	 * @see {@link filter} - filter with a callback
 	 *
 	 * @category Filtering
 	 */
 	whereNotNull(key?: string): Collection<T, CK>;
 	/**
-	 * The `whereInstanceOf` method filters the collection by a given class type,
-	 * keeping only items that are instances of the specified class.
+	 * Keeps the items that are instances of the given class, subclasses included.
 	 *
 	 * @param type - Constructor class to check against
 	 * @returns New collection containing only instances of the given type
@@ -3854,14 +3869,14 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .count()
 	 * // → 2 (User and Admin)
 	 *
-	 * @see {@link filter} - Filter with a custom callback
+	 * @see {@link filter} - filter with a callback
 	 *
 	 * @category Filtering
 	 */
 	whereInstanceOf<U>(type: new (...args: unknown[]) => U): Collection<U>;
 	/**
-	 * The `firstWhere` method returns the first element in the collection with the
-	 * given key/value pair.
+	 * Returns the first item whose value at a key matches, or `undefined` when
+	 * none does. Pass an operator as the second argument to compare differently.
 	 *
 	 * @param key - Property key to check
 	 * @param operatorOrValue - Operator or value
@@ -3877,7 +3892,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .firstWhere('age', 25)
 	 * // → { name: 'Taylor', age: 25 }
 	 *
-	 * @example With operator:
+	 * @example With an operator:
 	 * collect([
 	 *   { name: 'Taylor', age: 25 },
 	 *   { name: 'Abigail', age: 28 },
@@ -3885,16 +3900,15 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .firstWhere('age', '>', 26)
 	 * // → { name: 'Abigail', age: 28 }
 	 *
-	 * @see {@link first} - Get first item with callback
-	 * @see {@link where} - Get all matching items
+	 * @see {@link first} - get the first item that passes a callback
+	 * @see {@link where} - get every matching item
 	 *
 	 * @category Finding
 	 */
 	firstWhere(key: string, operatorOrValue?: WhereOperator | unknown, value?: unknown): T | undefined;
 	/**
-	 * The `each` method iterates over the items in the collection and passes each item to a closure.
-	 *
-	 * If you would like to stop iterating through the items, you may return false from your closure.
+	 * Calls the callback for each item and its key, and returns the collection.
+	 * Return `false` from the callback to stop the loop.
 	 *
 	 * @param callback - Function to execute for each item
 	 * @returns The collection (for chaining)
@@ -3904,7 +3918,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .each(n => console.log(n))
 	 * // logs: 1, 2, 3
 	 *
-	 * @example To stop early:
+	 * @example Returning `false` stops the loop:
 	 * collect([1, 2, 3])
 	 *     .each(n => {
 	 *   if (n === 2) return false
@@ -3913,16 +3927,16 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * })
 	 * // logs: 1
 	 *
-	 * @see {@link tap} - Execute callback on entire collection
-	 * @see {@link map} - Transform items instead of side effects
-	 * @see {@link eachSpread} - Spread array items as arguments
+	 * @see {@link tap} - pass the whole collection to a callback
+	 * @see {@link map} - transform the items instead
+	 * @see {@link eachSpread} - spread nested arrays into the callback
 	 *
 	 * @category Transforming
 	 */
 	each(callback: (value: T, key: string) => unknown): this;
 	/**
-	 * The `eachSpread` method iterates over the collection's items, passing each nested
-	 * item value into the given callback as separate arguments.
+	 * Spreads each nested array into the callback as separate arguments, with the
+	 * key last. Return `false` to stop the loop.
 	 *
 	 * @param callback - Function that receives spread arguments
 	 * @returns The collection (for chaining)
@@ -3935,13 +3949,13 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * // Logs: "John is 35 years old"
 	 * // Logs: "Jane is 28 years old"
 	 *
-	 * @example You may also access the key:
+	 * @example The key follows the spread values:
 	 * collect([['a', 'b'], ['c', 'd']])
 	 *     .eachSpread((first, second, key) => {
 	 *         console.log(`${key}: ${first}, ${second}`);
 	 *     })
 	 *
-	 * @example Return false to stop iteration:
+	 * @example Returning `false` stops the loop:
 	 * collect([[1, 2], [3, 4], [5, 6]])
 	 *     .eachSpread((a, b) => {
 	 *         if (a > 3) return false;
@@ -3949,18 +3963,18 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     })
 	 * // Logs: 3, 7 (stops before [5, 6])
 	 *
-	 * @see {@link mapSpread} - Transform with spread arguments
-	 * @see {@link each} - Iterate without spreading
+	 * @see {@link mapSpread} - transform with spread arguments
+	 * @see {@link each} - loop without spreading
 	 *
 	 * @category Transforming
 	 */
 	eachSpread(callback: (...args: unknown[]) => unknown): this;
 	/**
-	 * The `reduce` method reduces the collection to a single value, passing the result of each
-	 * iteration into the subsequent iteration.
+	 * Reduces the collection to a single value. The callback receives the carry,
+	 * the item and its key, and returns the next carry.
 	 *
-	 * The value for the accumulator on the first iteration is the initial value; on subsequent
-	 * iterations, it is the value returned by the previous callback.
+	 * The first carry is the initial value. After that, it is what the previous
+	 * call returned.
 	 *
 	 * @param callback - Function receiving (accumulator, value, key) and returning next accumulator
 	 * @param initial - Starting value for the accumulator
@@ -3971,7 +3985,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .reduce((carry, item) => carry + item, 0)
 	 * // → 6
 	 *
-	 * @example To build an object:
+	 * @example Building an object:
 	 * collect([
 	 *   { id: 1, name: 'Taylor' },
 	 *   { id: 2, name: 'Abigail' },
@@ -3982,21 +3996,23 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   }, {})
 	 * // → { 1: 'Taylor', 2: 'Abigail' }
 	 *
-	 * @see {@link reduceSpread} - Reduce with spread arguments
-	 * @see {@link reduceWithKeys} - Same as reduce (keys always available)
-	 * @see {@link reduceInto} - Reduce by mutating an object
+	 * @see {@link reduceSpread} - carry several values at once
+	 * @see {@link reduceWithKeys} - keep the Laravel name
+	 * @see {@link reduceInto} - fill an object in place
 	 *
 	 * @category Aggregating
 	 */
 	reduce<U>(callback: (accumulator: U, value: T, key: string) => U, initial: U): U;
 	/**
-	 * The `reduceSpread` method reduces the collection to multiple values using spread arguments.
+	 * Reduces the collection to several values at once. The callback receives each
+	 * carry as a separate argument, then the item and its key, and returns the next
+	 * carries as an array.
 	 *
 	 * @param callback - Function receiving (...accumulators, item, key) and returning new accumulators
 	 * @param initial - Starting values for each accumulator
 	 * @returns Final accumulated values as a tuple
 	 *
-	 * @example Calculate sum and product together:
+	 * @example Sum and product in one pass:
 	 * collect([1, 2, 3, 4])
 	 *     .reduceSpread(
 	 *         (sum, product, item) => [sum + item, product * item],
@@ -4004,23 +4020,22 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     )
 	 * // → [10, 24]
 	 *
-	 * @see {@link reduce} - Single accumulator
-	 * @see {@link reduceInto} - Reduce by mutating an object
+	 * @see {@link reduce} - carry a single value
+	 * @see {@link reduceInto} - fill an object in place
 	 *
 	 * @category Aggregating
 	 */
 	reduceSpread<U extends unknown[]>(callback: (...args: [...U, T, string]) => U, ...initial: U): U;
 	/**
-	 * The `reduceWithKeys` method reduces the collection with access to both value and key.
-	 *
-	 * This method works identically to `reduce` since the key is always provided as the third
-	 * argument. It exists for API compatibility with Laravel.
+	 * Reduces the collection with access to each key. It works exactly like
+	 * `reduce`, which already passes the key as the third argument, and exists for
+	 * Laravel compatibility.
 	 *
 	 * @param callback - Function receiving (carry, value, key) and returning next carry
 	 * @param initial - Starting value for the carry
 	 * @returns Final accumulated value
 	 *
-	 * @example Build a keyed object:
+	 * @example Building a keyed object:
 	 * collect({ a: 1, b: 2, c: 3 })
 	 *     .reduceWithKeys((carry, value, key) => {
 	 *         carry[key] = value * 2
@@ -4028,16 +4043,14 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     }, {})
 	 * // → { a: 2, b: 4, c: 6 }
 	 *
-	 * @see {@link reduce} - Primary reduce method
+	 * @see {@link reduce} - write the shorter name
 	 *
 	 * @category Aggregating
 	 */
 	reduceWithKeys<U>(callback: (carry: U, value: T, key: string) => U, initial: U): U;
 	/**
-	 * The `reduceInto` method reduces the collection into an existing object, mutating it.
-	 *
-	 * Unlike `reduce`, the callback does not return a value. Instead, it modifies the carry
-	 * object directly. The same object is returned at the end.
+	 * Fills the given object or array in place, then returns it. Unlike `reduce`,
+	 * the callback changes the carry and returns nothing.
 	 *
 	 * @param initial - Object to mutate
 	 * @param callback - Function receiving (carry, value, key) that mutates carry
@@ -4050,7 +4063,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     })
 	 * // → { total: 6 }
 	 *
-	 * @example Populate an existing array:
+	 * @example Filling an array:
 	 * collect([
 	 *   { name: 'Taylor', active: true },
 	 *   { name: 'Abigail', active: true },
@@ -4061,49 +4074,45 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   })
 	 * // → ['Taylor', 'Abigail']
 	 *
-	 * @see {@link reduce} - Reduce with immutable accumulator
-	 * @see {@link reduceSpread} - Reduce to multiple values
+	 * @see {@link reduce} - return a new carry from each call
+	 * @see {@link reduceSpread} - reduce to several values
 	 *
 	 * @category Aggregating
 	 */
 	reduceInto<U>(initial: U, callback: (carry: U, value: T, key: string) => void): U;
 	/**
-	 * The `every` method verifies that all elements of the collection pass a given truth test.
-	 *
-	 * Returns `true` if the callback returns truthy for every item. If the collection is
-	 * empty, `every` returns `true` (vacuous truth).
+	 * Checks whether every item passes the callback, has a truthy value at a key,
+	 * or matches a key, operator and value. An empty collection gives `true`.
 	 *
 	 * @param keyOrCallback - Property key or callback function
 	 * @param operator - Comparison operator when using key/operator/value syntax
 	 * @param value - Value to compare against
 	 * @returns True if all items pass the test
 	 *
-	 * @example You may also pass a callback:
+	 * @example With a callback:
 	 * collect([1, 2, 3])
 	 *     .every(n => n < 10)
 	 * // → true
 	 *
-	 * @example You may also pass a property key:
+	 * @example With a property key:
 	 * collect([{ active: true }, { active: true }])
 	 *     .every('active')
 	 * // → true
 	 *
-	 * @example Or use key/operator/value syntax:
+	 * @example With a key, an operator and a value:
 	 * collect([{ qty: 5 }, { qty: 10 }])
 	 *     .every('qty', '>=', 5)
 	 * // → true
 	 *
-	 * @see {@link some} - checking if any item passes
-	 * @see {@link contains} - Check if a specific value exists
+	 * @see {@link some} - check whether any item passes
+	 * @see {@link contains} - check whether a value exists
 	 *
 	 * @category Checking
 	 */
 	every(keyOrCallback: string | ((value: T, key: string) => boolean), operator?: unknown, value?: unknown): boolean;
 	/**
-	 * The `some` method is an alias for the `contains` method.
-	 *
-	 * It determines whether the collection contains any items that pass the given truth test.
-	 * This method is useful for developers coming from JavaScript's Array.some() convention.
+	 * Checks whether any item passes the callback or matches the value. It is an
+	 * alias of `contains`, named after `Array.prototype.some`.
 	 *
 	 * @param keyOrCallback - Value to find, property key, or callback function
 	 * @param operator - Comparison operator when using key/value syntax
@@ -4115,15 +4124,14 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .some(n => n > 4)
 	 * // → true
 	 *
-	 * @see {@link contains} - Primary method (identical behavior)
-	 * @see {@link every} - checking if all items pass
+	 * @see {@link contains} - keep the Laravel name
+	 * @see {@link every} - check whether every item passes
 	 *
 	 * @category Checking
 	 */
 	some(keyOrCallback: T | ((value: T, key: string) => boolean), operator?: unknown, value?: unknown): boolean;
 	/**
-	 * The `toPrettyJson` method converts the collection into a formatted JSON string
-	 * with indentation for readability.
+	 * Returns the collection as indented JSON. The default indent is two spaces.
 	 *
 	 * @param indent - Number of spaces for indentation (default: 2)
 	 * @returns Formatted JSON string
@@ -4133,29 +4141,28 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .toPrettyJson()
 	 * // → '{\n  "name": "Taylor",\n  "age": 25\n}'
 	 *
-	 * @example Custom indentation:
+	 * @example With an indent of 4:
 	 * collect([1, 2, 3])
 	 *     .toPrettyJson(4)
 	 * // → '[\n    1,\n    2,\n    3\n]'
 	 *
-	 * @see {@link toJson} - Compact JSON
+	 * @see {@link toJson} - get compact JSON
 	 *
 	 * @category Finding
 	 */
 	toPrettyJson(): string;
 	/**
-	 * The `collect` method returns a new Collection instance with the current items.
-	 * This is useful when you want to break the chain and get a fresh collection,
-	 * or convert a subclass back to a base Collection.
+	 * Returns a new collection with the same items. Use it to get a separate copy,
+	 * or to turn a subclass back into a plain collection.
 	 *
 	 * @returns New Collection instance with the same items
 	 *
-	 * @example Create an independent copy:
+	 * @example A separate copy:
 	 * const original = collect([1, 2, 3])
 	 * const copy = original.collect()
 	 * // original and copy are separate instances
 	 *
-	 * @example Break the chain:
+	 * @example In the middle of a chain:
 	 * collect([1, 2, 3])
 	 *     .map(n => n * 2)
 	 *     .collect()
@@ -4163,33 +4170,31 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → [4, 6]
 	 *
-	 * @see {@link toBase} - Convert subclass to base Collection
+	 * @see {@link toBase} - turn a subclass into a plain collection
 	 *
 	 * @category Transforming
 	 */
 	collect(): Collection<T>;
 	/**
-	 * The `toBase` method returns a base Collection instance from the current collection.
-	 * This is useful when working with collection subclasses and you need to ensure
-	 * you have a standard Collection instance.
+	 * Returns a plain collection with the same items. Use it on a subclass when you
+	 * need a standard collection.
 	 *
 	 * @returns Base Collection instance
 	 *
-	 * @example Convert subclass to base:
+	 * @example From a subclass:
 	 * class CustomCollection extends Collection {}
 	 * const custom = new CustomCollection([1, 2, 3])
 	 * const base = custom.toBase()
 	 * // base instanceof Collection === true
 	 *
-	 * @see {@link collect} - Create a new collection copy
+	 * @see {@link collect} - get a new copy of the collection
 	 *
 	 * @category Transforming
 	 */
 	toBase(): Collection<T>;
 	/**
-	 * The `pipe` method passes the collection to the given closure and returns the result
-	 * of the executed closure. This is useful for wrapping the collection in custom logic
-	 * or breaking out of the method chain when needed.
+	 * Passes the collection to the callback and returns what the callback returns.
+	 * Use it to end a chain with your own logic.
 	 *
 	 * @param callback - Function that receives the collection
 	 * @returns Result of the callback
@@ -4199,7 +4204,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .pipe(c => c.sum() * 2)
 	 * // → 12
 	 *
-	 * @example For conditional logic:
+	 * @example With a condition:
 	 * collect([
 	 *   { name: 'Taylor' },
 	 *   { name: 'Abigail' },
@@ -4208,23 +4213,22 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .pipe(c => c.isEmpty() ? 'No users' : `${c.count()} users`)
 	 * // → '3 users'
 	 *
-	 * @example Chain with external function:
+	 * @example With a function defined elsewhere:
 	 * const formatUsers = (c) => c.pluck('name').join(', ')
 	 * collect([{ name: 'Taylor' }, { name: 'Abigail' }])
 	 *     .pipe(formatUsers)
 	 * // → 'Taylor, Abigail'
 	 *
-	 * @see {@link tap} - Execute callback but return collection unchanged
-	 * @see {@link pipeInto} - Pass collection to a class constructor
-	 * @see {@link pipeThrough} - Pass through multiple callbacks
+	 * @see {@link tap} - run a callback and keep the collection
+	 * @see {@link pipeInto} - pass the collection to a class constructor
+	 * @see {@link pipeThrough} - pass it through several callbacks
 	 *
 	 * @category Transforming
 	 */
 	pipe<U>(callback: (collection: this) => U): U;
 	/**
-	 * The `pipeInto` method creates a new instance of the given class and passes the
-	 * collection into the constructor. This is useful for wrapping the collection in
-	 * domain-specific objects or adapters.
+	 * Creates an instance of the class with the collection as the constructor
+	 * argument. Use it to wrap the collection in a domain object.
 	 *
 	 * @param classConstructor - Class to instantiate with the collection
 	 * @returns New instance of the class
@@ -4239,16 +4243,15 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .summary()
 	 * // → { total: 60, avg: 20 }
 	 *
-	 * @see {@link pipe} - Pass collection to a callback
-	 * @see {@link mapInto} - Create instances from each item
+	 * @see {@link pipe} - pass the collection to a callback
+	 * @see {@link mapInto} - create an instance for each item
 	 *
 	 * @category Transforming
 	 */
 	pipeInto<U>(classType: new (collection: this) => U): U;
 	/**
-	 * The `pipeThrough` method passes the collection through a series of callbacks and
-	 * returns the final result. Each callback receives the result of the previous callback,
-	 * creating a pipeline of transformations.
+	 * Passes the collection through a list of callbacks and returns the last result.
+	 * Each callback receives what the previous one returned.
 	 *
 	 * @param callbacks - Array of functions to pipe through
 	 * @returns Final result after all callbacks
@@ -4262,7 +4265,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     ])
 	 * // → 'Total: 12'
 	 *
-	 * @example For composable transformations:
+	 * @example With reusable steps:
 	 * const addTax = (c) => c.map(p => p * 1.1)
 	 * const round = (c) => c.map(p => Math.round(p))
 	 * collect([100, 200])
@@ -4270,41 +4273,39 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → [110, 220]
 	 *
-	 * @see {@link pipe} - Pass through a single callback
+	 * @see {@link pipe} - pass the collection to a single callback
 	 *
 	 * @category Transforming
 	 */
 	pipeThrough<R>(callbacks: ((value: unknown) => unknown)[]): R;
 	/**
-	 * Pass the collection to the given callback and return it unchanged.
-	 *
-	 * Useful for debugging or side effects mid-chain.
+	 * Passes the collection to the callback and returns the collection unchanged.
+	 * Use it for logging or other side effects in the middle of a chain.
 	 *
 	 * @param callback - Function receiving the collection
 	 * @returns The collection (unchanged)
 	 *
-	 * @example To debug mid-chain:
+	 * @example Logging in the middle of a chain:
 	 * collect([1, 2, 3])
 	 *   .map(n => n * 2)
 	 *   .tap(c => console.log(c.all()))
 	 *   .filter(n => n > 2)
 	 *
-	 * @see {@link each} - Execute callback for each item
-	 * @see {@link pipe} - Transform and return callback result
-	 * @see {@link dump} - Log collection contents
+	 * @see {@link each} - run a callback for each item
+	 * @see {@link pipe} - return the callback's result instead
+	 * @see {@link dump} - log the items
 	 *
 	 * @category Transforming
 	 */
 	tap(callback?: (collection: this) => void): this;
 	/**
-	 * The `dump` method outputs the collection's items to the console and returns the
-	 * collection, allowing you to inspect the contents at any point in a method chain
-	 * without interrupting the flow.
+	 * Logs the items to the console and returns the collection, so the chain goes
+	 * on. Pass a label to tell several dumps apart.
 	 *
 	 * @param label - Optional label to display with the output
 	 * @returns The collection (for chaining)
 	 *
-	 * @example Debug mid-chain:
+	 * @example In the middle of a chain:
 	 * collect([1, 2, 3])
 	 *     .map(n => n * 2)
 	 *     .dump()              // Logs: [2, 4, 6]
@@ -4321,16 +4322,15 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * // Logs: [1, 2, 3] 'before filter'
 	 * // Logs: [2, 3] 'after filter'
 	 *
-	 * @see {@link dd} - Dump and halt execution
-	 * @see {@link tap} - Execute any callback mid-chain
+	 * @see {@link dd} - dump and stop
+	 * @see {@link tap} - run any callback in the middle of a chain
 	 *
 	 * @category Transforming
 	 */
 	dump(...args: unknown[]): this;
 	/**
-	 * The `dd` method outputs the collection's items to the console and then throws
-	 * an error to halt script execution. This is useful for debugging when you want
-	 * to inspect the collection and stop processing. The name comes from "dump and die."
+	 * Logs the items to the console, then throws to stop the script. The name is
+	 * short for "dump and die."
 	 *
 	 * @param label - Optional label to display with the output
 	 * @throws Always throws after dumping
@@ -4346,39 +4346,40 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .filter(u => u.active)
 	 *     .dd('active users')  // Logs active users, then throws
 	 *
-	 * @see {@link dump} - Dump without halting
+	 * @see {@link dump} - dump and carry on
 	 *
 	 * @category Transforming
 	 */
 	dd(...args: unknown[]): never;
 	/**
-	 * The `ensure` method may be used to verify that all elements of a collection
-	 * are of a given type or list of types. Otherwise, an exception will be thrown.
+	 * Checks that every item is of the given type, or one of a list of types, and
+	 * returns the collection. Pass a `typeof` name such as `'number'` or a class.
+	 * It throws `UnexpectedValueException` on the first item that does not match.
 	 *
 	 * @param types - Type or array of types to check against
 	 * @returns The collection (for chaining)
 	 * @throws UnexpectedValueException if any item doesn't match
 	 *
-	 * @example With primitive type:
+	 * @example With a primitive type:
 	 * collect([1, 2, 3])
 	 *     .ensure('number')
 	 *     .all()
 	 * // → [1, 2, 3]
 	 *
-	 * @example With class:
+	 * @example With a class:
 	 * class User {}
 	 * collect([new User(), new User()])
 	 *     .ensure(User)
 	 *     .all()
 	 * // → [User, User]
 	 *
-	 * @example Multiple types:
+	 * @example With several types:
 	 * collect([1, 'hello', 2])
 	 *     .ensure(['number', 'string'])
 	 *     .all()
 	 * // → [1, 'hello', 2]
 	 *
-	 * @example Throws on mismatch:
+	 * @example A mismatch throws:
 	 * collect([1, 'hello'])
 	 *     .ensure('number')
 	 * // throws UnexpectedValueException
@@ -4387,8 +4388,8 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 */
 	ensure(type: string | (new (...args: never[]) => unknown) | (string | (new (...args: never[]) => unknown))[]): this;
 	/**
-	 * The `forPage` method returns a new collection containing the items that
-	 * would be present on a given page number.
+	 * Returns the items on the given page, for a page size of `perPage`. Pages
+	 * count from 1.
 	 *
 	 * @param page - Page number (1-indexed)
 	 * @param perPage - Items per page
@@ -4400,21 +4401,22 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → [4, 5, 6]
 	 *
-	 * @example First page:
+	 * @example The first page:
 	 * collect([1, 2, 3, 4, 5])
 	 *     .forPage(1, 2)
 	 *     .all()
 	 * // → [1, 2]
 	 *
-	 * @see {@link chunk} - Split into fixed-size chunks
-	 * @see {@link take} - Take first N items
-	 * @see {@link skip} - Skip first N items
+	 * @see {@link chunk} - split into chunks of a fixed size
+	 * @see {@link take} - take the first n items
+	 * @see {@link skip} - skip the first n items
 	 *
 	 * @category Filtering
 	 */
 	forPage(page: number, perPage: number): Collection<T>;
 	/**
-	 * The `value` method retrieves a given value from the first element of the collection.
+	 * Returns the value at a key of the first item, or the default value when there
+	 * is none.
 	 *
 	 * @param key - Property key to retrieve
 	 * @param defaultValue - Default value if not found
@@ -4428,21 +4430,22 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .value('name')
 	 * // → 'Taylor'
 	 *
-	 * @example With default:
+	 * @example With a default:
 	 * collect([])
 	 *     .value('name', 'Unknown')
 	 * // → 'Unknown'
 	 *
-	 * @see {@link pluck} - Get values from all items
-	 * @see {@link first} - Get first item
+	 * @see {@link pluck} - get the values of every item
+	 * @see {@link first} - get the first item
 	 *
 	 * @category Finding
 	 */
 	value<K extends keyof T>(key: K, defaultValue?: T[K] | (() => T[K])): T[K] | undefined;
 	/**
-	 * The `when` method executes the given callback when the first argument evaluates to true.
-	 * The collection instance and the resolved value are passed to the closure.
-	 * An optional second callback is executed when the condition is falsy.
+	 * Runs the callback when the condition is truthy and returns its result. The
+	 * callback receives the collection and the condition's value. Pass a second
+	 * callback to run when the condition is falsy. With no callback to run, the
+	 * collection comes back unchanged.
 	 *
 	 * @param condition - Value or callback returning a value to test
 	 * @param callback - Callback to execute when condition is truthy
@@ -4455,13 +4458,13 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → [2, 4, 6]
 	 *
-	 * @example You may pass a callback as the condition:
+	 * @example The condition can be a callback:
 	 * collect([1, 2, 3])
 	 *     .when(c => c.count() > 2, c => c.take(2))
 	 *     .all()
 	 * // → [1, 2]
 	 *
-	 * @example You may pass a default callback:
+	 * @example With a callback for the falsy case:
 	 * const filterActive = true
 	 * collect([
 	 *   { name: 'Desk', active: true },
@@ -4475,9 +4478,9 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .all()
 	 * // → [{ name: 'Desk', active: true }]
 	 *
-	 * @see {@link unless} - Execute when condition is falsy
-	 * @see {@link whenEmpty} - Execute when collection is empty
-	 * @see {@link whenNotEmpty} - Execute when collection has items
+	 * @see {@link unless} - run a callback when the condition is falsy
+	 * @see {@link whenEmpty} - run a callback when the collection is empty
+	 * @see {@link whenNotEmpty} - run a callback when the collection has items
 	 *
 	 * @category Transforming
 	 */
@@ -4487,16 +4490,16 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 		defaultCallback?: (self: this, value: V) => U,
 	): this | U;
 	/**
-	 * The `unless` method executes the given callback when the first argument evaluates to false.
-	 * This is the inverse of the `when` method. An optional second callback is executed when
-	 * the condition is truthy.
+	 * Runs the callback when the condition is falsy and returns its result. It is
+	 * the inverse of `when`. Pass a second callback to run when the condition is
+	 * truthy.
 	 *
 	 * @param condition - Value or callback returning a value to test
 	 * @param callback - Callback to execute when condition is falsy
 	 * @param defaultCallback - Optional callback to execute when condition is truthy
 	 * @returns Result of executed callback, or the collection unchanged
 	 *
-	 * @example To skip filtering for admins:
+	 * @example Filtering for everyone but admins:
 	 * const isAdmin = false
 	 * collect([
 	 *   { title: 'Public Post', public: true },
@@ -4506,7 +4509,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .all()
 	 * // → [{ title: 'Public Post', public: true }]
 	 *
-	 * @example You may pass a default callback:
+	 * @example With a callback for the truthy case:
 	 * const showAll = true
 	 * collect([
 	 *   { title: 'Published', published: true },
@@ -4520,9 +4523,9 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .all()
 	 * // → [{ title: 'Published', published: true }, { title: 'Draft', published: false }]
 	 *
-	 * @see {@link when} - Execute when condition is truthy
-	 * @see {@link unlessEmpty} - Execute when collection is not empty
-	 * @see {@link unlessNotEmpty} - Execute when collection is empty
+	 * @see {@link when} - run a callback when the condition is truthy
+	 * @see {@link unlessEmpty} - run a callback when the collection is not empty
+	 * @see {@link unlessNotEmpty} - run a callback when the collection is empty
 	 *
 	 * @category Transforming
 	 */
@@ -4532,40 +4535,40 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 		defaultCallback?: (self: this, value: V) => U,
 	): this | U;
 	/**
-	 * The `whenEmpty` method executes the given callback when the collection is empty.
-	 * An optional second callback is executed when the collection is not empty.
+	 * Runs the callback when the collection is empty and returns its result. Pass a
+	 * second callback to run when it is not.
 	 *
 	 * @param callback - Callback to execute when collection is empty
 	 * @param defaultCallback - Optional callback to execute when collection is not empty
 	 * @returns Result of executed callback, or the collection unchanged
 	 *
-	 * @example To provide defaults for an empty collection:
+	 * @example Filling in a default:
 	 * collect([])
 	 *     .whenEmpty(c => c.push('default'))
 	 *     .all()
 	 * // → ['default']
 	 *
-	 * @example To log empty state:
+	 * @example Logging the empty state:
 	 * collect([])
 	 *   .whenEmpty(() => console.log('No results found'))
 	 * // logs: 'No results found'
 	 *
-	 * @see {@link whenNotEmpty} - Execute when collection has items
-	 * @see {@link when} - Execute on arbitrary condition
-	 * @see {@link isEmpty} - Check if collection is empty
+	 * @see {@link whenNotEmpty} - run a callback when the collection has items
+	 * @see {@link when} - run a callback on any condition
+	 * @see {@link isEmpty} - check whether the collection is empty
 	 *
 	 * @category Transforming
 	 */
 	whenEmpty<U = this>(callback: (collection: this) => U, defaultCallback?: (collection: this) => U): this | U;
 	/**
-	 * The `whenNotEmpty` method executes the given callback when the collection is not empty.
-	 * An optional second callback is executed when the collection is empty.
+	 * Runs the callback when the collection has items and returns its result. Pass
+	 * a second callback to run when it is empty.
 	 *
 	 * @param callback - Callback to execute when collection has items
 	 * @param defaultCallback - Optional callback to execute when collection is empty
 	 * @returns Result of executed callback, or the collection unchanged
 	 *
-	 * @example To process only if items exist:
+	 * @example Working only on a collection with items:
 	 * collect([
 	 *   { id: 1, total: 100 },
 	 *   { id: 2, total: 200 },
@@ -4574,7 +4577,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .all()
 	 * // → [100, 200]
 	 *
-	 * @example You may pass an empty fallback:
+	 * @example With a callback for the empty case:
 	 * collect([{ name: 'Taylor' }])
 	 *   .whenNotEmpty(
 	 *     c => c.first(),
@@ -4582,16 +4585,16 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   )
 	 * // → { name: 'Taylor' }
 	 *
-	 * @see {@link whenEmpty} - Execute when collection is empty
-	 * @see {@link unlessEmpty} - Alias for whenNotEmpty
-	 * @see {@link isNotEmpty} - Check if collection has items
+	 * @see {@link whenEmpty} - run a callback when the collection is empty
+	 * @see {@link unlessEmpty} - call it by its alias
+	 * @see {@link isNotEmpty} - check whether the collection has items
 	 *
 	 * @category Transforming
 	 */
 	whenNotEmpty<U = this>(callback: (collection: this) => U, defaultCallback?: (collection: this) => U): this | U;
 	/**
-	 * The `unlessEmpty` method executes the given callback when the collection is not empty.
-	 * This is an alias for {@link whenNotEmpty}.
+	 * Runs the callback when the collection has items. It is an alias of
+	 * `whenNotEmpty`.
 	 *
 	 * @param callback - Callback to execute when collection has items
 	 * @param defaultCallback - Optional callback to execute when collection is empty
@@ -4603,49 +4606,47 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → [2, 4, 6]
 	 *
-	 * @example With empty collection (callback not executed):
+	 * @example On an empty collection, the callback does not run:
 	 * collect([])
 	 *     .unlessEmpty(c => c.push('item'))
 	 *     .all()
 	 * // → []
 	 *
-	 * @see {@link whenNotEmpty} - Canonical method
-	 * @see {@link unlessNotEmpty} - Execute when collection IS empty
+	 * @see {@link whenNotEmpty} - get the same result under a clearer name
+	 * @see {@link unlessNotEmpty} - run a callback when the collection is empty
 	 *
 	 * @category Transforming
 	 */
 	unlessEmpty<U = this>(callback: (collection: this) => U, defaultCallback?: (collection: this) => U): this | U;
 	/**
-	 * The `unlessNotEmpty` method executes the given callback when the collection is empty.
-	 * This is an alias for {@link whenEmpty}.
+	 * Runs the callback when the collection is empty. It is an alias of
+	 * `whenEmpty`.
 	 *
 	 * @param callback - Callback to execute when collection is empty
 	 * @param defaultCallback - Optional callback to execute when collection has items
 	 * @returns Result of executed callback, or the collection unchanged
 	 *
-	 * @example To provide a default value for empty results:
+	 * @example Filling in a default:
 	 * collect([])
 	 *     .unlessNotEmpty(() => collect(['No data']))
 	 *     .all()
 	 * // → ['No data']
 	 *
-	 * @example With non-empty collection (callback not executed):
+	 * @example On a collection with items, the callback does not run:
 	 * collect([1, 2, 3])
 	 *     .unlessNotEmpty(() => collect(['default']))
 	 *     .all()
 	 * // → [1, 2, 3]
 	 *
-	 * @see {@link whenEmpty} - Canonical method
-	 * @see {@link unlessEmpty} - Execute when collection is NOT empty
+	 * @see {@link whenEmpty} - get the same result under a clearer name
+	 * @see {@link unlessEmpty} - run a callback when the collection is not empty
 	 *
 	 * @category Transforming
 	 */
 	unlessNotEmpty<U = this>(callback: (collection: this) => U, defaultCallback?: (collection: this) => U): this | U;
 	/**
-	 * The `offsetExists` method determines if a key exists at the given offset.
-	 *
-	 * This method implements the ArrayAccess interface pattern, allowing bracket-style
-	 * key existence checks. It is used internally for array-like access.
+	 * Checks whether a key exists. It mirrors PHP's `ArrayAccess` and is used
+	 * internally for array-like access.
 	 *
 	 * @param key - Key to check
 	 * @returns True if the key exists
@@ -4655,23 +4656,20 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .offsetExists('a')
 	 * // → true
 	 *
-	 * @example Check numeric index:
+	 * @example With an index:
 	 * collect(['x', 'y', 'z'])
 	 *     .offsetExists(1)
 	 * // → true
 	 *
-	 * @see {@link has} - Primary method for key existence checks
-	 * @see {@link offsetGet} - Get value at offset
+	 * @see {@link has} - check keys the usual way
+	 * @see {@link offsetGet} - get the value at a key
 	 *
 	 * @category Checking
 	 */
 	offsetExists(key: string | number): boolean;
 	/**
-	 * The `offsetGet` method returns the value at a given offset.
-	 *
-	 * Part of the ArrayAccess interface for bracket-style access. Unlike
-	 * `get()`, this method does not support default values and returns
-	 * `undefined` for missing keys.
+	 * Returns the value at a key, or `undefined` when the key is missing. It
+	 * mirrors PHP's `ArrayAccess`. Unlike `get`, it takes no default value.
 	 *
 	 * @param key - The key to retrieve
 	 * @returns The value at the given key, or `undefined` if not found
@@ -4681,89 +4679,84 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .offsetGet('name')
 	 * // → 'Taylor'
 	 *
-	 * @example With numeric index:
+	 * @example With an index:
 	 * collect(['a', 'b', 'c'])
 	 *     .offsetGet(1)
 	 * // → 'b'
 	 *
-	 * @see {@link get} - Primary method with default value support
-	 * @see {@link offsetExists} - Check if key exists
-	 * @see {@link offsetSet} - Set value at offset
+	 * @see {@link get} - read a key with a default value
+	 * @see {@link offsetExists} - check whether a key exists
+	 * @see {@link offsetSet} - set the value at a key
 	 *
 	 * @category Finding
 	 */
 	offsetGet(key: string | number): T;
 	/**
-	 * The `offsetSet` method sets the value at a given offset.
-	 *
-	 * Part of the ArrayAccess interface for bracket-style assignment. If the key is `null`,
-	 * the value is appended to the collection (like `push`). This method modifies the
-	 * collection in place.
+	 * Sets the value at a key. With a `null` key, the value is appended, like
+	 * `push`. It mirrors PHP's `ArrayAccess`, and the collection changes in place.
 	 *
 	 * @param key - The key to set, or null to append
 	 * @param value - The value to set
 	 *
-	 * @example Set a value by key:
+	 * @example By key:
 	 * const collection = collect({ a: 1 })
 	 * collection.offsetSet('b', 2)
 	 * collection.all()
 	 * // → { a: 1, b: 2 }
 	 *
-	 * @example Append with null key:
+	 * @example A `null` key appends:
 	 * const collection = collect([1, 2])
 	 * collection.offsetSet(null, 3)
 	 * collection.all()
 	 * // → [1, 2, 3]
 	 *
-	 * @example Update existing value:
+	 * @example An existing key gets the new value:
 	 * const collection = collect({ name: 'John' })
 	 * collection.offsetSet('name', 'Jane')
 	 * collection.get('name')
 	 * // → 'Jane'
 	 *
-	 * @see {@link put} - Primary method for setting values
-	 * @see {@link push} - Append to collection
-	 * @see {@link offsetGet} - Get value at offset
+	 * @see {@link put} - set values the usual way
+	 * @see {@link push} - append to the collection
+	 * @see {@link offsetGet} - get the value at a key
 	 *
 	 * @category Transforming
 	 */
 	offsetSet(key: string | number | null, value: T): void;
 	/**
-	 * The `offsetUnset` method removes the value at a given offset.
-	 *
-	 * Part of the ArrayAccess interface for bracket-style deletion. This method modifies
-	 * the collection in place, like {@link forget}.
+	 * Removes the value at a key. It mirrors PHP's `ArrayAccess`, and the
+	 * collection changes in place, like `forget`.
 	 *
 	 * @param key - The key to remove
 	 *
-	 * @example Remove by key:
+	 * @example By key:
 	 * const collection = collect({ a: 1, b: 2, c: 3 })
 	 * collection.offsetUnset('b')
 	 * collection.all()
 	 * // → { a: 1, c: 3 }
 	 *
-	 * @example Remove by index:
+	 * @example By index, the list closes the gap:
 	 * const collection = collect(['x', 'y', 'z'])
 	 * collection.offsetUnset(1)
 	 * collection.all()
 	 * // → ['x', 'z']
 	 *
-	 * @see {@link forget} - Primary method for removing items
-	 * @see {@link pull} - Remove and return a value
-	 * @see {@link offsetSet} - Set value at offset
+	 * @see {@link forget} - remove items the usual way
+	 * @see {@link pull} - remove a value and return it
+	 * @see {@link offsetSet} - set the value at a key
 	 *
 	 * @category Transforming
 	 */
 	offsetUnset(key: string | number): void;
 	/**
-	 * The `with` method pairs the collection with a related collection, creating a
-	 * WithCollection that allows ORM-style operations where each primary item can be
-	 * processed alongside filtered related items.
+	 * Pairs the collection with a related collection and returns a
+	 * `WithCollection`. Its methods pass each item along with the related items
+	 * that belong to it, as in an ORM.
 	 *
 	 * @param related - Collection of related items
 	 * @returns WithCollection for chained operations
 	 *
-	 * @example Pair users with their orders:
+	 * @example Users with their orders:
 	 * const users = collect([{ id: 1, name: 'Alice' }]);
 	 * const orders = collect([{ userId: 1, total: 100 }]);
 	 * users.with(orders).map((user, related) => ({
@@ -4771,23 +4764,22 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   orderCount: related.count(),
 	 * }))
 	 *
-	 * @see {@link crossJoin} - Create cartesian product of two collections
-	 * @see {@link zip} - Pair items by index
+	 * @see {@link crossJoin} - build every combination of two collections
+	 * @see {@link zip} - pair items by index
 	 *
 	 * @category Combining
 	 */
 	with<U>(related: ProxiedCollection<U, CollectionKind>): WithCollection<T, U>;
 	/**
-	 * The `lazy` method returns a new LazyCollection instance from the underlying items.
+	 * Returns a lazy collection over the same items.
 	 *
-	 * This is particularly useful when you need to perform transformations on a large collection
-	 * and want to defer processing until the items are actually needed. LazyCollection only
-	 * processes items as they're consumed, which can significantly reduce memory usage and
-	 * improve performance for large datasets.
+	 * A lazy collection runs its steps only when you ask for results, one item at a
+	 * time. A chain that ends in `take` or `first` stops as soon as it has enough,
+	 * which saves time and memory on large inputs.
 	 *
 	 * @returns A LazyCollection wrapping the same items
 	 *
-	 * @example Convert to lazy for deferred processing:
+	 * @example Only the items needed for the result are processed:
 	 * collect([1, 2, 3, 4, 5])
 	 *     .lazy()
 	 *     .map(n => n * 2)
@@ -4796,7 +4788,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // → [6, 8]
 	 *
-	 * @example Memory-efficient processing of large data:
+	 * @example On a large input:
 	 * const hugeArray = Array.from({ length: 1000000 }, (_, i) => i)
 	 * collect(hugeArray)
 	 *     .lazy()
@@ -4806,7 +4798,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .all()
 	 * // Only processes items until 10 matches found
 	 *
-	 * @example Chaining with eager collection methods:
+	 * @example `collect` turns it back into a regular collection:
 	 * collect(['a', 'b', 'c'])
 	 *     .lazy()
 	 *     .map(s => s.toUpperCase())
@@ -4814,29 +4806,30 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .join(', ')
 	 * // → 'A, B, C'
 	 *
-	 * @see {@link collect} - Convert back to eager Collection
+	 * @see {@link collect} - turn a lazy collection back into a regular one
 	 *
 	 * @category Transforming
 	 */
 	lazy(): ProxiedLazyCollection<T>;
 	/**
-	 * Find the first item matching a predicate without creating LazyCollection.
-	 * Faster than `.lazy().first()` for simple lookups.
+	 * Returns the first item, or the first that passes the callback, and stops
+	 * looking at the first match. It is faster than `.lazy().first()` because it
+	 * creates no lazy collection.
 	 *
 	 * @param callback - Optional predicate function to test each item
 	 * @returns The first matching item, or undefined if none found
 	 *
-	 * @example Get first item:
+	 * @example Without a callback:
 	 * collect([1, 2, 3]).lazyFirst()
 	 * // → 1
 	 *
-	 * @example Find first matching item:
+	 * @example With a callback:
 	 * collect([1, 2, 3, 4, 5])
 	 *     .lazyFirst(n => n > 3)
 	 * // → 4
 	 *
-	 * @see {@link first} - Standard first method
-	 * @see {@link lazy} - Convert to lazy collection
+	 * @see {@link first} - get the first item the standard way
+	 * @see {@link lazy} - get a lazy collection
 	 *
 	 * @category Searching
 	 */

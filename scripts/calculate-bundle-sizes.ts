@@ -48,12 +48,11 @@ try {
 	const full = await bundleSize('full', `import * as lib from '${DIST}/index.js';\nconsole.log(lib);\n`);
 
 	// A typical chain built with createCollection() and only the methods it uses.
+	const TREESHAKEN_METHODS = ['filter', 'map', 'sortBy', 'first'];
 	const treeshaken = await bundleSize(
 		'treeshaken',
 		`import { createCollection } from '${DIST}/core/index.js';\n` +
-			['filter', 'map', 'sortBy', 'first']
-				.map((m) => `import { ${m}Method as ${m} } from '${DIST}/methods/${m}.js';\n`)
-				.join('') +
+			TREESHAKEN_METHODS.map((m) => `import { ${m}Method as ${m} } from '${DIST}/methods/${m}.js';\n`).join('') +
 			`const collect = createCollection([filter, map, sortBy, first]);\n` +
 			`console.log(collect([1, 2, 3]).filter((x) => x > 1).map((x) => x * 2).sortBy((x) => x).first());\n`,
 	);
@@ -69,7 +68,7 @@ try {
 		generatedAt: new Date().toISOString(),
 		methodCount,
 		full: { ...full, formatted: formatBytes(full.gzip) },
-		treeshaken: { ...treeshaken, formatted: formatBytes(treeshaken.gzip) },
+		treeshaken: { ...treeshaken, formatted: formatBytes(treeshaken.gzip), methods: TREESHAKEN_METHODS },
 		standalone: { ...standalone, formatted: `~${formatBytes(standalone.gzip)}` },
 	};
 

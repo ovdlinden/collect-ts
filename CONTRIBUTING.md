@@ -121,7 +121,9 @@ bun run docs:build      # generate, lint, run every example, build
 bun run docs:check      # compare the API with Laravel's documentation
 ```
 
-The method pages in `docs/collections/`, the search index and the bundle sizes are generated from source and are not committed.
+The method pages in `docs/reference/` (all but `index.md`), the search index and the bundle sizes are generated from source and are not committed.
+
+Pages follow the writing guide in `docs/.ai/writing.md`, which `bun run docs:lint` partly checks. `docs/README.md` explains how the site is put together.
 
 ## Project Structure
 
