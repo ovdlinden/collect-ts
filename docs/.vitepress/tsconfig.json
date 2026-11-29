@@ -1,0 +1,17 @@
+{
+	// The docs import `collect-ts` as a reader would, resolved to this repository's own build: for Bun
+	// running the docs' scripts (scripts/docs/check-examples.ts) and for editors. The site build does
+	// the same with an alias (config.ts). A fresh install's copy in node_modules has no build in it.
+	"compilerOptions": {
+		"target": "ESNext",
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"strict": true,
+		"skipLibCheck": true,
+		"allowImportingTsExtensions": true,
+		"noEmit": true,
+		"paths": {
+			"collect-ts": ["../../dist/index.js"]
+		}
+	}
+}
