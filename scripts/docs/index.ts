@@ -10,16 +10,16 @@
  */
 
 import { parseArgs } from 'node:util';
-import { runCheck } from './check.js';
-import { runSync } from './sync.js';
+import { runCheck } from './check.ts';
+import { runSync } from './sync.ts';
 
-export type { CheckDeps, CheckError, CheckResult, MethodSyncStatus } from './check.js';
+export type { CheckDeps, CheckError, CheckResult, MethodSyncStatus } from './check.ts';
 // Re-export commands
-export { runCheck } from './check.js';
-export { compareBaseline } from './core/comparator.js';
-export { extractPublicMethods, extractPublicMethodsFromSource } from './core/extractor.js';
+export { runCheck } from './check.ts';
+export { compareBaseline } from './core/comparator.ts';
+export { extractPublicMethods, extractPublicMethodsFromSource } from './core/extractor.ts';
 // Re-export core functions
-export { parseCollectionsDocs } from './core/parser.js';
+export { parseCollectionsDocs } from './core/parser.ts';
 export type {
 	BaselineStatus,
 	CodeExample,
@@ -28,11 +28,11 @@ export type {
 	MethodDoc,
 	ParsedDocs,
 	Result,
-} from './core/types.js';
+} from './core/types.ts';
 // Re-export core types for programmatic use
-export { BASELINE_PATH, err, LARAVEL_VERSION, ok } from './core/types.js';
-export type { SyncDeps, SyncError, SyncResult } from './sync.js';
-export { runSync } from './sync.js';
+export { BASELINE_PATH, err, LARAVEL_VERSION, ok } from './core/types.ts';
+export type { SyncDeps, SyncError, SyncResult } from './sync.ts';
+export { runSync } from './sync.ts';
 
 /**
  * CLI entry point

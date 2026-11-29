@@ -7,7 +7,7 @@
  * @internal Not exported from index.ts
  */
 
-import type { WhereOperator } from './core/types.js';
+import type { WhereOperator } from './types.ts';
 
 /**
  * Fast array filter by key with operator comparison.

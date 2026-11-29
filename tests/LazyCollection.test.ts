@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Collection, collect, isLazyCollection, type ProxiedCollection } from '../src';
+import { Collection, collect, isLazyCollection, type ProxiedCollection } from '../src/index.ts';
 
 // Augment CollectionMacros for test macros (must use _T to match base interface)
 declare module '../src' {
@@ -1031,7 +1031,12 @@ describe('Collection.macro()', () => {
 	});
 });
 
-import { AsyncLazyCollection, isAsyncLazyCollection, LazyCollection, type ProxiedAsyncLazyCollection } from '../src';
+import {
+	AsyncLazyCollection,
+	isAsyncLazyCollection,
+	LazyCollection,
+	type ProxiedAsyncLazyCollection,
+} from '../src/index.ts';
 
 // Augment AsyncCollectionMacros for test macros
 declare module '../src' {

@@ -2,7 +2,7 @@
  * replace methods - value replacement operations.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 function collectableToRecord<T>(items: Record<string, T> | CoreCollection<T, CollectionKind>): Record<string, T> {
 	if ('all' in items && typeof (items as CoreCollection<T, CollectionKind>).all === 'function') {

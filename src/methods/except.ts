@@ -3,7 +3,7 @@
  * Get all except the specified keys.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * Standalone except function.

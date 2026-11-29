@@ -2,7 +2,7 @@
  * mapInto/mapSpread/mapWithKeys/mapToDictionary/mapToGroups methods.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `mapInto` method iterates over the collection and creates a new instance

@@ -5,14 +5,14 @@
  * This file should stay small (~500 lines). All methods go in src/methods/.
  */
 
-import { allOpsCompilable, type ExecutionMode, type Operation, runPipeline } from './pipeline.js';
+import { allOpsCompilable, type ExecutionMode, type Operation, runPipeline } from './pipeline.ts';
 import {
 	COLLECTION_BRAND,
 	type CollectInput,
 	type CollectionKind,
 	type CollectionLike,
 	isPlainObject,
-} from './types.js';
+} from './types.ts';
 
 /** Shared macro registry for Collection */
 const collectionMacros: Map<string, (...args: unknown[]) => unknown> = new Map();

@@ -2,8 +2,8 @@
  * duplicates method - find duplicate items.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition, ValueRetriever } from '../core/index.js';
-import { valueRetriever } from '../core/utils.js';
+import type { CollectionKind, CoreCollection, MethodDefinition, ValueRetriever } from '#core';
+import { valueRetriever } from '#core/utils.ts';
 
 /**
  * The `duplicates` method retrieves and returns duplicate values from the collection.

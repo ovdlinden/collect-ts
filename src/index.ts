@@ -14,18 +14,18 @@ export type {
 	LazyCollectFunction,
 	ProxiedArrayCollection,
 	ProxiedCollection,
-} from './core/api.js';
-export { Collection } from './core/api.js';
-export { collect, toArray } from './core/collect.js';
+} from '#core/api.ts';
+export { Collection } from '#core/api.ts';
+export { collect, toArray } from '#core/collect.ts';
 export type {
 	AsyncCollectionMacros,
 	AsyncGeneratorFactory,
 	GeneratorFactory,
 	ProxiedAsyncLazyCollection,
 	ProxiedLazyCollection,
-} from './core/LazyCollection.js';
-export { AsyncLazyCollection, isAsyncLazyCollection, isLazyCollection, LazyCollection } from './core/LazyCollection.js';
-export { wrapWithProxy } from './core/proxy.js';
+} from '#core/LazyCollection.ts';
+export { AsyncLazyCollection, isAsyncLazyCollection, isLazyCollection, LazyCollection } from '#core/LazyCollection.ts';
+export { wrapWithProxy } from '#core/proxy.ts';
 export type {
 	Arrayable,
 	Collapse,
@@ -40,14 +40,14 @@ export type {
 	PathValue,
 	ValueRetriever,
 	WhereOperator,
-} from './core/types.js';
-export { COLLECTION_BRAND, isCollection } from './core/types.js';
+} from '#core/types.ts';
+export { COLLECTION_BRAND, isCollection } from '#core/types.ts';
 export {
 	InvalidArgumentException,
 	ItemNotFoundException,
 	MultipleItemsFoundException,
 	UnexpectedValueException,
-} from './exceptions/index.js';
-export { type CollectedState, collectState } from './helpers/collectState.js';
-export { WithCollection } from './methods/with.js';
-export { LARAVEL_COLLECTION_VERSION, VERSION } from './version.js';
+} from '#exceptions';
+export { type CollectedState, collectState } from '#helpers/collectState.ts';
+export { WithCollection } from '#methods/with.ts';
+export { LARAVEL_COLLECTION_VERSION, VERSION } from './version.ts';

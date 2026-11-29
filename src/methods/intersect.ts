@@ -2,7 +2,7 @@
  * intersect methods - set intersection operations.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `intersect` method removes any values from the original collection that are not

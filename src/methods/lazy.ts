@@ -2,8 +2,8 @@
  * lazy method - convert to LazyCollection for deferred processing.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition, ProxiedLazyCollection } from '../core/index.js';
-import { lazy } from '../core/LazyCollection.js';
+import type { CollectionKind, CoreCollection, MethodDefinition, ProxiedLazyCollection } from '#core';
+import { lazy } from '#core/LazyCollection.ts';
 
 /**
  * The `lazy` method returns a new LazyCollection instance from the underlying items.

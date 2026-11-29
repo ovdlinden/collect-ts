@@ -2,8 +2,8 @@
  * State collection helper for converting plain objects to collections.
  */
 
-import type { Collection } from '../core/api.js';
-import { collect } from '../core/collect.js';
+import type { Collection } from '#core/api.ts';
+import { collect } from '#core/collect.ts';
 
 /**
  * Type mapping for collectState - arrays and objects become collections.

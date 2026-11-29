@@ -5,8 +5,8 @@
  * Pure functions - no I/O, no console output.
  */
 
-import { Collection, collect } from '../../../src/index.js';
-import type { CodeExample, ParsedDocs } from './types.js';
+import { Collection, collect } from '../../../src/index.ts';
+import type { CodeExample, ParsedDocs } from './types.ts';
 
 type LanguageType = 'php' | 'typescript' | 'blade' | 'shell' | 'json' | 'text' | 'html';
 

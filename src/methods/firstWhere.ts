@@ -2,9 +2,9 @@
  * firstWhere/firstOrFail/sole methods - find first matching items.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
-import { dataGet, operatorForWhere } from '../core/utils.js';
-import { ItemNotFoundException, MultipleItemsFoundException } from '../exceptions/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { dataGet, operatorForWhere } from '#core/utils.ts';
+import { ItemNotFoundException, MultipleItemsFoundException } from '#exceptions';
 
 /**
  * The `firstWhere` method returns the first element in the collection with the

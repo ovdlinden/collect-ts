@@ -2,7 +2,7 @@
  * add/unshift methods - add items to collection.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `add` method appends an item to the end of the collection.

@@ -3,7 +3,7 @@
  * These are internal helpers used by methods.
  */
 
-import type { ValueRetriever, WhereOperator } from './types.js';
+import type { ValueRetriever, WhereOperator } from './types.ts';
 
 /**
  * Get a value from a nested object using dot notation.

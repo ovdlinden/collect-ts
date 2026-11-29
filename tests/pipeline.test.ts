@@ -5,7 +5,7 @@
  * the collection maintains immutability.
  */
 import { describe, expect, it } from 'vitest';
-import { collect } from '../src';
+import { collect } from '../src/index.ts';
 
 describe('Pipeline execution', () => {
 	describe('Deferred where()', () => {

@@ -2,7 +2,7 @@
  * crossJoin/multiply methods - combinatorial operations.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 type Arrayable<T> = T[] | CoreCollection<T, CollectionKind>;
 

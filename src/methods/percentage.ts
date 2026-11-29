@@ -2,7 +2,7 @@
  * percentage method - calculate percentage of matching items.
  */
 
-import type { CollectionKey, CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKey, CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `percentage` method may be used to quickly determine the percentage of

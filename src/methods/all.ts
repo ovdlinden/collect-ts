@@ -2,7 +2,7 @@
  * all/toArray methods - get underlying items.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `all` method returns the underlying array or object represented by the collection:

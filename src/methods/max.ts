@@ -3,8 +3,8 @@
  * Maximum value of items or extracted values.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition, ValueRetriever } from '../core/index.js';
-import { valueRetriever } from '../core/utils.js';
+import type { CollectionKind, CoreCollection, MethodDefinition, ValueRetriever } from '#core';
+import { valueRetriever } from '#core/utils.ts';
 
 /**
  * Standalone max function.

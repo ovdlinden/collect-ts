@@ -10,8 +10,8 @@
  *   .map(u => u.name);
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
-import { trait } from '../core/method.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { trait } from '#core/method.ts';
 
 /**
  * Method implementation with trait dispatch attached.

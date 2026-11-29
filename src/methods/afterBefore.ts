@@ -2,7 +2,7 @@
  * after/before methods - find neighboring items.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `after` method returns the item after the given item.

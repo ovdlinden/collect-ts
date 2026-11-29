@@ -2,8 +2,8 @@
  * average method - alias for avg.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
-import { dataGet } from '../core/utils.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { dataGet } from '#core/utils.ts';
 
 type ValueRetriever<T> = string | ((value: T, key: string | number) => number);
 

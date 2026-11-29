@@ -2,7 +2,7 @@
  * pop/shift methods - remove items from ends.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `pop` method removes and returns the last item from the collection.

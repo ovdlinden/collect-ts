@@ -2,7 +2,7 @@
  * diff methods - set difference operations.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `diff` method compares the collection against another array or collection

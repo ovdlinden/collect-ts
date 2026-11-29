@@ -2,7 +2,7 @@
  * reduceInto/reduceSpread/reduceWithKeys methods.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `reduceInto` method reduces the collection into an existing object, mutating it.

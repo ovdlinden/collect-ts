@@ -1,4 +1,4 @@
-export { InvalidArgumentException } from './InvalidArgumentException.js';
-export { ItemNotFoundException } from './ItemNotFoundException.js';
-export { MultipleItemsFoundException } from './MultipleItemsFoundException.js';
-export { UnexpectedValueException } from './UnexpectedValueException.js';
+export { InvalidArgumentException } from './InvalidArgumentException.ts';
+export { ItemNotFoundException } from './ItemNotFoundException.ts';
+export { MultipleItemsFoundException } from './MultipleItemsFoundException.ts';
+export { UnexpectedValueException } from './UnexpectedValueException.ts';

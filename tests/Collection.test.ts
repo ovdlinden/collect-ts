@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { Collection, collect, MultipleItemsFoundException } from '../src';
+import { Collection, collect, MultipleItemsFoundException } from '../src/index.ts';
 
 describe('Collection', () => {
 	describe('collect()', () => {
@@ -3158,7 +3158,7 @@ describe('Symbol.iterator (Laravel port)', () => {
 
 describe('collectState helper', () => {
 	it('wraps arrays and objects as collections', async () => {
-		const { collectState } = await import('../src/index.js');
+		const { collectState } = await import('../src/index.ts');
 		const state = { options: ['A', 'B'], votes: { u1: 'A' }, title: 'Poll' };
 		const wrapped = collectState(state);
 		expect(wrapped.options).toBeInstanceOf(Collection);
@@ -3167,7 +3167,7 @@ describe('collectState helper', () => {
 	});
 
 	it('skips internal properties', async () => {
-		const { collectState } = await import('../src/index.js');
+		const { collectState } = await import('../src/index.ts');
 		const state = { _internal: 'skip', data: [1, 2] };
 		const wrapped = collectState(state);
 		expect(wrapped._internal).toBe('skip');
@@ -3177,13 +3177,13 @@ describe('collectState helper', () => {
 
 describe('toArray helper', () => {
 	it('converts collection to array', async () => {
-		const { toArray } = await import('../src/index.js');
+		const { toArray } = await import('../src/index.ts');
 		const c = collect([1, 2, 3]);
 		expect(toArray(c)).toEqual([1, 2, 3]);
 	});
 
 	it('returns array as-is', async () => {
-		const { toArray } = await import('../src/index.js');
+		const { toArray } = await import('../src/index.ts');
 		const arr = [1, 2, 3];
 		expect(toArray(arr)).toBe(arr);
 	});
@@ -3191,7 +3191,7 @@ describe('toArray helper', () => {
 
 describe('WithCollection helper', () => {
 	it('map receives filtered related items', async () => {
-		const { WithCollection } = await import('../src/index.js');
+		const { WithCollection } = await import('../src/index.ts');
 		// Cast array collections to ProxiedCollection for WithCollection compatibility
 		const primary = collect(['a', 'b', 'c']) as any;
 		const related = collect(['a', 'a', 'b']) as any;
@@ -3201,7 +3201,7 @@ describe('WithCollection helper', () => {
 	});
 
 	it('mapWithKey receives item, key and related', async () => {
-		const { WithCollection } = await import('../src/index.js');
+		const { WithCollection } = await import('../src/index.ts');
 		const primary = collect({ x: 'a', y: 'b' });
 		const related = collect(['a', 'a']) as any;
 		const with_ = new WithCollection(primary, related);
@@ -3210,7 +3210,7 @@ describe('WithCollection helper', () => {
 	});
 
 	it('each iterates with related', async () => {
-		const { WithCollection } = await import('../src/index.js');
+		const { WithCollection } = await import('../src/index.ts');
 		const primary = collect([1, 2]) as any;
 		const related = collect([1, 1, 2]) as any;
 		const with_ = new WithCollection(primary, related);
@@ -3222,7 +3222,7 @@ describe('WithCollection helper', () => {
 	});
 
 	it('all returns primary items', async () => {
-		const { WithCollection } = await import('../src/index.js');
+		const { WithCollection } = await import('../src/index.ts');
 		const primary = collect([1, 2, 3]) as any;
 		const related = collect(['a', 'b']) as any;
 		const with_ = new WithCollection(primary, related);

@@ -2,7 +2,7 @@
  * dump/dd methods - debugging utilities.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `dump` method outputs the collection's items to the console and returns the

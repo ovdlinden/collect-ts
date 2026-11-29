@@ -3,8 +3,8 @@
  * Check if any item matches a predicate.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
-import { dataGet } from '../core/utils.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { dataGet } from '#core/utils.ts';
 
 /**
  * Standalone some function.

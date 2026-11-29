@@ -14,7 +14,7 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { collect } from '../src/index.js';
+import { collect } from '../src/index.ts';
 
 interface ExampleBlock {
 	prose: string;

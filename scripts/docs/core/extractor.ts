@@ -11,7 +11,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { parse } from '@babel/parser';
 import traverse from '@babel/traverse';
-import { collect } from '../../../src/index.js';
+import { collect } from '../../../src/index.ts';
 
 /**
  * Extract public method names from TypeScript source code.

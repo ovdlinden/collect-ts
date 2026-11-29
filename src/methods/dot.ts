@@ -2,7 +2,7 @@
  * dot/undot methods - flatten/expand dot notation.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `dot` method flattens a multi-dimensional collection into a single level

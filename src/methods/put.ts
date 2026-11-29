@@ -2,7 +2,7 @@
  * put/push/prepend methods - add items to collection.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `put` method sets the given key and value in the collection.

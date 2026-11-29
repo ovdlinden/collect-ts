@@ -2,7 +2,7 @@
  * combine/union/zip methods - combine collections.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `combine` method combines the values of the collection, as keys, with the

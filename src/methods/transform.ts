@@ -2,7 +2,7 @@
  * transform method - mutating map operation.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `transform` method iterates over the collection and calls the given callback

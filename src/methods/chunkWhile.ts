@@ -2,7 +2,7 @@
  * chunkWhile/collapseWithKeys methods - advanced chunking.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `chunkWhile` method breaks the collection into multiple, smaller collections

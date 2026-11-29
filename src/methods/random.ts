@@ -2,7 +2,7 @@
  * random/shuffle methods - randomization operations.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `random` method returns a random item from the collection.

@@ -1,15 +1,28 @@
 {
 	"branches": ["main"],
 	"plugins": [
-		["@semantic-release/commit-analyzer", {
-			"releaseRules": [{ "breaking": true, "release": "minor" }]
-		}],
+		[
+			"@semantic-release/commit-analyzer",
+			{
+				"releaseRules": [
+					{
+						"breaking": true,
+						"release": "minor"
+					}
+				]
+			}
+		],
 		"@semantic-release/release-notes-generator",
-		["@semantic-release/changelog", { "changelogFile": "CHANGELOG.md" }],
+		[
+			"@semantic-release/changelog",
+			{
+				"changelogFile": "CHANGELOG.md"
+			}
+		],
 		[
 			"@semantic-release/exec",
 			{
-				"prepareCmd": "sed -i \"s/VERSION = '[^']*'/VERSION = '${nextRelease.version}'/\" src/index.ts"
+				"prepareCmd": "sed -i \"s/^export const VERSION: string = '[^']*'/export const VERSION: string = '${nextRelease.version}'/\" src/version.ts"
 			}
 		],
 		"@semantic-release/npm",
@@ -17,7 +30,7 @@
 		[
 			"@semantic-release/git",
 			{
-				"assets": ["package.json", "jsr.json", "src/index.ts", "CHANGELOG.md"],
+				"assets": ["package.json", "jsr.json", "src/version.ts", "CHANGELOG.md"],
 				"message": "chore(release): ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}"
 			}
 		],

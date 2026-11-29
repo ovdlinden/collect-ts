@@ -6,7 +6,7 @@ import {
 	arrayFindByKey,
 	arrayGroupByKey,
 	arrayMapByKey,
-} from '../src/arrayUtils.js';
+} from '../src/core/arrayUtils.ts';
 
 describe('arrayFilterByKey', () => {
 	const items = [

@@ -3,7 +3,7 @@
  * Get values as a new collection with reset keys.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * Standalone values function.

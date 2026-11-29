@@ -3,7 +3,7 @@
  * Used internally by the webpack plugin.
  */
 
-import { type TransformOptions, transform } from './transform.js';
+import { type TransformOptions, transform } from './transform.ts';
 
 interface LoaderContext {
 	getOptions(): TransformOptions & { plugin?: unknown };

@@ -2,7 +2,7 @@
  * pull/forget methods - remove items by key.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `pull` method removes and returns an item from the collection by its key.

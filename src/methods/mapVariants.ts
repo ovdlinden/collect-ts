@@ -2,7 +2,7 @@
  * mapToDictionary/mapToGroups/mapWithKey methods.
  */
 
-import type { CollectionKey, CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKey, CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `mapToDictionary` method runs the given callback over each item and groups

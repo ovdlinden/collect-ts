@@ -3,9 +3,9 @@
  * Sum of items or extracted values.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition, ValueRetriever } from '../core/index.js';
-import { terminal } from '../core/method.js';
-import { valueRetriever } from '../core/utils.js';
+import type { CollectionKind, CoreCollection, MethodDefinition, ValueRetriever } from '#core';
+import { terminal } from '#core/method.ts';
+import { valueRetriever } from '#core/utils.ts';
 
 /**
  * Standalone sum function.

@@ -2,7 +2,7 @@
  * split/splitIn methods - divide into groups.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `split` method breaks a collection into the given number of groups,

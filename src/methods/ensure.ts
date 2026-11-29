@@ -2,8 +2,8 @@
  * ensure method - type checking.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
-import { UnexpectedValueException } from '../exceptions/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { UnexpectedValueException } from '#exceptions';
 
 /**
  * The `ensure` method may be used to verify that all elements of a collection

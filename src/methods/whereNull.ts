@@ -2,8 +2,8 @@
  * whereNull/whereNotNull methods - filter by null/undefined values.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
-import { dataGet } from '../core/utils.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { dataGet } from '#core/utils.ts';
 
 /**
  * The `whereNull` method filters the collection by determining if a specified

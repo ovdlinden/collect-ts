@@ -9,7 +9,7 @@
  *   .map(u => u.name);
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * Method definition for Collection attachment.

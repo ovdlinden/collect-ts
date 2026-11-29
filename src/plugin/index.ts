@@ -26,7 +26,7 @@
  * ```
  */
 
-import { shouldTransform, type TransformOptions, transform } from './transform.js';
+import { shouldTransform, type TransformOptions, transform } from './transform.ts';
 
 export interface PluginOptions extends TransformOptions {
 	/** File patterns to include (default: /\.[jt]sx?$/) */
@@ -172,7 +172,7 @@ export function esbuild(options: PluginOptions = {}): EsbuildPlugin {
 }
 
 // Re-export transform utilities
-export { shouldTransform, type TransformOptions, type TransformResult, transform } from './transform.js';
+export { shouldTransform, type TransformOptions, type TransformResult, transform } from './transform.ts';
 
 // Default export for convenience
 export default createPlugin;

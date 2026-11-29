@@ -2,7 +2,7 @@
  * whereInstanceOf/whereInStrict/whereNotInStrict methods.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `whereInstanceOf` method filters the collection by a given class type,

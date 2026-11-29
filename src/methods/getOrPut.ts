@@ -2,8 +2,8 @@
  * getOrPut/select methods - conditional retrieval and selection.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
-import { dataGet } from '../core/utils.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { dataGet } from '#core/utils.ts';
 
 /**
  * The `getOrPut` method retrieves the value for the given key. If the key does not

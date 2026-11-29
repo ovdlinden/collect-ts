@@ -3,7 +3,7 @@
  * Provides bracket-style access to collection items.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `offsetExists` method determines if a key exists at the given offset.

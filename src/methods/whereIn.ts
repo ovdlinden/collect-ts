@@ -3,8 +3,8 @@
  * Filter items where key value is in/not in a set.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
-import { dataGet } from '../core/utils.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { dataGet } from '#core/utils.ts';
 
 /**
  * Standalone whereIn function.

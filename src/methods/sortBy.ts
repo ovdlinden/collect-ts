@@ -3,8 +3,8 @@
  * Sort by key or callback.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition, ValueRetriever } from '../core/index.js';
-import { valueRetriever } from '../core/utils.js';
+import type { CollectionKind, CoreCollection, MethodDefinition, ValueRetriever } from '#core';
+import { valueRetriever } from '#core/utils.ts';
 
 /**
  * Standalone sortBy function.

@@ -3,8 +3,8 @@
  * Enables syntax like: collect(users).map.name
  */
 
-import type { CoreCollection } from './Collection.js';
-import { type CollectionKind, isCollection } from './types.js';
+import type { CoreCollection } from './Collection.ts';
+import { type CollectionKind, isCollection } from './types.ts';
 
 export { isCollection };
 

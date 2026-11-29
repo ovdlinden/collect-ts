@@ -2,8 +2,8 @@
  * skipUntil/skipWhile/takeUntil/takeWhile methods - conditional iteration.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
-import { lazy } from '../core/method.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { lazy } from '#core/method.ts';
 
 function useAsCallable<T>(value: unknown): value is (value: T, key: string) => boolean {
 	return typeof value === 'function';

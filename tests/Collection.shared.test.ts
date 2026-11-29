@@ -1,5 +1,5 @@
-import { collect } from '../src/index.js';
-import { createBehavioralTests } from './shared/collection-behavior.js';
+import { collect } from '../src/index.ts';
+import { createBehavioralTests } from './shared/collection-behavior.ts';
 
 createBehavioralTests(
 	'Collection',

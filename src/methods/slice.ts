@@ -3,7 +3,7 @@
  * Extract a slice of items.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * Standalone slice function.

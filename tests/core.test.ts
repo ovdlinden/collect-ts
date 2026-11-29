@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { CoreCollection, createCollection } from '../src/core/index.js';
-import filterMethod from '../src/methods/filter.js';
-import firstMethod from '../src/methods/first.js';
-import groupByMethod from '../src/methods/groupBy.js';
-import mapMethod from '../src/methods/map.js';
-import reduceMethod from '../src/methods/reduce.js';
+import { CoreCollection, createCollection } from '../src/core/index.ts';
+import filterMethod from '../src/methods/filter.ts';
+import firstMethod from '../src/methods/first.ts';
+import groupByMethod from '../src/methods/groupBy.ts';
+import mapMethod from '../src/methods/map.ts';
+import reduceMethod from '../src/methods/reduce.ts';
 
 describe('CoreCollection', () => {
 	describe('basic operations', () => {
@@ -80,19 +80,19 @@ describe('createCollection', () => {
 
 describe('standalone functions', () => {
 	it('filter works on plain arrays', async () => {
-		const { filter } = await import('../src/fn/index.js');
+		const { filter } = await import('../src/fn/index.ts');
 		const result = filter([1, 2, 3, 4, 5], (x) => x > 2);
 		expect(result).toEqual([3, 4, 5]);
 	});
 
 	it('map works on plain arrays', async () => {
-		const { map } = await import('../src/fn/index.js');
+		const { map } = await import('../src/fn/index.ts');
 		const result = map([1, 2, 3], (x) => x * 2);
 		expect(result).toEqual([2, 4, 6]);
 	});
 
 	it('groupBy works on plain arrays', async () => {
-		const { groupBy } = await import('../src/fn/index.js');
+		const { groupBy } = await import('../src/fn/index.ts');
 		const users = [
 			{ name: 'John', role: 'admin' },
 			{ name: 'Jane', role: 'user' },
@@ -104,13 +104,13 @@ describe('standalone functions', () => {
 	});
 
 	it('first works on plain arrays', async () => {
-		const { first } = await import('../src/fn/index.js');
+		const { first } = await import('../src/fn/index.ts');
 		expect(first([1, 2, 3])).toBe(1);
 		expect(first([1, 2, 3], (x) => x > 1)).toBe(2);
 	});
 
 	it('reduce works on plain arrays', async () => {
-		const { reduce } = await import('../src/fn/index.js');
+		const { reduce } = await import('../src/fn/index.ts');
 		const result = reduce([1, 2, 3], (sum, x) => sum + x, 0);
 		expect(result).toBe(6);
 	});

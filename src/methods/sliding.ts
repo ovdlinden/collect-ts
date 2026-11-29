@@ -2,7 +2,7 @@
  * sliding/forPage methods - windowing operations.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `sliding` method returns a new collection of chunks representing a

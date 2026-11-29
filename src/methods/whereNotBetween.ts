@@ -2,8 +2,8 @@
  * whereNotBetween method - filter items outside a range.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
-import { dataGet } from '../core/utils.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { dataGet } from '#core/utils.ts';
 
 /**
  * The `whereNotBetween` method filters the collection by determining if a specified item value

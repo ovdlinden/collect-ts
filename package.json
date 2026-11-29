@@ -32,6 +32,14 @@
 			"import": "./dist/plugin/index.js"
 		}
 	},
+	"imports": {
+		"#core": "./src/core/index.ts",
+		"#core/*": "./src/core/*",
+		"#methods": "./src/methods/index.ts",
+		"#methods/*": "./src/methods/*",
+		"#exceptions": "./src/exceptions/index.ts",
+		"#helpers/*": "./src/helpers/*"
+	},
 	"files": [
 		"dist",
 		"README.md",

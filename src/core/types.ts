@@ -3,7 +3,7 @@
  * These types are used throughout the library and exported for user consumption.
  */
 
-import type { CoreCollection } from './Collection.js';
+import type { CoreCollection } from './Collection.ts';
 
 /** Brand symbol for identifying collection-like objects */
 export const COLLECTION_BRAND: unique symbol = Symbol.for('collect-ts.collection');

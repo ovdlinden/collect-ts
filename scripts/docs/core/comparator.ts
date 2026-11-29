@@ -4,7 +4,7 @@
  * Pure functions - no I/O, no console output.
  */
 
-import type { BaselineStatus } from './types.js';
+import type { BaselineStatus } from './types.ts';
 
 /**
  * Check if baseline matches current content

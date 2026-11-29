@@ -5,13 +5,13 @@
  * tree-shaken collection with only the methods you use, see createCollection().
  */
 
-import { allMethods } from '../methods/index.js';
-import type { AsyncCollectFunction, CollectFunction, LazyCollectFunction, ProxiedCollection } from './api.js';
-import { CoreCollection, collectionMacros } from './Collection.js';
-import { extendCollection } from './createCollection.js';
-import { asyncLazy, asyncStatics, lazy, lazyStatics, setCollectFn } from './LazyCollection.js';
-import { wrapWithProxy } from './proxy.js';
-import type { CollectInput, CollectionKind } from './types.js';
+import { allMethods } from '#methods';
+import type { AsyncCollectFunction, CollectFunction, LazyCollectFunction, ProxiedCollection } from './api.ts';
+import { CoreCollection, collectionMacros } from './Collection.ts';
+import { extendCollection } from './createCollection.ts';
+import { asyncLazy, asyncStatics, lazy, lazyStatics, setCollectFn } from './LazyCollection.ts';
+import { wrapWithProxy } from './proxy.ts';
+import type { CollectInput, CollectionKind } from './types.ts';
 
 extendCollection(allMethods);
 

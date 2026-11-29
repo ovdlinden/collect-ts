@@ -2,8 +2,8 @@
  * has/hasAny/hasMany methods - check for key existence.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
-import { dataGet } from '../core/utils.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { dataGet } from '#core/utils.ts';
 
 /**
  * The `has` method determines if one or more keys exist in the collection.

@@ -6,9 +6,9 @@
  * `Collection` is CoreCollection with all methods attached (see collect.ts).
  */
 
-import type { WithCollection } from '../methods/with.js';
-import { CoreCollection } from './Collection.js';
-import type { ProxiedAsyncLazyCollection, ProxiedLazyCollection } from './LazyCollection.js';
+import type { WithCollection } from '#methods/with.ts';
+import { CoreCollection } from './Collection.ts';
+import type { ProxiedAsyncLazyCollection, ProxiedLazyCollection } from './LazyCollection.ts';
 import type {
 	Arrayable,
 	Collapse,
@@ -22,7 +22,7 @@ import type {
 	PathValue,
 	ValueRetriever,
 	WhereOperator,
-} from './types.js';
+} from './types.ts';
 
 type NonNullableItem<T> = T extends null | undefined ? never : T;
 

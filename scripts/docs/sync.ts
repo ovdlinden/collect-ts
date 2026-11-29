@@ -9,7 +9,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BASELINE_PATH, err, type FetchError, LARAVEL_VERSION, ok, type Result } from './core/types.js';
+import { BASELINE_PATH, err, type FetchError, LARAVEL_VERSION, ok, type Result } from './core/types.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = join(__dirname, '..', '..');

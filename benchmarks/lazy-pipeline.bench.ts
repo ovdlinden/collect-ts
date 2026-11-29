@@ -4,8 +4,8 @@
  * Measures the performance of deferred operations vs eager execution.
  */
 import { bench, describe } from 'vitest';
-import { collect } from '../src';
-import { STABLE_BENCH } from './bench-options';
+import { collect } from '../src/index.ts';
+import { STABLE_BENCH } from './bench-options.ts';
 
 const items = Array.from({ length: 100_000 }, (_, i) => ({
 	id: i,

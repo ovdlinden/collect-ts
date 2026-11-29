@@ -9,9 +9,9 @@
  */
 
 // Core Collection
-export { CoreCollection, collectionMacros } from './Collection.js';
+export { CoreCollection, collectionMacros } from './Collection.ts';
 // Factory
-export { createCollection, extendCollection, type MethodDefinition } from './createCollection.js';
+export { createCollection, extendCollection, type MethodDefinition } from './createCollection.ts';
 // LazyCollection
 export {
 	type AsyncCollectionMacros,
@@ -30,7 +30,7 @@ export {
 	setCollectFn,
 	wrapAsync,
 	wrapLazy,
-} from './LazyCollection.js';
+} from './LazyCollection.ts';
 // Method dispatch system
 export {
 	DISPATCH,
@@ -41,11 +41,11 @@ export {
 	type TaggedFunction,
 	terminal,
 	trait,
-} from './method.js';
+} from './method.ts';
 // Pipeline
-export { allOpsCompilable, chooseExecutionMode, type ExecutionMode, type Operation, runPipeline } from './pipeline.js';
+export { allOpsCompilable, chooseExecutionMode, type ExecutionMode, type Operation, runPipeline } from './pipeline.ts';
 // Proxy
-export { wrapWithProxy } from './proxy.js';
+export { wrapWithProxy } from './proxy.ts';
 // Types
 export {
 	type Arrayable,
@@ -64,6 +64,6 @@ export {
 	type PathValue,
 	type ValueRetriever,
 	type WhereOperator,
-} from './types.js';
+} from './types.ts';
 // Utils
-export { dataGet, operatorForWhere, toGroupKey, useAsCallable, valueRetriever } from './utils.js';
+export { dataGet, operatorForWhere, toGroupKey, useAsCallable, valueRetriever } from './utils.ts';

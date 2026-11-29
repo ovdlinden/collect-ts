@@ -2,7 +2,7 @@
  * sort methods - sorting operations.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `sort` method sorts the collection. The sorted collection keeps the original

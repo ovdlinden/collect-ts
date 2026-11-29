@@ -2,7 +2,7 @@
  * with method - ORM-style relation helper for pairing collections.
  */
 
-import type { CollectionKey, CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKey, CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * Interface for collections with map/filter/each methods.

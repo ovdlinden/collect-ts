@@ -1,6 +1,6 @@
 import { bench, describe } from 'vitest';
-import { Collection } from '../src/index.js';
-import { STABLE_BENCH } from './bench-options.js';
+import { Collection } from '../src/index.ts';
+import { STABLE_BENCH } from './bench-options.ts';
 
 const items = Array.from({ length: 10_000 }, (_, i) => ({ id: i, name: `user-${i}`, value: Math.random() }));
 

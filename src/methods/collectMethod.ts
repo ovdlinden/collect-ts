@@ -2,7 +2,7 @@
  * collect/toBase methods - create collection copies.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `collect` method returns a new Collection instance with the current items.

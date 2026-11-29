@@ -3,8 +3,8 @@
  * Returns unique items, optionally by key.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition, ValueRetriever } from '../core/index.js';
-import { valueRetriever } from '../core/utils.js';
+import type { CollectionKind, CoreCollection, MethodDefinition, ValueRetriever } from '#core';
+import { valueRetriever } from '#core/utils.ts';
 
 /**
  * Standalone unique function.

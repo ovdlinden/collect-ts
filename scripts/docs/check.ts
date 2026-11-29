@@ -15,10 +15,10 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { collect } from '../../src/index.js';
-import { compareBaseline } from './core/comparator.js';
-import { extractPublicMethodsFromSource } from './core/extractor.js';
-import { parseCollectionsDocs } from './core/parser.js';
+import { collect } from '../../src/index.ts';
+import { compareBaseline } from './core/comparator.ts';
+import { extractPublicMethodsFromSource } from './core/extractor.ts';
+import { parseCollectionsDocs } from './core/parser.ts';
 import {
 	BASELINE_PATH,
 	type BaselineStatus,
@@ -28,7 +28,7 @@ import {
 	LARAVEL_VERSION,
 	ok,
 	type Result,
-} from './core/types.js';
+} from './core/types.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = join(__dirname, '..', '..');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractPublicMethods, extractPublicMethodsFromSource } from '../../scripts/docs/core/extractor';
+import { extractPublicMethods, extractPublicMethodsFromSource } from '../../scripts/docs/core/extractor.ts';
 
 describe('ts-extractor', () => {
 	describe('extractPublicMethodsFromSource', () => {

@@ -10,10 +10,10 @@
  * collect(users).filter(u => u.active).map(u => u.name);
  */
 
-import type { CollectionMethods } from './api.js';
-import { CoreCollection } from './Collection.js';
-import { hasDispatch, queue, terminal } from './method.js';
-import type { CollectInput, CollectionKind } from './types.js';
+import type { CollectionMethods } from './api.ts';
+import { CoreCollection } from './Collection.ts';
+import { hasDispatch, queue, terminal } from './method.ts';
+import type { CollectInput, CollectionKind } from './types.ts';
 
 /**
  * Method definition for attachment to Collection.

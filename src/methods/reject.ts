@@ -3,9 +3,9 @@
  * Inverse of filter - removes items matching the predicate.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
-import { lazy } from '../core/method.js';
-import { useAsCallable } from '../core/utils.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { lazy } from '#core/method.ts';
+import { useAsCallable } from '#core/utils.ts';
 
 /**
  * Standalone reject function.

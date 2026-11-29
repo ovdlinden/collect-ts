@@ -8,9 +8,9 @@
  * - terminal: materializes then calls fn
  */
 
-import type { Collection } from './api.js';
-import { DISPATCH, hasDispatch, type LazyTransform } from './method.js';
-import type { CollectInput, CollectionKind } from './types.js';
+import type { Collection } from './api.ts';
+import { DISPATCH, hasDispatch, type LazyTransform } from './method.ts';
+import type { CollectInput, CollectionKind } from './types.ts';
 
 type CollectFn<T> = (items: CollectInput<T>) => CoreCollection<T, CollectionKind>;
 
@@ -717,7 +717,7 @@ const BYPASS = new Set<string | symbol>([
 ]);
 
 // Import CoreCollection directly - collect.ts handles init order
-import { CoreCollection } from './Collection.js';
+import { CoreCollection } from './Collection.ts';
 
 function getProto(): Record<string, unknown> {
 	return CoreCollection.prototype as unknown as Record<string, unknown>;

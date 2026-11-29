@@ -2,7 +2,7 @@
  * when/unless conditional methods - execute callbacks based on conditions.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `when` method executes the given callback when the first argument evaluates to true.

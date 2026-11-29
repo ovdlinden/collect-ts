@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { compareBaseline } from '../../scripts/docs/core/comparator';
-import { parseCollectionsDocs } from '../../scripts/docs/core/parser';
+import { compareBaseline } from '../../scripts/docs/core/comparator.ts';
+import { parseCollectionsDocs } from '../../scripts/docs/core/parser.ts';
 
 describe('parser', () => {
 	describe('parseCollectionsDocs', () => {

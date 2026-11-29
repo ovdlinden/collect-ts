@@ -3,7 +3,7 @@
  * Merge arrays or objects.
  */
 
-import { type CollectionKind, CoreCollection, type MethodDefinition } from '../core/index.js';
+import { type CollectionKind, CoreCollection, type MethodDefinition } from '#core';
 
 /**
  * Standalone merge function for arrays.

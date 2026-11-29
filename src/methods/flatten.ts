@@ -3,7 +3,7 @@
  * Flatten nested arrays to given depth.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * Standalone flatten function.

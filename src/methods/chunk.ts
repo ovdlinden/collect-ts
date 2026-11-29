@@ -3,8 +3,8 @@
  * Split into chunks of given size.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
-import { lazy } from '../core/method.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { lazy } from '#core/method.ts';
 
 /**
  * Standalone chunk function.

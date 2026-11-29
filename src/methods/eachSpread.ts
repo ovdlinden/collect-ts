@@ -2,7 +2,7 @@
  * eachSpread method - iterate with spread arguments.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `eachSpread` method iterates over the collection's items, passing each nested

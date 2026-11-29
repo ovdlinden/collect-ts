@@ -2,7 +2,7 @@
  * isEmpty/isNotEmpty methods - check collection emptiness.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `isEmpty` method returns `true` if the collection is empty; otherwise, `false` is returned.

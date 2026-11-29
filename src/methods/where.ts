@@ -3,8 +3,8 @@
  * Filter items by key/value comparison.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition, WhereOperator } from '../core/index.js';
-import { dataGet, operatorForWhere } from '../core/utils.js';
+import type { CollectionKind, CoreCollection, MethodDefinition, WhereOperator } from '#core';
+import { dataGet, operatorForWhere } from '#core/utils.ts';
 
 /**
  * Standalone where function.

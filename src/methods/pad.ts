@@ -2,7 +2,7 @@
  * pad/splice methods - array manipulation.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `pad` method fills the array with the given value until the array reaches

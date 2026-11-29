@@ -3,8 +3,8 @@
  * Check if collection contains a value or matches a predicate.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
-import { operatorForWhere, useAsCallable } from '../core/utils.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { operatorForWhere, useAsCallable } from '#core/utils.ts';
 
 /**
  * Standalone contains function.

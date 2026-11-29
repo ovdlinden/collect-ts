@@ -6,8 +6,8 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { type CheckDeps, runCheck } from '../../scripts/docs/check';
-import { err, type FetchError, type FileError, ok, type Result } from '../../scripts/docs/core/types';
+import { type CheckDeps, runCheck } from '../../scripts/docs/check.ts';
+import { err, type FetchError, type FileError, ok, type Result } from '../../scripts/docs/core/types.ts';
 
 // Minimal Laravel docs markdown with one method
 const MINIMAL_LARAVEL_DOCS = `

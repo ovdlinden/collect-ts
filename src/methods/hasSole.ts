@@ -2,8 +2,8 @@
  * hasMany/hasSole methods - count-based checks.
  */
 
-import type { CollectionKey, CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
-import { operatorForWhere } from '../core/utils.js';
+import type { CollectionKey, CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { operatorForWhere } from '#core/utils.ts';
 
 function useAsCallable<T>(value: unknown): value is (value: T, key: string | number) => boolean {
 	return typeof value === 'function';

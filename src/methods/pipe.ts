@@ -2,7 +2,7 @@
  * pipe/pipeInto/pipeThrough methods - pass collection through functions.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `pipe` method passes the collection to the given closure and returns the result

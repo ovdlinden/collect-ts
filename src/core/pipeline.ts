@@ -3,8 +3,8 @@
  * Enables lazy evaluation and optimized execution paths.
  */
 
-import { arrayFilterByKey, arrayFilterBySetKey, arrayMapByKey } from '../arrayUtils.js';
-import type { WhereOperator } from './types.js';
+import { arrayFilterByKey, arrayFilterBySetKey, arrayMapByKey } from './arrayUtils.ts';
+import type { WhereOperator } from './types.ts';
 
 /** @internal Execution mode for deferred pipeline */
 export type ExecutionMode = 'compiled' | 'iterator' | 'eager';

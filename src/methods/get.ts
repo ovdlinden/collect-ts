@@ -2,8 +2,8 @@
  * get method - retrieve item by key with optional default.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
-import { dataGet } from '../core/utils.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { dataGet } from '#core/utils.ts';
 
 /**
  * The `get` method returns the item at a given key. If the key does not exist,

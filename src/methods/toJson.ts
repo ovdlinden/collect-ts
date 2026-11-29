@@ -2,7 +2,7 @@
  * toJson/toString methods - serialization.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `toJson` method converts the collection into a JSON serialized string.

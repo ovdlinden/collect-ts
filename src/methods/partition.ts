@@ -3,8 +3,8 @@
  * Partition into two arrays based on predicate.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
-import { dataGet, operatorForWhere, useAsCallable } from '../core/utils.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { dataGet, operatorForWhere, useAsCallable } from '#core/utils.ts';
 
 /**
  * Standalone partition function.

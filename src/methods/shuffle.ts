@@ -3,7 +3,7 @@
  * Randomly shuffle items.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * Standalone shuffle function (Fisher-Yates).

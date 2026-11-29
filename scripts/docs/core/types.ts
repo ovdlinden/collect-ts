@@ -3,7 +3,7 @@
  * Pure type definitions - no I/O, no side effects
  */
 
-import type { Collection } from '../../../src/index.js';
+import type { Collection } from '../../../src/index.ts';
 
 // ============================================================================
 // Result Type (explicit error handling, no exceptions)
