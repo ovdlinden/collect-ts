@@ -3,7 +3,7 @@
  * CI Benchmark Runner
  *
  * Runs vitest benchmarks and outputs JSON in github-action-benchmark format.
- * Usage: pnpm bench:ci
+ * Usage: bun run bench:ci
  */
 
 import { spawn } from 'node:child_process';
@@ -19,7 +19,7 @@ interface BenchmarkResult {
 async function runBenchmark(file: string): Promise<string> {
 	return new Promise((resolve, reject) => {
 		const output: string[] = [];
-		const proc = spawn('pnpm', ['bench', file], {
+		const proc = spawn('bun', ['run', 'bench', file], {
 			stdio: ['inherit', 'pipe', 'pipe'],
 		});
 
@@ -37,10 +37,7 @@ async function runBenchmark(file: string): Promise<string> {
 }
 
 async function runBenchmarks(): Promise<string> {
-	const files = [
-		'benchmarks/collect-vs-native.bench.ts',
-		'benchmarks/lazy.bench.ts',
-	];
+	const files = ['benchmarks/collect-vs-native.bench.ts', 'benchmarks/lazy.bench.ts'];
 
 	const outputs: string[] = [];
 	for (const file of files) {

@@ -3,7 +3,7 @@ pre-commit:
   commands:
     check:
       glob: "**/*.{js,ts,jsx,tsx,json}"
-      run: pnpm biome check --write --no-errors-on-unmatched --files-ignore-unknown=true --colors=off {staged_files}
+      run: bunx biome check --write --no-errors-on-unmatched --files-ignore-unknown=true --colors=off {staged_files}
       stage_fixed: true
       skip:
         - merge
@@ -32,7 +32,7 @@ pre-commit:
 pre-push:
   commands:
     test:
-      run: pnpm test
+      run: bun run test
     bench-freshness-hint:
       run: |
         # Warn if benchmark-affecting files changed but data wasn't updated
@@ -43,7 +43,7 @@ pre-push:
           if ! echo "$CHANGED" | grep -q "$BENCH_DATA"; then
             echo ""
             echo "⚠️  Benchmark-affecting files changed but $BENCH_DATA wasn't updated."
-            echo "   Consider running: pnpm bench:docs"
+            echo "   Consider running: bun run bench:docs"
             echo ""
           fi
         fi

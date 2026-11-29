@@ -45,7 +45,7 @@
 	"scripts": {
 		"prepare": "lefthook install",
 		"build": "tsup && tsc -p tsconfig.build.json && bun run build:sizes",
-		"build:sizes": "tsx scripts/calculate-bundle-sizes.ts",
+		"build:sizes": "bun scripts/calculate-bundle-sizes.ts",
 		"dev": "tsup --watch",
 		"test": "vitest run",
 		"test:watch": "vitest",
@@ -53,17 +53,17 @@
 		"lint": "biome check src tests",
 		"format": "biome format --write src tests",
 		"coverage": "vitest run --coverage",
-		"prepublishOnly": "npm run build",
-		"docs:guides": "tsx scripts/generate-collection-guides.ts",
+		"prepublishOnly": "bun run build",
+		"docs:guides": "bun scripts/generate-collection-guides.ts",
 		"docs:icons": "bun run docs/scripts/vendor-icons.ts",
 		"docs:lint": "bun run docs/scripts/lint-docs.ts",
-		"docs:search": "tsx scripts/generate-search-index.ts",
+		"docs:search": "bun scripts/generate-search-index.ts",
 		"docs:dev": "bun run docs:guides && bun run docs:search && bun run docs:icons && vitepress dev docs",
 		"docs:build": "tsup && bun run docs:guides && bun run docs:search && bun run docs:lint && bun run docs:icons && vitepress build docs",
 		"docs:preview": "vitepress preview docs",
-		"docs:check": "tsx scripts/docs/index.ts check",
-		"docs:sync": "tsx scripts/docs/index.ts sync",
-		"pack": "pnpm build && pnpm pack",
+		"docs:check": "bun scripts/docs/index.ts check",
+		"docs:sync": "bun scripts/docs/index.ts sync",
+		"pack": "bun run build && bun pm pack",
 		"validate": "publint && attw --pack --profile esm-only",
 		"unused": "knip",
 		"size": "size-limit",
@@ -71,9 +71,9 @@
 		"bench": "node --expose-gc --predictable ./node_modules/vitest/vitest.mjs bench",
 		"bench:lazy": "node --expose-gc --predictable ./node_modules/vitest/vitest.mjs bench benchmarks/lazy.bench.ts",
 		"bench:async": "node --expose-gc --predictable ./node_modules/vitest/vitest.mjs bench benchmarks/async-lazy.bench.ts",
-		"bench:ci": "tsx scripts/benchmark-ci.ts",
-		"bench:docs": "tsx docs/scripts/generate-benchmark-data.ts",
-		"bench:check": "tsx scripts/check-benchmark-freshness.ts"
+		"bench:ci": "bun scripts/benchmark-ci.ts",
+		"bench:docs": "bun docs/scripts/generate-benchmark-data.ts",
+		"bench:check": "bun scripts/check-benchmark-freshness.ts"
 	},
 	"keywords": [
 		"laravel",
@@ -132,7 +132,6 @@
 		"tailwindcss": "^4.3.3",
 		"terrastruct-d2-bin": "^0.7.1",
 		"tsup": "^8.5.1",
-		"tsx": "^4.23.12",
 		"typescript": "^7.0.2",
 		"vite": "^8.2.2",
 		"vite-plugin-monaco-editor": "^1.1.0",
@@ -145,7 +144,7 @@
 	"engines": {
 		"node": ">=18"
 	},
-	"packageManager": "pnpm@9.15.1",
+	"packageManager": "bun@1.4.2",
 	"dependencies": {
 		"minisearch": "^7.2.0",
 		"radix-vue": "^1.9.17"

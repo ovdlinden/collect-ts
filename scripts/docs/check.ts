@@ -135,13 +135,13 @@ function printBaselineStatus(log: (msg: string) => void, status: BaselineStatus)
 
 	if (!status.exists) {
 		log('   ⚠️  No baseline file found!');
-		log('      Run: pnpm docs:sync');
+		log('      Run: bun run docs:sync');
 		log('      Then: git add scripts/docs/baseline/');
 	} else if (status.upToDate) {
 		log(`   ✅ Up to date with laravel/docs@${LARAVEL_VERSION}`);
 	} else {
 		log('   ⚠️  Laravel docs changed!');
-		log('      Run: pnpm docs:sync');
+		log('      Run: bun run docs:sync');
 		log('      Then: git diff scripts/docs/baseline/');
 	}
 }

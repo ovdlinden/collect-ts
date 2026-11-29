@@ -3,13 +3,13 @@
  * Fetches Laravel docs and writes to baseline file.
  *
  * Usage:
- *   pnpm docs:sync    - Fetch Laravel docs and update baseline
+ *   bun run docs:sync    - Fetch Laravel docs and update baseline
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BASELINE_PATH, type FetchError, LARAVEL_VERSION, type Result, err, ok } from './core/types.js';
+import { BASELINE_PATH, err, type FetchError, LARAVEL_VERSION, ok, type Result } from './core/types.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = join(__dirname, '..', '..');

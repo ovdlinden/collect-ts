@@ -10,16 +10,16 @@ git clone https://github.com/ovdlinden/collect-ts.git
 cd collect-ts
 
 # Install dependencies
-pnpm install
+bun install
 
 # Run tests
-pnpm test
+bun run test
 
 # Run linting
-pnpm lint
+bun run lint
 
 # Build the package
-pnpm build
+bun run build
 ```
 
 ## Development Workflow
@@ -60,8 +60,8 @@ test: add edge case tests for flatten
 1. Fork the repository
 2. Create a feature branch
 3. Make your changes
-4. Ensure tests pass: `pnpm test`
-5. Ensure linting passes: `pnpm lint`
+4. Ensure tests pass: `bun run test`
+5. Ensure linting passes: `bun run lint`
 6. Push and create a PR against `main`
 
 ## Code Style
@@ -76,8 +76,8 @@ We use [Biome](https://biomejs.dev/) for linting and formatting.
 Pre-commit hooks automatically format staged files. You can also run:
 
 ```bash
-pnpm lint          # Check for issues
-pnpm format        # Auto-fix formatting
+bun run lint          # Check for issues
+bun run format        # Auto-fix formatting
 ```
 
 ## Testing
@@ -85,8 +85,8 @@ pnpm format        # Auto-fix formatting
 Tests are written with [Vitest](https://vitest.dev/).
 
 ```bash
-pnpm test          # Run all tests
-pnpm test:watch    # Watch mode
+bun run test          # Run all tests
+bun run test:watch    # Watch mode
 ```
 
 ### Writing Tests

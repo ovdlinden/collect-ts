@@ -1,7 +1,7 @@
 /**
  * Generate benchmark data for the docs.
  *
- * Run: pnpm bench:docs
+ * Run: bun run bench:docs
  *
  * Parses vitest bench terminal output (JSON reporter doesn't work for benchmarks)
  * and generates JSON that Benchmarks.vue imports.
@@ -250,7 +250,7 @@ function extractBenchmarkData(groups: ParsedGroup[]): Record<string, BenchmarkOp
 
 function runBenchmark(...benchFiles: string[]): Promise<string> {
 	return new Promise((resolve, reject) => {
-		const child = spawn('pnpm', ['vitest', 'bench', '--run', ...benchFiles], {
+		const child = spawn('bunx', ['vitest', 'bench', '--run', ...benchFiles], {
 			cwd: join(__dirname, '../..'),
 			stdio: ['inherit', 'pipe', 'inherit'],
 		});

@@ -5,36 +5,34 @@
  * CLI for checking Laravel collection documentation sync.
  *
  * Usage:
- *   pnpm docs:check    - Check method coverage and baseline freshness
- *   pnpm docs:sync     - Fetch Laravel docs and update baseline
+ *   bun run docs:check    - Check method coverage and baseline freshness
+ *   bun run docs:sync     - Fetch Laravel docs and update baseline
  */
 
 import { parseArgs } from 'node:util';
 import { runCheck } from './check.js';
 import { runSync } from './sync.js';
 
-// Re-export core types for programmatic use
-export { ok, err, LARAVEL_VERSION, BASELINE_PATH } from './core/types.js';
-export type {
-	Result,
-	FetchError,
-	FileError,
-	CodeExample,
-	MethodDoc,
-	ParsedDocs,
-	BaselineStatus,
-} from './core/types.js';
-
-// Re-export core functions
-export { parseCollectionsDocs } from './core/parser.js';
-export { compareBaseline } from './core/comparator.js';
-export { extractPublicMethodsFromSource, extractPublicMethods } from './core/extractor.js';
-
+export type { CheckDeps, CheckError, CheckResult, MethodSyncStatus } from './check.js';
 // Re-export commands
 export { runCheck } from './check.js';
+export { compareBaseline } from './core/comparator.js';
+export { extractPublicMethods, extractPublicMethodsFromSource } from './core/extractor.js';
+// Re-export core functions
+export { parseCollectionsDocs } from './core/parser.js';
+export type {
+	BaselineStatus,
+	CodeExample,
+	FetchError,
+	FileError,
+	MethodDoc,
+	ParsedDocs,
+	Result,
+} from './core/types.js';
+// Re-export core types for programmatic use
+export { BASELINE_PATH, err, LARAVEL_VERSION, ok } from './core/types.js';
+export type { SyncDeps, SyncError, SyncResult } from './sync.js';
 export { runSync } from './sync.js';
-export type { CheckResult, CheckDeps, CheckError, MethodSyncStatus } from './check.js';
-export type { SyncResult, SyncDeps, SyncError } from './sync.js';
 
 /**
  * CLI entry point

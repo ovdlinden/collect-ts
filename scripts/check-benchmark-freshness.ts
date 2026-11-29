@@ -5,7 +5,7 @@
  * Compares structure and validates speedup ratios haven't drifted excessively.
  * Tolerates normal variance in ops/s numbers since benchmarks aren't deterministic.
  *
- * Usage: pnpm bench:check
+ * Usage: bun run bench:check
  */
 
 import { execSync } from 'node:child_process';
@@ -47,8 +47,12 @@ function parseSpeedup(speedup: string): number {
 function checkStructure(before: BenchmarkData, after: BenchmarkData): string[] {
 	const errors: string[] = [];
 
-	const beforeSizes = Object.keys(before).filter((k) => k !== 'lazy').sort();
-	const afterSizes = Object.keys(after).filter((k) => k !== 'lazy').sort();
+	const beforeSizes = Object.keys(before)
+		.filter((k) => k !== 'lazy')
+		.sort();
+	const afterSizes = Object.keys(after)
+		.filter((k) => k !== 'lazy')
+		.sort();
 
 	if (beforeSizes.join(',') !== afterSizes.join(',')) {
 		errors.push(`Sizes changed: [${beforeSizes}] → [${afterSizes}]`);
@@ -110,7 +114,7 @@ async function main() {
 
 	if (!existsSync(dataPath)) {
 		console.error('❌ benchmark-results.json not found');
-		console.error('Run: pnpm bench:docs');
+		console.error('Run: bun run bench:docs');
 		process.exit(1);
 	}
 
@@ -124,7 +128,7 @@ async function main() {
 	console.log('Regenerating benchmark data...\n');
 
 	try {
-		const output = run('pnpm bench:docs');
+		const output = run('bun run bench:docs');
 		console.log(output);
 	} catch (error) {
 		console.error('❌ Failed to run benchmarks');
@@ -152,7 +156,7 @@ async function main() {
 			console.error(`  • ${s}`);
 		}
 		console.error('\nInvestigate before committing. If intentional, run:');
-		console.error('  pnpm bench:docs && git add docs/.vitepress/theme/data/benchmark-results.json');
+		console.error('  bun run bench:docs && git add docs/.vitepress/theme/data/benchmark-results.json');
 		process.exit(1);
 	}
 
@@ -161,7 +165,7 @@ async function main() {
 		for (const w of warnings) {
 			console.warn(`  • ${w}`);
 		}
-		console.warn('\nConsider updating: pnpm bench:docs');
+		console.warn('\nConsider updating: bun run bench:docs');
 	}
 
 	console.log('\n✅ Benchmark data is fresh');

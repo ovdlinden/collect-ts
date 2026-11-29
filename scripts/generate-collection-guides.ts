@@ -1,4 +1,4 @@
-#!/usr/bin/env npx tsx
+#!/usr/bin/env bun
 /**
  * Generates docs/collections/ guide pages from JSDoc.
  *
