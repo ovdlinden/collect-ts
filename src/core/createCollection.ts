@@ -40,10 +40,12 @@ type CollectionWithMethods<T, CK extends CollectionKind, M extends readonly Meth
 	T,
 	CK
 > & {
-	[K in MethodNames<M>]: M[number] extends { name: K; fn: infer F }
-		? F extends (this: CoreCollection<unknown, CollectionKind>, ...args: infer A) => infer R
-			? (...args: A) => R extends CoreCollection<unknown, CollectionKind> ? CollectionWithMethods<T, CK, M> : R
-			: never
+	// Extract picks the one definition named K; a bare `M[number] extends …` tests the whole union and yields never.
+	[K in MethodNames<M>]: Extract<M[number], { name: K }>['fn'] extends (
+		this: CoreCollection<unknown, CollectionKind>,
+		...args: infer A
+	) => infer R
+		? (...args: A) => R extends CoreCollection<unknown, CollectionKind> ? CollectionWithMethods<T, CK, M> : R
 		: never;
 };
 
