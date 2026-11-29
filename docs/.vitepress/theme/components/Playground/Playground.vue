@@ -6,7 +6,7 @@ import { collect } from 'collect-ts';
 import { parse } from 'acorn';
 import { parse as looseParse } from 'acorn-loose';
 import { transform } from 'sucrase';
-import { SplitterGroup, SplitterPanel, SplitterResizeHandle } from 'radix-vue';
+import { SplitterGroup, SplitterPanel, SplitterResizeHandle } from 'reka-ui';
 import { examples, defaultCode, getExamplesByCategory, type Example } from './examples';
 // Import simplified type definitions for clean autocomplete
 import { collectTypeDefinitions } from './collectTypes';

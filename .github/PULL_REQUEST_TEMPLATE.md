@@ -17,8 +17,8 @@
 
 ## Checklist
 
-- [ ] Tests pass (`pnpm test`)
-- [ ] Linting passes (`pnpm lint`)
+- [ ] Tests pass (`bun run test`)
+- [ ] Linting passes (`bun run lint`)
 - [ ] Added tests for new functionality
 - [ ] Updated documentation if needed
 - [ ] Commit messages follow conventional commits

@@ -2,9 +2,9 @@
 /**
  * Generates docs/collections/ guide pages from JSDoc.
  *
- * Sources (in order of precedence):
- * 1. src/methods/*.ts - Standalone method files (preferred, enables tree-shaking)
- * 2. src/core/Collection.ts - Core collection class
+ * Sources:
+ * 1. src/core/api.ts - The public Collection API: every method signature and its JSDoc
+ * 2. src/core/Collection.ts - Methods CoreCollection declares itself (all, count, ...)
  * 3. src/core/LazyCollection.ts - Lazy collection methods
  *
  * Run: bun run docs:guides
@@ -70,6 +70,7 @@ const CATEGORY_MAP: Record<string, string> = {
 	String: 'transforming',
 	Iteration: 'transforming',
 	Utility: 'finding',
+	Searching: 'finding',
 	Static: 'finding',
 };
 
@@ -560,84 +561,20 @@ function generateGuidePage(
 	return lines.join('\n');
 }
 
-/**
- * Parse JSDoc from method files in src/methods/.
- * Only picks up JSDoc blocks with @category tags (for the method definition, not standalone fn).
- */
-function parseMethodFiles(): MethodDoc[] {
-	const methodsDir = 'src/methods';
-	const allMethods: MethodDoc[] = [];
-
-	if (!fs.existsSync(methodsDir)) {
-		return allMethods;
-	}
-
-	const files = fs.readdirSync(methodsDir).filter((f) => f.endsWith('.ts') && f !== 'index.ts');
-
-	for (const file of files) {
-		const filePath = path.join(methodsDir, file);
-		const content = fs.readFileSync(filePath, 'utf-8');
-		const methods = parseJSDoc(content);
-		allMethods.push(...methods);
-	}
-
-	return allMethods;
-}
-
 // Main
-const sourceCode = fs.readFileSync('src/core/Collection.ts', 'utf-8');
-const lazySourceCode = fs.readFileSync('src/core/LazyCollection.ts', 'utf-8');
+const SOURCES = ['src/core/api.ts', 'src/core/Collection.ts', 'src/core/LazyCollection.ts'];
+const sourceCode = SOURCES.map((file) => fs.readFileSync(file, 'utf-8')).join('\n');
 
-// Parse methods from all sources
-const collectionMethods = parseJSDoc(sourceCode);
-const lazyMethods = parseJSDoc(lazySourceCode);
-const methodFileMethods = parseMethodFiles();
-
-// Merge: method files take precedence over Collection.ts
 const methodMap = new Map<string, MethodDoc>();
-
-// First add Collection.ts methods
-for (const m of collectionMethods) {
-	methodMap.set(m.name, m);
-}
-
-// Then add LazyCollection methods
-for (const m of lazyMethods) {
-	methodMap.set(m.name, m);
-}
-
-// Finally override with method file docs (they take precedence)
-for (const m of methodFileMethods) {
-	methodMap.set(m.name, m);
+for (const m of parseJSDoc(sourceCode)) {
+	if (!methodMap.has(m.name)) methodMap.set(m.name, m);
 }
 
 const methods = Array.from(methodMap.values());
 const categoryDescriptions = parseCategoryDescriptions(sourceCode);
+const signatures = extractSignaturesFromSource(sourceCode);
 
-// Extract signatures from all source files
-const signatures = new Map([
-	...extractSignaturesFromSource(sourceCode),
-	...extractSignaturesFromSource(lazySourceCode),
-]);
-
-// Also extract from method files
-const methodsDir = 'src/methods';
-if (fs.existsSync(methodsDir)) {
-	const files = fs.readdirSync(methodsDir).filter((f) => f.endsWith('.ts') && f !== 'index.ts');
-	for (const file of files) {
-		const content = fs.readFileSync(path.join(methodsDir, file), 'utf-8');
-		const fileSigs = extractSignaturesFromSource(content);
-		for (const [name, sig] of fileSigs) {
-			signatures.set(name, sig);
-		}
-	}
-}
-
-console.log(`Found ${collectionMethods.length} methods in core/Collection.ts`);
-console.log(`Found ${lazyMethods.length} methods in LazyCollection.ts`);
-console.log(`Found ${methodFileMethods.length} methods in src/methods/`);
-console.log(`Total unique methods: ${methods.length}`);
-console.log(`Found ${categoryDescriptions.length} category descriptions`);
+console.log(`Found ${methods.length} documented methods in ${SOURCES.join(', ')}`);
 console.log(`Extracted ${signatures.size} method signatures`);
 
 // Build method → filename lookup for cross-page links

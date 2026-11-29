@@ -3,7 +3,7 @@
 <!-- This file is auto-generated from JSDoc. Do not edit directly. -->
 <!-- Run: bun run docs:guides -->
 
-### reverse()
+### reverse() <TryInPlayground code="collect([1, 2, 3, 4, 5])&#10;    .reverse()&#10;// → [5, 4, 3, 2, 1]" />
 
 The **reverse** method reverses the order of the collection's items, preserving the
 original keys.
@@ -18,7 +18,7 @@ To sort items, use [`sort`](#sort). To sort in descending order, use [`sortDesc`
 
 ---
 
-### shuffle()
+### shuffle() <TryInPlayground code="collect([1, 2, 3, 4, 5])&#10;    .shuffle()&#10;// → [3, 1, 4, 5, 2] (random order)" />
 
 The **shuffle** method randomly shuffles the items in the collection.
 
@@ -34,7 +34,7 @@ To get random item(s), use [`random`](/collections/finding#random). To sort item
 
 ---
 
-### sort()
+### sort() <TryInPlayground code="collect([3, 1, 4, 1, 5])&#10;    .sort()&#10;    .all()&#10;// → [1, 1, 3, 4, 5]" />
 
 The **sort** method sorts the collection. The sorted collection keeps the original
 array keys for associative collections, but resets numeric keys for array collections.
@@ -68,7 +68,7 @@ To sort in descending order, use [`sortDesc`](#sortdesc). To sort by a key or ca
 
 ---
 
-### sortDesc()
+### sortDesc() <TryInPlayground code="collect([1, 3, 2, 5, 4])&#10;    .sortDesc()&#10;    .all()&#10;// → [5, 4, 3, 2, 1]" />
 
 The **sortDesc** method sorts the collection in descending order.
 
@@ -92,7 +92,7 @@ To sort in ascending order, use [`sort`](#sort). To sort by key in descending or
 
 ---
 
-### sortBy()
+### sortBy() <TryInPlayground code="collect([&#10;  { name: 'Taylor', age: 32 },&#10;  { name: 'Abigail', age: 28 },&#10;])&#10;  .sortBy('name')&#10;// → [&#10;//     { name: 'Abigail', age: 28 },&#10;//     { name: 'Taylor', age: 32 },&#10;//   ]" />
 
 The **sortBy** method sorts the collection by the given key.
 
@@ -129,7 +129,7 @@ To sort in descending order, use [`sortByDesc`](#sortbydesc). To sort with custo
 
 ---
 
-### sortByDesc()
+### sortByDesc() <TryInPlayground code="collect([&#10;  { name: 'Taylor', age: 32 },&#10;  { name: 'Abigail', age: 28 },&#10;])&#10;  .sortByDesc('age')&#10;// → [&#10;//     { name: 'Taylor', age: 32 },&#10;//     { name: 'Abigail', age: 28 },&#10;//   ]" />
 
 The **sortByDesc** method sorts the collection in the opposite order as the `sortBy` method.
 
@@ -165,7 +165,7 @@ To sort in ascending order, use [`sortBy`](#sortby). To sort simple values desce
 
 ---
 
-### sortKeys()
+### sortKeys() <TryInPlayground code="collect({ b: 2, a: 1, c: 3 })&#10;    .sortKeys()&#10;    .all()&#10;// → { a: 1, b: 2, c: 3 }" />
 
 The **sortKeys** method sorts the collection by its keys.
 
@@ -180,7 +180,7 @@ To sort keys in descending order, use [`sortKeysDesc`](#sortkeysdesc). To sort b
 
 ---
 
-### sortKeysDesc()
+### sortKeysDesc() <TryInPlayground code="collect({ a: 1, c: 3, b: 2 })&#10;    .sortKeysDesc()&#10;    .all()&#10;// → { c: 3, b: 2, a: 1 }" />
 
 The **sortKeysDesc** method sorts the collection by its keys in descending order.
 
@@ -195,7 +195,7 @@ To sort keys in ascending order, use [`sortKeys`](#sortkeys). To sort values in 
 
 ---
 
-### sortKeysUsing()
+### sortKeysUsing() <TryInPlayground code="collect({ '10': 'ten', '2': 'two', '1': 'one' })&#10;    .sortKeysUsing((a, b) => a.localeCompare(b, undefined, { numeric: true }))&#10;    .all()&#10;// → { '1': 'one', '2': 'two', '10': 'ten' }" />
 
 The **sortKeysUsing** method sorts the collection by its keys using a callback.
 The callback should return a negative, zero, or positive integer based on comparison.

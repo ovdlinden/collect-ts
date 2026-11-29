@@ -3,7 +3,7 @@
 <!-- This file is auto-generated from JSDoc. Do not edit directly. -->
 <!-- Run: bun run docs:guides -->
 
-### make()
+### make() <TryInPlayground code="Collection.make([1, 2, 3])&#10;// → Collection [1, 2, 3]" />
 
 The **make** method creates a new collection instance from the given items.
 You may pass an array, an object, or an existing collection:
@@ -20,7 +20,7 @@ Collection.make({ name: 'Taylor', role: 'admin' })
 
 ---
 
-### wrap()
+### wrap() <TryInPlayground code="Collection.wrap([1, 2, 3])&#10;// → Collection [1, 2, 3]" />
 
 The **wrap** method will wrap the given value in a collection. If the given
 value is already a collection, it will be returned unchanged:
@@ -46,7 +46,7 @@ Collection.wrap(collect([1, 2]))
 
 ---
 
-### unwrap()
+### unwrap() <TryInPlayground code="Collection.unwrap(collect([1, 2, 3]))&#10;// → [1, 2, 3]" />
 
 The **unwrap** method returns the underlying items from the given value.
 If the value is a collection, the underlying array is returned. If the
@@ -64,7 +64,7 @@ Collection.unwrap([1, 2, 3])
 
 ---
 
-### empty()
+### empty() <TryInPlayground code="Collection.empty()&#10;// → Collection []" />
 
 The **empty** method returns an empty collection. This is useful when you
 need a typed empty collection as a starting point:
@@ -83,7 +83,7 @@ Collection.empty<User>()
 
 ---
 
-### fromJson()
+### fromJson() <TryInPlayground code="Collection.fromJson('[1, 2, 3]')&#10;// → Collection [1, 2, 3]" />
 
 The **fromJson** method creates a collection from a JSON string:
 

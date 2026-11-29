@@ -1,6 +1,6 @@
 # Tree-Shaking
 
-Full library: ~<BundleSizeInline /> gzip. With the plugin: ~<BundleSizeInline type="treeshaken" /> for five methods.
+Full library: ~<BundleSizeInline /> gzip. A collection with four methods: ~<BundleSizeInline type="treeshaken" />.
 
 ## Use the Plugin
 
@@ -26,10 +26,10 @@ export default {
 ```
 
 ```js [Webpack]
-// webpack.config.js
-const { webpack: collectionPlugin } = require('collect-ts/plugin');
+// webpack.config.mjs
+import { webpack as collectionPlugin } from 'collect-ts/plugin';
 
-module.exports = {
+export default {
   plugins: [collectionPlugin()]
 };
 ```
@@ -50,36 +50,43 @@ import { collect } from 'collect-ts';
 
 collect(users)
   .filter(u => u.active)
-  .map(u => u.name)
-  .groupBy('role');
+  .groupBy('role')
+  .map(group => group.pluck('name').all())
+  .all();
 ```
 
 The plugin transforms this to:
 
 ```ts
 import { createCollection } from 'collect-ts/core';
+import { allMethod } from 'collect-ts/methods/all';
 import { filterMethod } from 'collect-ts/methods/filter';
-import { mapMethod } from 'collect-ts/methods/map';
 import { groupByMethod } from 'collect-ts/methods/groupBy';
+import { mapMethod } from 'collect-ts/methods/map';
+import { pluckMethod } from 'collect-ts/methods/pluck';
 
-const collect = createCollection([filterMethod, mapMethod, groupByMethod]);
+const collect = createCollection([allMethod, filterMethod, groupByMethod, mapMethod, pluckMethod]);
 
 collect(users)
   .filter(u => u.active)
-  .map(u => u.name)
-  .groupBy('role');
+  .groupBy('role')
+  .map(group => group.pluck('name').all())
+  .all();
 ```
 
 Now your bundler sees exactly which methods are used and drops the rest.
+
+The plugin only rewrites a file when that is safe. It leaves the file as it is when a collection outlives its chain (stored in a variable, returned or passed on while still a collection, so other code could call any method on it) or when a chain calls a method it cannot import, such as a macro. End chains in a value (`all()`, `sum()`, `first()`, …) to get the smaller bundle.
 
 ### Framework setup
 
 ::: details Next.js
 ```js
-// next.config.js
-module.exports = {
+// next.config.mjs
+import { webpack as collectionPlugin } from 'collect-ts/plugin';
+
+export default {
   webpack: (config) => {
-    const { webpack: collectionPlugin } = require('collect-ts/plugin');
     config.plugins.push(collectionPlugin());
     return config;
   },
@@ -116,10 +123,16 @@ export default {
 
 ```ts
 collectionPlugin({
-  packageName: '@my-org/collection', // if you've aliased the package
-  debug: true,                        // logs which methods it found
+  packageName: '@my-org/collection',
+  include: 'src/',
+  exclude: ['legacy/'],
+  debug: true,
 });
 ```
+
+- `packageName`: the import to rewrite, if you've aliased the package.
+- `include` / `exclude`: which files to transform (a string, a RegExp or a list of them). By default every `.js`/`.ts` file outside `node_modules`.
+- `debug`: log which methods were found in each file.
 
 ## Without the Plugin
 
@@ -127,7 +140,7 @@ Two alternatives when you can't use the plugin.
 
 ### Standalone functions
 
-Skip the Collection wrapper entirely. Each function is ~150 bytes gzip.
+Skip the Collection wrapper entirely. Each function is <BundleSizeInline type="standalone" /> gzip.
 
 ```ts
 import { filter, map, groupBy } from 'collect-ts/fn';

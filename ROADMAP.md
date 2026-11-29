@@ -2,36 +2,19 @@
 
 Track progress via [GitHub Milestones](https://github.com/ovdlinden/collect-ts/milestones).
 
----
+## 1.0: stable release
 
-## Current: v0.4.0 (Alpha)
+- Laravel 13.x Collection API: 170+ methods, checked against Laravel's documentation on a weekly schedule
+- Modular core: one module per method, `createCollection()` for tree-shaken builds, standalone functions in `collect-ts/fn`
+- LazyCollection and AsyncLazyCollection on the same method modules
+- Full typing of the public API, including keyed results and higher-order messaging
+- Bundler plugin for Vite, Rollup, webpack and esbuild
+- ESM only, no dependencies, Node 22+, Bun and Deno; published to npm and JSR
+- Documentation site with generated method reference, verified examples and a playground
 
-- [x] Core Collection class with 130+ methods
-- [x] LazyCollection with generator-based lazy evaluation
-- [x] AsyncLazyCollection with throttle support
-- [x] Full TypeScript generics and type inference
-- [x] Higher-order messaging support
-- [x] Macro system (Collection.macro)
-- [x] Zero dependencies, ESM-only, Node 18+
-- [x] GitHub Actions CI (lint, test, build on Node 20/22/24)
-- [x] Automated publishing via semantic-release (npm + JSR)
-- [x] VitePress documentation site
-- [x] Docs sync baseline for Laravel Collection tracking
+## Next
 
----
-
-## v1.0.0 — Stable Release
-
-Criteria:
-
-1. **API Stability** — No breaking changes expected
-2. **Battle-tested** — Used in production
-3. **Laravel Sync** — Automated detection of upstream changes
-
----
-
-## Future Ideas
-
-- [ ] Browser bundle
-- [ ] Benchmarks against alternatives (lodash, collect.js)
-- [ ] Integration examples (React, Vue, Inertia.js)
+- Lazy streaming for more methods (`chunkBy`, `chunkWhile`, `sliding`, `unique`)
+- Map-backed storage, so keyed collections keep insertion order for numeric keys
+- `createCollection()` results typed with only the methods passed, through chained calls
+- Integration examples (React, Vue, Inertia.js)

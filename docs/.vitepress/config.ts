@@ -1,9 +1,5 @@
 import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
-import monacoEditorPluginModule from 'vite-plugin-monaco-editor';
-
-const monacoEditorPlugin = (monacoEditorPluginModule as any).default || monacoEditorPluginModule;
-
 import { type DefaultTheme, defineConfig } from 'vitepress';
 import { groupIconMdPlugin, groupIconVitePlugin } from 'vitepress-plugin-group-icons';
 import llmstxt from 'vitepress-plugin-llms';
@@ -114,14 +110,7 @@ export default defineConfig({
 	},
 
 	vite: {
-		plugins: [
-			tailwindcss(),
-			groupIconVitePlugin(),
-			llmstxt({ excludeIndexPage: false }),
-			monacoEditorPlugin({
-				languageWorkers: ['typescript'],
-			}),
-		],
+		plugins: [tailwindcss(), groupIconVitePlugin(), llmstxt({ excludeIndexPage: false })],
 		resolve: {
 			alias: {
 				'collect-ts': fileURLToPath(new URL('../../dist/index.js', import.meta.url)),

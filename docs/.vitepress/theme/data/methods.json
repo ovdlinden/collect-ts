@@ -3,19 +3,19 @@
 		"name": "make",
 		"category": "creating",
 		"description": "The **make** method creates a new collection instance from the given items.\nYou may pass an array, an object, or an existing collection:",
-		"signature": "make()"
+		"signature": "make(items?): Collection"
 	},
 	{
 		"name": "wrap",
 		"category": "creating",
 		"description": "The **wrap** method will wrap the given value in a collection. If the given\nvalue is already a collection, it will be returned unchanged:",
-		"signature": "wrap()"
+		"signature": "wrap(value): Collection"
 	},
 	{
 		"name": "unwrap",
 		"category": "creating",
 		"description": "The **unwrap** method returns the underlying items from the given value.\nIf the value is a collection, the underlying array is returned. If the\nvalue is already an array, it is returned unchanged:",
-		"signature": "unwrap()"
+		"signature": "unwrap(value): U[]"
 	},
 	{
 		"name": "empty",
@@ -39,13 +39,7 @@
 		"name": "fromJson",
 		"category": "creating",
 		"description": "The **fromJson** method creates a collection from a JSON string:",
-		"signature": "fromJson()"
-	},
-	{
-		"name": "all",
-		"category": "finding",
-		"description": "The **all** method returns the underlying array or object represented by the collection:",
-		"signature": "all(): CK extends 'array' ? T[] : Record"
+		"signature": "fromJson(json): Collection"
 	},
 	{
 		"name": "get",
@@ -165,7 +159,13 @@
 		"name": "chunk",
 		"category": "grouping",
 		"description": "Split the collection into chunks of the given size.",
-		"signature": "chunk(size): ProxiedLazyCollection"
+		"signature": "chunk(size, preserveKeys?): Collection"
+	},
+	{
+		"name": "chunkBy",
+		"category": "grouping",
+		"description": "The **chunkBy** method breaks the collection into multiple, smaller collections\nby grouping adjacent items that have the same value for a given key or callback.\nUnlike `groupBy`, items with the same value that are not adjacent are placed in\nseparate chunks.",
+		"signature": "chunkBy(keyOrCallback, preserveKeys?): Collection"
 	},
 	{
 		"name": "chunkWhile",
@@ -309,7 +309,7 @@
 		"name": "duplicates",
 		"category": "filtering",
 		"description": "The **duplicates** method retrieves and returns duplicate values from the collection.",
-		"signature": "duplicates(callback?, strict): Collection"
+		"signature": "duplicates(callback?, strict?): Collection"
 	},
 	{
 		"name": "duplicatesStrict",
@@ -328,12 +328,6 @@
 		"category": "aggregating",
 		"description": "The **mode** method returns the mode value of a given key.\nThe mode is the value that appears most often. If multiple values appear\nwith the same frequency, all of them are returned.",
 		"signature": "mode(key?): T[] | null"
-	},
-	{
-		"name": "count",
-		"category": "aggregating",
-		"description": "The **count** method returns the total number of items in the collection.",
-		"signature": "count(): number"
 	},
 	{
 		"name": "countBy",
@@ -416,7 +410,7 @@
 	{
 		"name": "put",
 		"category": "transforming",
-		"description": "The **put** method sets the given key and value in the collection.\nThis method modifies the collection in place.",
+		"description": "The **put** method sets the given key and value in the this.\nThis method modifies the collection in place.",
 		"signature": "put(key, value): this"
 	},
 	{
@@ -428,13 +422,13 @@
 	{
 		"name": "push",
 		"category": "transforming",
-		"description": "The **push** method appends an item to the end of the collection.\nThis method modifies the collection in place.",
+		"description": "The **push** method appends an item to the end of the this.\nThis method modifies the collection in place.",
 		"signature": "push(...values: T[]): this"
 	},
 	{
 		"name": "prepend",
 		"category": "transforming",
-		"description": "The **prepend** method adds an item to the beginning of the collection.\nThis method modifies the collection in place.",
+		"description": "The **prepend** method adds an item to the beginning of the this.\nThis method modifies the collection in place.",
 		"signature": "prepend(value, key?): this"
 	},
 	{
@@ -501,7 +495,7 @@
 		"name": "groupBy",
 		"category": "grouping",
 		"description": "Group items by a key or callback result.",
-		"signature": "groupBy(groupBy, preserveKeys): Collection"
+		"signature": "groupBy(groupBy, preserveKeys?): Collection"
 	},
 	{
 		"name": "keyBy",
@@ -522,6 +516,18 @@
 		"signature": "search()"
 	},
 	{
+		"name": "before",
+		"category": "finding",
+		"description": "The **before** method returns the item before the given item.\nReturns null if the item is not found or is the first item.",
+		"signature": "before()"
+	},
+	{
+		"name": "after",
+		"category": "finding",
+		"description": "The **after** method returns the item after the given item.\nReturns null if the item is not found or is the last item.",
+		"signature": "after()"
+	},
+	{
 		"name": "sort",
 		"category": "sorting",
 		"description": "The **sort** method sorts the collection. The sorted collection keeps the original\narray keys for associative collections, but resets numeric keys for array collections.",
@@ -537,7 +543,7 @@
 		"name": "sortBy",
 		"category": "sorting",
 		"description": "The **sortBy** method sorts the collection by the given key.\n\nThe sorted collection keeps the original array keys, so in the following example\nwe will use the `values` method to reset the keys to consecutively numbered indexes.",
-		"signature": "sortBy(callback, _options?, descending): Collection"
+		"signature": "sortBy(callback, _options?, descending?): Collection"
 	},
 	{
 		"name": "sortByDesc",
@@ -549,7 +555,7 @@
 		"name": "sortKeys",
 		"category": "sorting",
 		"description": "The **sortKeys** method sorts the collection by its keys.",
-		"signature": "sortKeys(_options?, descending): Collection"
+		"signature": "sortKeys(_options?, descending?): Collection"
 	},
 	{
 		"name": "sortKeysDesc",
@@ -567,7 +573,7 @@
 		"name": "skip",
 		"category": "filtering",
 		"description": "The **skip** method returns a new collection without the first N items.",
-		"signature": "skip(count): ProxiedLazyCollection"
+		"signature": "skip(count): Collection"
 	},
 	{
 		"name": "skipUntil",
@@ -585,7 +591,7 @@
 		"name": "take",
 		"category": "filtering",
 		"description": "The **take** method returns a new collection with the specified number of\nitems. You may pass a negative integer to take that many items from the\nend of the collection.",
-		"signature": "take(limit): ProxiedLazyCollection"
+		"signature": "take(limit): Collection"
 	},
 	{
 		"name": "takeUntil",
@@ -609,25 +615,13 @@
 		"name": "join",
 		"category": "aggregating",
 		"description": "The **join** method joins the collection's values with a string.\n\nUsing its second argument, you may also specify how the final element should be appended,\nwhich is useful for natural-language formatting like \"and\" or \"or\".",
-		"signature": "join(glue, finalGlue): string"
+		"signature": "join(glue, finalGlue?): string"
 	},
 	{
 		"name": "toString",
 		"category": "finding",
 		"description": "The **toString** method returns the collection as a string representation.\nFor arrays, items are joined with commas. For objects, returns JSON.",
 		"signature": "toString(): string"
-	},
-	{
-		"name": "isEmpty",
-		"category": "checking",
-		"description": "The **isEmpty** method returns `true` if the collection is empty; otherwise, `false` is returned.",
-		"signature": "isEmpty(): boolean"
-	},
-	{
-		"name": "isNotEmpty",
-		"category": "checking",
-		"description": "The **isNotEmpty** method returns `true` if the collection is not empty; otherwise, `false` is returned.",
-		"signature": "isNotEmpty(): boolean"
 	},
 	{
 		"name": "containsOneItem",
@@ -675,7 +669,7 @@
 		"name": "nth",
 		"category": "finding",
 		"description": "The **nth** method returns every n-th element of the collection.",
-		"signature": "nth(step, offset): Collection"
+		"signature": "nth(step, offset?): Collection"
 	},
 	{
 		"name": "random",
@@ -687,7 +681,7 @@
 		"name": "sliding",
 		"category": "grouping",
 		"description": "The **sliding** method returns a new collection of chunks representing a\n\"sliding window\" view of the items in the collection.",
-		"signature": "sliding(size, step): Collection"
+		"signature": "sliding(size?, step?): Collection"
 	},
 	{
 		"name": "multiply",
@@ -711,7 +705,7 @@
 		"name": "splice",
 		"category": "transforming",
 		"description": "The **splice** method removes and returns a slice of items starting at the\nspecified index. You may pass a second argument to limit the size of the\nremoved slice, and a third argument containing replacement items.\nThis method modifies the original collection.",
-		"signature": "splice(offset, length?, replacement): Collection"
+		"signature": "splice(offset, length?, replacement?): Collection"
 	},
 	{
 		"name": "dot",
@@ -729,7 +723,7 @@
 		"name": "unique",
 		"category": "filtering",
 		"description": "The **unique** method returns all of the unique items in the collection.\n\nWhen dealing with nested objects, you may specify a key used to determine uniqueness.",
-		"signature": "unique(keyOrCallback?, strict): Collection"
+		"signature": "unique(keyOrCallback?, strict?): Collection"
 	},
 	{
 		"name": "uniqueStrict",
@@ -753,7 +747,7 @@
 		"name": "whereIn",
 		"category": "filtering",
 		"description": "The **whereIn** method filters the collection by a given key/value contained within the given array.",
-		"signature": "whereIn(key, values, strict): Collection"
+		"signature": "whereIn(key, values, strict?): Collection"
 	},
 	{
 		"name": "whereInStrict",
@@ -765,7 +759,7 @@
 		"name": "whereNotIn",
 		"category": "filtering",
 		"description": "The **whereNotIn** method filters the collection by a given key/value not contained within the given array.",
-		"signature": "whereNotIn(key, values, strict): Collection"
+		"signature": "whereNotIn(key, values, strict?): Collection"
 	},
 	{
 		"name": "whereNotInStrict",
@@ -858,18 +852,6 @@
 		"signature": "some()"
 	},
 	{
-		"name": "toArray",
-		"category": "finding",
-		"description": "The **toArray** method converts the collection into a plain array. For\nassociative collections, only the values are returned:",
-		"signature": "toArray(): T[]"
-	},
-	{
-		"name": "toJson",
-		"category": "finding",
-		"description": "The **toJson** method converts the collection into a JSON serialized string.",
-		"signature": "toJson(_options?): string"
-	},
-	{
 		"name": "toPrettyJson",
 		"category": "finding",
 		"description": "The **toPrettyJson** method converts the collection into a formatted JSON string\nwith indentation for readability.",
@@ -922,6 +904,12 @@
 		"category": "transforming",
 		"description": "The **dd** method outputs the collection's items to the console and then throws\nan error to halt script execution. This is useful for debugging when you want\nto inspect the collection and stop processing. The name comes from \"dump and die.\"",
 		"signature": "dd(...args: unknown[]): never"
+	},
+	{
+		"name": "ensure",
+		"category": "checking",
+		"description": "The **ensure** method may be used to verify that all elements of a collection\nare of a given type or list of types. Otherwise, an exception will be thrown.",
+		"signature": "ensure()"
 	},
 	{
 		"name": "forPage",
@@ -992,7 +980,7 @@
 	{
 		"name": "offsetUnset",
 		"category": "transforming",
-		"description": "The **offsetUnset** method removes the value at a given offset.\n\nPart of the ArrayAccess interface for bracket-style deletion. This method modifies\nthe collection in place. For arrays, this does not re-index the remaining items.",
+		"description": "The **offsetUnset** method removes the value at a given offset.\n\nPart of the ArrayAccess interface for bracket-style deletion. This method modifies\nthe collection in place, like {@link forget}.",
 		"signature": "offsetUnset(key): void"
 	},
 	{
@@ -1009,32 +997,44 @@
 	},
 	{
 		"name": "lazyFirst",
-		"category": "other",
+		"category": "finding",
 		"description": "Find the first item matching a predicate without creating LazyCollection.\nFaster than `.lazy().first()` for simple lookups.",
 		"signature": "lazyFirst()"
 	},
 	{
-		"name": "after",
+		"name": "all",
 		"category": "finding",
-		"description": "The **after** method returns the item after the given item.\nReturns null if the item is not found or is the last item.",
-		"signature": "after()"
+		"description": "The **all** method returns the underlying array or object represented by the collection:",
+		"signature": "all(): CK extends 'array' ? T[] : Record"
 	},
 	{
-		"name": "before",
+		"name": "toArray",
 		"category": "finding",
-		"description": "The **before** method returns the item before the given item.\nReturns null if the item is not found or is the first item.",
-		"signature": "before()"
+		"description": "The **toArray** method converts the collection into a plain array or object.\n- For sequential arrays, returns a plain array\n- For associative collections, preserves keys as an object\n- Recursively converts nested Collections",
+		"signature": "toArray(): T[]"
 	},
 	{
-		"name": "ensure",
+		"name": "count",
+		"category": "aggregating",
+		"description": "The **count** method returns the total number of items in the collection.",
+		"signature": "count(): number"
+	},
+	{
+		"name": "isEmpty",
 		"category": "checking",
-		"description": "The **ensure** method may be used to verify that all elements of a collection\nare of a given type or list of types. Otherwise, an exception will be thrown.",
-		"signature": "ensure()"
+		"description": "The **isEmpty** method returns `true` if the collection is empty; otherwise, `false` is returned.",
+		"signature": "isEmpty(): boolean"
 	},
 	{
-		"name": "mapWithKey",
-		"category": "transforming",
-		"description": "The **mapWithKey** method iterates through the collection with access to a related\ncollection, allowing transformation based on related data.",
-		"signature": "mapWithKey()"
+		"name": "isNotEmpty",
+		"category": "checking",
+		"description": "The **isNotEmpty** method returns `true` if the collection is not empty; otherwise, `false` is returned.",
+		"signature": "isNotEmpty(): boolean"
+	},
+	{
+		"name": "toJson",
+		"category": "finding",
+		"description": "The **toJson** method converts the collection into a JSON serialized string.",
+		"signature": "toJson(spaces?): string"
 	}
 ]

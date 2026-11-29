@@ -105,22 +105,44 @@ collect-ts mirrors Laravel's Collection API. When adding or modifying methods:
 3. **Port tests:** Laravel's test cases are a great reference
 4. **Document differences:** Note any TypeScript-specific adaptations
 
+## Adding or changing a method
+
+1. **Implementation:** one module per method family in `src/methods/`, exporting a `MethodDefinition` named `<name>Method`. Add it to `src/methods/index.ts`. A list re-indexes; an associative collection keeps its keys, like PHP arrays.
+2. **Lazy behaviour:** wrap the `fn` in `lazy(...)` (streams item by item), `queue(...)`, `trait(...)` or `terminal(...)` from `#core/method.ts` when the default (chainable methods are queued, others materialise) is not right. Mark the call `/* @__PURE__ */`.
+3. **Types and docs:** add the signature and its JSDoc to `CollectionMethods` in `src/core/api.ts`. That JSDoc is the method reference on the docs site, and every `// →` example in it is run by `bun run docs:examples`.
+4. **Plugin:** run `bun run generate:plugin` so the bundler plugin knows which module provides the method.
+5. **Tests:** cover lists and associative collections.
+
+## Documentation
+
+```bash
+bun run docs:dev        # generate pages and data, start the dev server
+bun run docs:build      # generate, lint, run every example, build
+bun run docs:check      # compare the API with Laravel's documentation
+```
+
+The method pages in `docs/collections/`, the search index and the bundle sizes are generated from source and are not committed.
+
 ## Project Structure
 
 ```
 collect-ts/
 ├── src/
-│   ├── Collection.ts       # Main Collection class
-│   ├── LazyCollection.ts   # Lazy evaluation collection
-│   ├── index.ts            # Public exports
-│   ├── exceptions/         # Exception classes
-│   └── traits/             # Mixin traits
-├── tests/
-│   ├── Collection.test.ts
-│   └── LazyCollection.test.ts
-├── docs/                   # VitePress documentation
-└── scripts/                # Build and sync scripts
+│   ├── index.ts            # Public entry: collect(), Collection, lazy collections
+│   ├── core/               # CoreCollection, the public API types (api.ts),
+│   │                       # createCollection(), lazy collections, dispatch tags
+│   ├── methods/            # One module per method family
+│   ├── fn/                 # Standalone functions over arrays (collect-ts/fn)
+│   ├── plugin/             # Bundler plugin (collect-ts/plugin)
+│   ├── helpers/            # collectState()
+│   └── exceptions/         # Exception classes
+├── tests/                  # Vitest suites
+├── benchmarks/             # Vitest benchmarks
+├── docs/                   # VitePress site
+└── scripts/                # Docs generation, Laravel sync, benchmarks, sizes
 ```
+
+Imports use explicit `.ts` extensions; imports across `src/` folders use the `#core`, `#methods`, `#exceptions` and `#helpers` aliases from `package.json`.
 
 ## Questions?
 

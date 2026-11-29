@@ -3,25 +3,7 @@
 <!-- This file is auto-generated from JSDoc. Do not edit directly. -->
 <!-- Run: bun run docs:guides -->
 
-### all()
-
-The **all** method returns the underlying array or object represented by the collection:
-
-```typescript
-collect([1, 2, 3])
-    .all()
-// → [1, 2, 3]
-```
-
-```typescript
-collect({ name: 'Taylor', role: 'Developer' })
-    .all()
-// → { name: 'Taylor', role: 'Developer' }
-```
-
----
-
-### get()
+### get() <TryInPlayground code="collect({ name: 'Taylor', role: 'Developer' })&#10;    .get('name')&#10;// → 'Taylor'" />
 
 The **get** method returns the item at a given key. If the key does not exist,
 `null` is returned. Optionally, pass a default value as the second argument.
@@ -60,7 +42,7 @@ To to get and remove from collection, use [`pull`](#pull). To to get first item,
 
 ---
 
-### getOrPut()
+### getOrPut() <TryInPlayground code="const collection = collect({ name: 'Taylor' })&#10;collection.getOrPut('age', 25)&#10;// → 25 (and collection now contains { name: 'Taylor', age: 25 })" />
 
 The **getOrPut** method retrieves the value for the given key. If the key does not
 exist, the default value is stored in the collection and returned.
@@ -83,7 +65,7 @@ To get without setting default, use [`get`](#get). To set value by key, use [`pu
 
 ---
 
-### first()
+### first() <TryInPlayground code="collect([1, 2, 3])&#10;    .first()&#10;// → 1" />
 
 The **first** method returns the first element in the collection that passes a given truth test.
 
@@ -116,7 +98,7 @@ To get the last item instead, use [`last`](#last). To throwing when no item foun
 
 ---
 
-### last()
+### last() <TryInPlayground code="collect([1, 2, 3])&#10;    .last()&#10;// → 3" />
 
 The **last** method returns the last element in the collection that passes a given truth test.
 
@@ -141,7 +123,7 @@ To get the first item instead, use [`first`](#first). To remove and return the l
 
 ---
 
-### keys()
+### keys() <TryInPlayground code="collect({ a: 1, b: 2 }).keys()&#10;// → Collection ['a', 'b']" />
 
 The **keys** method returns all of the collection's keys as a new collection.
 For array-backed collections, this returns the numeric indices as strings.
@@ -164,7 +146,7 @@ To get all values, use [`values`](#values). To check if a key exists, use [`has`
 
 ---
 
-### values()
+### values() <TryInPlayground code="collect({ a: 1, b: 2, c: 3 }).values()&#10;// → Collection [1, 2, 3]" />
 
 The **values** method returns all of the collection's values as a new
 collection with reset, sequential integer keys.
@@ -182,14 +164,14 @@ To reset keys after filtering:
 collect([1, 2, 3, 4, 5])
     .filter(n => n > 2)
     .values()
-// → Collection [3, 4, 5] with keys 0, 1, 2
+// → Collection [3, 4, 5]
 ```
 
 To get all keys, use [`keys`](#keys). To get the raw underlying data, use [`all`](#all).
 
 ---
 
-### slice()
+### slice() <TryInPlayground code="collect([1, 2, 3, 4, 5]).slice(2)&#10;// → Collection [3, 4, 5]" />
 
 The **slice** method returns a slice of the collection starting at the
 given index. You may pass a second argument to limit the size of the
@@ -218,7 +200,7 @@ To take items from beginning or end, use [`take`](/collections/filtering#take). 
 
 ---
 
-### pull()
+### pull() <TryInPlayground code="const collection = collect({ name: 'Taylor', role: 'Developer' })&#10;collection.pull('role')&#10;// → 'Developer'&#10;collection.all()&#10;// → { name: 'Taylor' }" />
 
 The **pull** method removes and returns an item from the collection by its key.
 This method modifies the collection in place.
@@ -243,7 +225,7 @@ To get without removing, use [`get`](#get). To remove without returning, use [`f
 
 ---
 
-### search()
+### search() <TryInPlayground code="collect([2, 4, 6, 8])&#10;    .search(4)&#10;// → 1" />
 
 The **search** method searches the collection for the given value and returns
 its key if found. If the item is not found, `false` is returned.
@@ -277,286 +259,42 @@ To check if value exists, use [`contains`](/collections/filtering#contains). To 
 
 ---
 
-### toString()
+### before() <TryInPlayground code="collect([1, 2, 3, 4, 5])&#10;    .before(3)&#10;// → 2" />
 
-The **toString** method returns the collection as a string representation.
-For arrays, items are joined with commas. For objects, returns JSON.
-
-With array:
+The **before** method returns the item before the given item.
+Returns null if the item is not found or is the first item.
 
 ```typescript
-collect([1, 2, 3])
-    .toString()
-// → '1,2,3'
-```
-
-With object:
-
-```typescript
-collect({ a: 1, b: 2 })
-    .toString()
-// → '{"a":1,"b":2}'
-```
-
-To join with custom separator, use [`join`](/collections/aggregating#join). To jSON serialization, use [`toJson`](#tojson).
-
----
-
-### sole()
-
-The **sole** method returns the first element in the collection that passes
-a given truth test, but only if exactly one element matches. If no elements
-match or more than one element matches, an exception is thrown.
-
-```typescript
-collect([1, 2, 3])
-    .sole(n => n === 2)
+collect([1, 2, 3, 4, 5])
+    .before(3)
 // → 2
-```
-
-Throws on multiple matches:
-
-```typescript
-collect([1, 2, 2, 3])
-    .sole(n => n === 2)
-// throws MultipleItemsFoundException
-```
-
-With key/value:
-
-```typescript
-collect([{ id: 1 }, { id: 2 }])
-    .sole('id', 1)
-// → { id: 1 }
-```
-
-To get first without uniqueness check, use [`first`](#first). To get first, throw if empty, use [`firstOrFail`](#firstorfail).
-
----
-
-### firstOrFail()
-
-The **firstOrFail** method returns the first element in the collection, or throws
-an exception if the collection is empty.
-
-```typescript
-collect([1, 2, 3])
-    .firstOrFail()
-// → 1
 ```
 
 With callback:
 
 ```typescript
-collect([1, 2, 3])
-    .firstOrFail(n => n > 1)
-// → 2
-```
-
-Empty collection throws:
-
-```typescript
-collect([])
-    .firstOrFail()
-// throws ItemNotFoundException
-```
-
-To returns undefined instead of throwing, use [`first`](#first). To requires exactly one match, use [`sole`](#sole).
-
----
-
-### nth()
-
-The **nth** method returns every n-th element of the collection.
-
-```typescript
-collect([1, 2, 3, 4, 5, 6])
-    .nth(2)
-    .all()
-// → [1, 3, 5]
-```
-
-With offset:
-
-```typescript
-collect([1, 2, 3, 4, 5, 6])
-    .nth(2, 1)
-    .all()
-// → [2, 4, 6]
-```
-
-To filter with custom callback, use [`filter`](/collections/filtering#filter). To take first n items, use [`take`](/collections/filtering#take).
-
----
-
-### random()
-
-The **random** method returns a random item from the collection.
-
-```typescript
-collect([1, 2, 3, 4, 5])
-    .random()
-// → 3 (random)
-```
-
-Multiple random items:
-
-```typescript
-collect([1, 2, 3, 4, 5])
-    .random(2)
-// → [2, 5] (random pair)
-```
-
-To randomize entire collection, use [`shuffle`](/collections/sorting#shuffle). To get first item, use [`first`](#first).
-
----
-
-### firstWhere()
-
-The **firstWhere** method returns the first element in the collection with the
-given key/value pair.
-
-```typescript
 collect([
-  { name: 'Taylor', age: 25 },
-  { name: 'Abigail', age: 28 },
-  { name: 'James', age: 25 },
+  { id: 1, name: 'Alice' },
+  { id: 2, name: 'Bob' },
+  { id: 3, name: 'Carol' },
 ])
-  .firstWhere('age', 25)
-// → { name: 'Taylor', age: 25 }
+  .before(item => item.name === 'Bob')
+// → { id: 1, name: 'Alice' }
 ```
 
-With operator:
-
-```typescript
-collect([
-  { name: 'Taylor', age: 25 },
-  { name: 'Abigail', age: 28 },
-])
-  .firstWhere('age', '>', 26)
-// → { name: 'Abigail', age: 28 }
-```
-
-To get first item with callback, use [`first`](#first). To get all matching items, use [`where`](/collections/filtering#where).
-
----
-
-### toArray()
-
-The **toArray** method converts the collection into a plain array. For
-associative collections, only the values are returned:
+First item returns null:
 
 ```typescript
 collect([1, 2, 3])
-    .toArray()
-// → [1, 2, 3]
+    .before(1)
+// → null
 ```
 
-```typescript
-collect({ a: 1, b: 2, c: 3 })
-    .toArray()
-// → [1, 2, 3]
-```
+To get the item after, use [`after`](#after). To find item's key, use [`search`](#search).
 
 ---
 
-### toJson()
-
-The **toJson** method converts the collection into a JSON serialized string.
-
-```typescript
-collect({ name: 'Taylor', age: 25 })
-    .toJson()
-// → '{"name":"Taylor","age":25}'
-```
-
-With array:
-
-```typescript
-collect([1, 2, 3])
-    .toJson()
-// → '[1,2,3]'
-```
-
-To format with indentation, use [`toPrettyJson`](#toprettyjson). To get raw items, use [`all`](#all).
-
----
-
-### toPrettyJson()
-
-The **toPrettyJson** method converts the collection into a formatted JSON string
-with indentation for readability.
-
-```typescript
-collect({ name: 'Taylor', age: 25 })
-    .toPrettyJson()
-// → '{\n  "name": "Taylor",\n  "age": 25\n}'
-```
-
-Custom indentation:
-
-```typescript
-collect([1, 2, 3])
-    .toPrettyJson(4)
-// → '[\n    1,\n    2,\n    3\n]'
-```
-
-To compact JSON, use [`toJson`](#tojson).
-
----
-
-### value()
-
-The **value** method retrieves a given value from the first element of the collection.
-
-```typescript
-collect([
-  { name: 'Taylor', role: 'Developer' },
-  { name: 'Abigail', role: 'Designer' },
-])
-  .value('name')
-// → 'Taylor'
-```
-
-With default:
-
-```typescript
-collect([])
-    .value('name', 'Unknown')
-// → 'Unknown'
-```
-
-To get values from all items, use [`pluck`](/collections/transforming#pluck). To get first item, use [`first`](#first).
-
----
-
-### offsetGet()
-
-The **offsetGet** method returns the value at a given offset.
-
-Part of the ArrayAccess interface for bracket-style access. Unlike
-`get()`, this method does not support default values and returns
-`undefined` for missing keys.
-
-```typescript
-collect({ name: 'Taylor', role: 'Developer' })
-    .offsetGet('name')
-// → 'Taylor'
-```
-
-With numeric index:
-
-```typescript
-collect(['a', 'b', 'c'])
-    .offsetGet(1)
-// → 'b'
-```
-
-To primary method with default value support, use [`get`](#get). To check if key exists, use [`offsetExists`](/collections/checking#offsetexists).
-
----
-
-### after()
+### after() <TryInPlayground code="collect([1, 2, 3, 4, 5])&#10;    .after(3)&#10;// → 4" />
 
 The **after** method returns the item after the given item.
 Returns null if the item is not found or is the last item.
@@ -591,37 +329,325 @@ To get the item before, use [`before`](#before). To find item's key, use [`searc
 
 ---
 
-### before()
+### toString() <TryInPlayground code="collect([1, 2, 3])&#10;    .toString()&#10;// → '1,2,3'" />
 
-The **before** method returns the item before the given item.
-Returns null if the item is not found or is the first item.
+The **toString** method returns the collection as a string representation.
+For arrays, items are joined with commas. For objects, returns JSON.
+
+With array:
 
 ```typescript
-collect([1, 2, 3, 4, 5])
-    .before(3)
+collect([1, 2, 3])
+    .toString()
+// → '1,2,3'
+```
+
+With object:
+
+```typescript
+collect({ a: 1, b: 2 })
+    .toString()
+// → '{"a":1,"b":2}'
+```
+
+To join with custom separator, use [`join`](/collections/aggregating#join). To jSON serialization, use [`toJson`](#tojson).
+
+---
+
+### sole() <TryInPlayground code="collect([1, 2, 3])&#10;    .sole(n => n === 2)&#10;// → 2" />
+
+The **sole** method returns the first element in the collection that passes
+a given truth test, but only if exactly one element matches. If no elements
+match or more than one element matches, an exception is thrown.
+
+```typescript
+collect([1, 2, 3])
+    .sole(n => n === 2)
 // → 2
+```
+
+Throws on multiple matches:
+
+```typescript
+collect([1, 2, 2, 3])
+    .sole(n => n === 2)
+// throws MultipleItemsFoundException
+```
+
+With key/value:
+
+```typescript
+collect([{ id: 1 }, { id: 2 }])
+    .sole('id', 1)
+// → { id: 1 }
+```
+
+To get first without uniqueness check, use [`first`](#first). To get first, throw if empty, use [`firstOrFail`](#firstorfail).
+
+---
+
+### firstOrFail() <TryInPlayground code="collect([1, 2, 3])&#10;    .firstOrFail()&#10;// → 1" />
+
+The **firstOrFail** method returns the first element in the collection, or throws
+an exception if the collection is empty.
+
+```typescript
+collect([1, 2, 3])
+    .firstOrFail()
+// → 1
 ```
 
 With callback:
 
 ```typescript
-collect([
-  { id: 1, name: 'Alice' },
-  { id: 2, name: 'Bob' },
-  { id: 3, name: 'Carol' },
-])
-  .before(item => item.name === 'Bob')
-// → { id: 1, name: 'Alice' }
+collect([1, 2, 3])
+    .firstOrFail(n => n > 1)
+// → 2
 ```
 
-First item returns null:
+Empty collection throws:
+
+```typescript
+collect([])
+    .firstOrFail()
+// throws ItemNotFoundException
+```
+
+To returns undefined instead of throwing, use [`first`](#first). To requires exactly one match, use [`sole`](#sole).
+
+---
+
+### nth() <TryInPlayground code="collect([1, 2, 3, 4, 5, 6])&#10;    .nth(2)&#10;    .all()&#10;// → [1, 3, 5]" />
+
+The **nth** method returns every n-th element of the collection.
+
+```typescript
+collect([1, 2, 3, 4, 5, 6])
+    .nth(2)
+    .all()
+// → [1, 3, 5]
+```
+
+With offset:
+
+```typescript
+collect([1, 2, 3, 4, 5, 6])
+    .nth(2, 1)
+    .all()
+// → [2, 4, 6]
+```
+
+To filter with custom callback, use [`filter`](/collections/filtering#filter). To take first n items, use [`take`](/collections/filtering#take).
+
+---
+
+### random() <TryInPlayground code="collect([1, 2, 3, 4, 5])&#10;    .random()&#10;// → 3 (random)" />
+
+The **random** method returns a random item from the collection.
+
+```typescript
+collect([1, 2, 3, 4, 5])
+    .random()
+// → 3 (random)
+```
+
+Multiple random items:
+
+```typescript
+collect([1, 2, 3, 4, 5])
+    .random(2)
+// → [2, 5] (random pair)
+```
+
+To randomize entire collection, use [`shuffle`](/collections/sorting#shuffle). To get first item, use [`first`](#first).
+
+---
+
+### firstWhere() <TryInPlayground code="collect([&#10;  { name: 'Taylor', age: 25 },&#10;  { name: 'Abigail', age: 28 },&#10;  { name: 'James', age: 25 },&#10;])&#10;  .firstWhere('age', 25)&#10;// → { name: 'Taylor', age: 25 }" />
+
+The **firstWhere** method returns the first element in the collection with the
+given key/value pair.
+
+```typescript
+collect([
+  { name: 'Taylor', age: 25 },
+  { name: 'Abigail', age: 28 },
+  { name: 'James', age: 25 },
+])
+  .firstWhere('age', 25)
+// → { name: 'Taylor', age: 25 }
+```
+
+With operator:
+
+```typescript
+collect([
+  { name: 'Taylor', age: 25 },
+  { name: 'Abigail', age: 28 },
+])
+  .firstWhere('age', '>', 26)
+// → { name: 'Abigail', age: 28 }
+```
+
+To get first item with callback, use [`first`](#first). To get all matching items, use [`where`](/collections/filtering#where).
+
+---
+
+### toPrettyJson() <TryInPlayground code="collect({ name: 'Taylor', age: 25 })&#10;    .toPrettyJson()&#10;// → '{\n  &quot;name&quot;: &quot;Taylor&quot;,\n  &quot;age&quot;: 25\n}'" />
+
+The **toPrettyJson** method converts the collection into a formatted JSON string
+with indentation for readability.
+
+```typescript
+collect({ name: 'Taylor', age: 25 })
+    .toPrettyJson()
+// → '{\n  "name": "Taylor",\n  "age": 25\n}'
+```
+
+Custom indentation:
 
 ```typescript
 collect([1, 2, 3])
-    .before(1)
-// → null
+    .toPrettyJson(4)
+// → '[\n    1,\n    2,\n    3\n]'
 ```
 
-To get the item after, use [`after`](#after). To find item's key, use [`search`](#search).
+To compact JSON, use [`toJson`](#tojson).
+
+---
+
+### value() <TryInPlayground code="collect([&#10;  { name: 'Taylor', role: 'Developer' },&#10;  { name: 'Abigail', role: 'Designer' },&#10;])&#10;  .value('name')&#10;// → 'Taylor'" />
+
+The **value** method retrieves a given value from the first element of the collection.
+
+```typescript
+collect([
+  { name: 'Taylor', role: 'Developer' },
+  { name: 'Abigail', role: 'Designer' },
+])
+  .value('name')
+// → 'Taylor'
+```
+
+With default:
+
+```typescript
+collect([])
+    .value('name', 'Unknown')
+// → 'Unknown'
+```
+
+To get values from all items, use [`pluck`](/collections/transforming#pluck). To get first item, use [`first`](#first).
+
+---
+
+### offsetGet() <TryInPlayground code="collect({ name: 'Taylor', role: 'Developer' })&#10;    .offsetGet('name')&#10;// → 'Taylor'" />
+
+The **offsetGet** method returns the value at a given offset.
+
+Part of the ArrayAccess interface for bracket-style access. Unlike
+`get()`, this method does not support default values and returns
+`undefined` for missing keys.
+
+```typescript
+collect({ name: 'Taylor', role: 'Developer' })
+    .offsetGet('name')
+// → 'Taylor'
+```
+
+With numeric index:
+
+```typescript
+collect(['a', 'b', 'c'])
+    .offsetGet(1)
+// → 'b'
+```
+
+To primary method with default value support, use [`get`](#get). To check if key exists, use [`offsetExists`](/collections/checking#offsetexists).
+
+---
+
+### lazyFirst() <TryInPlayground code="collect([1, 2, 3]).lazyFirst()&#10;// → 1" />
+
+Find the first item matching a predicate without creating LazyCollection.
+Faster than `.lazy().first()` for simple lookups.
+
+Get first item:
+
+```typescript
+collect([1, 2, 3]).lazyFirst()
+// → 1
+```
+
+Find first matching item:
+
+```typescript
+collect([1, 2, 3, 4, 5])
+    .lazyFirst(n => n > 3)
+// → 4
+```
+
+To standard first method, use [`first`](#first). To convert to lazy collection, use [`lazy`](/collections/transforming#lazy).
+
+---
+
+### all() <TryInPlayground code="collect([1, 2, 3])&#10;    .all()&#10;// → [1, 2, 3]" />
+
+The **all** method returns the underlying array or object represented by the collection:
+
+```typescript
+collect([1, 2, 3])
+    .all()
+// → [1, 2, 3]
+```
+
+```typescript
+collect({ name: 'Taylor', role: 'Developer' })
+    .all()
+// → { name: 'Taylor', role: 'Developer' }
+```
+
+---
+
+### toArray() <TryInPlayground code="collect([1, 2, 3])&#10;    .toArray()&#10;// → [1, 2, 3]" />
+
+The **toArray** method converts the collection into a plain array or object.
+- For sequential arrays, returns a plain array
+- For associative collections, preserves keys as an object
+- Recursively converts nested Collections
+
+```typescript
+collect([1, 2, 3])
+    .toArray()
+// → [1, 2, 3]
+```
+
+```typescript
+collect({ a: 1, b: 2, c: 3 })
+    .toArray()
+// → { a: 1, b: 2, c: 3 }
+```
+
+---
+
+### toJson() <TryInPlayground code="collect({ name: 'Taylor', age: 25 })&#10;    .toJson()&#10;// → '{&quot;name&quot;:&quot;Taylor&quot;,&quot;age&quot;:25}'" />
+
+The **toJson** method converts the collection into a JSON serialized string.
+
+```typescript
+collect({ name: 'Taylor', age: 25 })
+    .toJson()
+// → '{"name":"Taylor","age":25}'
+```
+
+With array:
+
+```typescript
+collect([1, 2, 3])
+    .toJson()
+// → '[1,2,3]'
+```
+
+To format with indentation, use [`toPrettyJson`](#toprettyjson). To get raw items, use [`all`](#all).
 
 ---

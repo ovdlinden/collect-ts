@@ -3,7 +3,7 @@
 <!-- This file is auto-generated from JSDoc. Do not edit directly. -->
 <!-- Run: bun run docs:guides -->
 
-### median()
+### median() <TryInPlayground code="collect([1, 3, 3, 6, 7, 8, 9])&#10;    .median()&#10;// → 6" />
 
 The **median** method returns the median value of a given key.
 The median is the middle value when all values are sorted in order.
@@ -39,7 +39,7 @@ To get the mean (average), use [`avg`](#avg). To get most frequent value, use [`
 
 ---
 
-### mode()
+### mode() <TryInPlayground code="collect([1, 2, 2, 3, 3, 3, 4])&#10;    .mode()&#10;// → [3]" />
 
 The **mode** method returns the mode value of a given key.
 The mode is the value that appears most often. If multiple values appear
@@ -76,21 +76,7 @@ To get the middle value, use [`median`](#median). To get the mean (average), use
 
 ---
 
-### count()
-
-The **count** method returns the total number of items in the collection.
-
-```typescript
-collect([1, 2, 3, 4, 5])
-    .count()
-// → 5
-```
-
-To count grouped by key, use [`countBy`](/collections/grouping#countby). To check if empty, use [`isEmpty`](/collections/checking#isempty).
-
----
-
-### sum()
+### sum() <TryInPlayground code="collect([1, 2, 3])&#10;    .sum()&#10;// → 6" />
 
 Sum all items, or a specific key/callback result.
 
@@ -115,7 +101,7 @@ To calculate average instead, use [`avg`](#avg). To get minimum value, use [`min
 
 ---
 
-### avg()
+### avg() <TryInPlayground code="collect([1, 2, 3])&#10;    .avg()&#10;// → 2" />
 
 The **avg** method returns the average value of a given key.
 
@@ -140,7 +126,7 @@ To get total instead of average, use [`sum`](#sum). To get minimum value, use [`
 
 ---
 
-### average()
+### average() <TryInPlayground code="collect([1, 2, 3, 4, 5])&#10;    .average()&#10;// → 3" />
 
 The **average** method returns the average value of a given key.
 This is an alias for the {@link avg} method.
@@ -160,7 +146,7 @@ collect([
   { name: 'Lamp', price: 50 },
 ])
   .average('price')
-// → 116.67 (rounded: 350 / 3)
+// → 116.66666666666667
 ```
 
 With a callback:
@@ -178,7 +164,7 @@ To primary method, use [`avg`](#avg). To sum all values, use [`sum`](#sum).
 
 ---
 
-### min()
+### min() <TryInPlayground code="collect([3, 1, 2])&#10;    .min()&#10;// → 1" />
 
 The **min** method returns the minimum value of a given key.
 
@@ -203,7 +189,7 @@ To get maximum value, use [`max`](#max). To get average value, use [`avg`](#avg)
 
 ---
 
-### max()
+### max() <TryInPlayground code="collect([1, 2, 3])&#10;    .max()&#10;// → 3" />
 
 The **max** method returns the maximum value of a given key.
 
@@ -228,7 +214,7 @@ To get minimum value, use [`min`](#min). To get average value, use [`avg`](#avg)
 
 ---
 
-### percentage()
+### percentage() <TryInPlayground code="collect([1, 1, 2, 2, 2, 3])&#10;    .percentage(value => value === 1)&#10;// → 33.33" />
 
 The **percentage** method may be used to quickly determine the percentage of
 items in the collection that pass a given truth test.
@@ -263,7 +249,7 @@ To count items, use [`count`](#count). To filter matching items, use [`filter`](
 
 ---
 
-### implode()
+### implode() <TryInPlayground code="collect([1, 2, 3, 4, 5])&#10;    .implode('-')&#10;// → '1-2-3-4-5'" />
 
 The **implode** method joins items in a collection.
 
@@ -306,7 +292,7 @@ To join with a final separator, use [`join`](#join). To convert to comma-separat
 
 ---
 
-### join()
+### join() <TryInPlayground code="collect(['a', 'b', 'c'])&#10;    .join(', ')&#10;// → 'a, b, c'" />
 
 The **join** method joins the collection's values with a string.
 
@@ -339,7 +325,7 @@ To join by property or callback, use [`implode`](#implode). To convert to comma-
 
 ---
 
-### reduce()
+### reduce() <TryInPlayground code="collect([1, 2, 3])&#10;    .reduce((carry, item) => carry + item, 0)&#10;// → 6" />
 
 The **reduce** method reduces the collection to a single value, passing the result of each
 iteration into the subsequent iteration.
@@ -371,7 +357,7 @@ To reduce with spread arguments, use [`reduceSpread`](#reducespread). To same as
 
 ---
 
-### reduceSpread()
+### reduceSpread() <TryInPlayground code="collect([1, 2, 3, 4])&#10;    .reduceSpread(&#10;        (sum, product, item) => [sum + item, product * item],&#10;        0, 1&#10;    )&#10;// → [10, 24]" />
 
 The **reduceSpread** method reduces the collection to multiple values using spread arguments.
 
@@ -390,7 +376,7 @@ To single accumulator, use [`reduce`](#reduce). To reduce by mutating an object,
 
 ---
 
-### reduceWithKeys()
+### reduceWithKeys() <TryInPlayground code="collect({ a: 1, b: 2, c: 3 })&#10;    .reduceWithKeys((carry, value, key) => {&#10;        carry[key] = value * 2&#10;        return carry&#10;    }, {})&#10;// → { a: 2, b: 4, c: 6 }" />
 
 The **reduceWithKeys** method reduces the collection with access to both value and key.
 
@@ -412,7 +398,7 @@ To primary reduce method, use [`reduce`](#reduce).
 
 ---
 
-### reduceInto()
+### reduceInto() <TryInPlayground code="collect([1, 2, 3])&#10;    .reduceInto({ total: 0 }, (carry, item) => {&#10;        carry.total += item&#10;    })&#10;// → { total: 6 }" />
 
 The **reduceInto** method reduces the collection into an existing object, mutating it.
 
@@ -442,5 +428,19 @@ collect([
 ```
 
 To reduce with immutable accumulator, use [`reduce`](#reduce). To reduce to multiple values, use [`reduceSpread`](#reducespread).
+
+---
+
+### count() <TryInPlayground code="collect([1, 2, 3, 4, 5])&#10;    .count()&#10;// → 5" />
+
+The **count** method returns the total number of items in the collection.
+
+```typescript
+collect([1, 2, 3, 4, 5])
+    .count()
+// → 5
+```
+
+To count grouped by key, use [`countBy`](/collections/grouping#countby). To check if empty, use [`isEmpty`](/collections/checking#isempty).
 
 ---

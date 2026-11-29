@@ -3,7 +3,7 @@
 <!-- This file is auto-generated from JSDoc. Do not edit directly. -->
 <!-- Run: bun run docs:guides -->
 
-### chunk()
+### chunk() <TryInPlayground code="collect([1, 2, 3, 4, 5])&#10;    .chunk(2)&#10;// → [&#10;//   Collection [1, 2],&#10;//   Collection [3, 4],&#10;//   Collection [5],&#10;// ]" />
 
 Split the collection into chunks of the given size.
 
@@ -21,7 +21,40 @@ To split into N groups, use [`split`](#split). To create overlapping windows, us
 
 ---
 
-### chunkWhile()
+### chunkBy() <TryInPlayground code="collect([1, 1, 2, 2, 1])&#10;    .chunkBy(value => value)&#10;    .toArray()&#10;// → [[1, 1], [2, 2], [1]]" />
+
+The **chunkBy** method breaks the collection into multiple, smaller collections
+by grouping adjacent items that have the same value for a given key or callback.
+Unlike `groupBy`, items with the same value that are not adjacent are placed in
+separate chunks.
+
+To chunk adjacent equal values:
+
+```typescript
+collect([1, 1, 2, 2, 1])
+    .chunkBy(value => value)
+    .toArray()
+// → [[1, 1], [2, 2], [1]]
+```
+
+To chunk by a key:
+
+```typescript
+collect([
+    { name: 'Desk', parent: 'office' },
+    { name: 'Chair', parent: 'office' },
+    { name: 'Lamp', parent: 'home' },
+]).chunkBy('parent')
+    .map(chunk => chunk.pluck('name').all())
+    .all()
+// → [['Desk', 'Chair'], ['Lamp']]
+```
+
+To chunk with a custom condition, use [`chunkWhile`](#chunkwhile). To group all equal values, adjacent or not, use [`groupBy`](#groupby).
+
+---
+
+### chunkWhile() <TryInPlayground code="collect([1, 2, 3, 5, 6, 10])&#10;    .chunkWhile((value, key, chunk) =>&#10;        chunk.last() === value - 1&#10;    )&#10;    .toArray()&#10;// → [[1, 2, 3], [5, 6], [10]]" />
 
 The **chunkWhile** method breaks the collection into multiple, smaller collections
 based on the evaluation of the given callback.
@@ -52,7 +85,7 @@ To fixed-size chunks, use [`chunk`](#chunk). To group by key/callback, use [`gro
 
 ---
 
-### split()
+### split() <TryInPlayground code="collect([1, 2, 3, 4, 5])&#10;    .split(3)&#10;    .toArray()&#10;// → [[1, 2], [3, 4], [5]]" />
 
 The **split** method breaks a collection into the given number of groups,
 distributing extra items across earlier groups to balance sizes.
@@ -77,7 +110,7 @@ To split with fewer groups allowed, use [`splitIn`](#splitin). To fixed-size chu
 
 ---
 
-### splitIn()
+### splitIn() <TryInPlayground code="collect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])&#10;    .splitIn(3)&#10;    .toArray()&#10;// → [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10]]" />
 
 The **splitIn** method breaks a collection into the given number of groups,
 filling non-terminal groups completely before allocating the remainder
@@ -94,7 +127,7 @@ To balanced distribution, use [`split`](#split). To fixed-size chunks, use [`chu
 
 ---
 
-### countBy()
+### countBy() <TryInPlayground code="collect([1, 2, 2, 3])&#10;    .countBy()&#10;// → {'1': 1, '2': 2, '3': 1}" />
 
 The **countBy** method counts the occurrences of values in the collection.
 By default it counts by the value itself, but you can pass a callback or
@@ -118,7 +151,7 @@ To group items instead of counting them, use [`groupBy`](#groupby). To get total
 
 ---
 
-### groupBy()
+### groupBy() <TryInPlayground code="collect([&#10;  { name: 'Taylor', role: 'admin' },&#10;  { name: 'Abigail', role: 'editor' },&#10;  { name: 'James', role: 'editor' },&#10;])&#10;  .groupBy('role')&#10;// → {&#10;//     admin: [{ name: 'Taylor', role: 'admin' }],&#10;//     editor: [&#10;//       { name: 'Abigail', role: 'editor' },&#10;//       { name: 'James', role: 'editor' },&#10;//     ],&#10;//   }" />
 
 Group items by a key or callback result.
 
@@ -159,7 +192,7 @@ To similar but keeps only the last item per key, use [`keyBy`](#keyby). To split
 
 ---
 
-### keyBy()
+### keyBy() <TryInPlayground code="collect([&#10;  { id: 1, name: 'Taylor' },&#10;  { id: 2, name: 'Abigail' },&#10;])&#10;  .keyBy('id')&#10;// → {&#10;//     1: { id: 1, name: 'Taylor' },&#10;//     2: { id: 2, name: 'Abigail' },&#10;//   }" />
 
 Key the collection by a field or callback result.
 
@@ -181,7 +214,7 @@ To similar but keeps all items per key, use [`groupBy`](#groupby). To transform 
 
 ---
 
-### partition()
+### partition() <TryInPlayground code="const [active, inactive] = collect([&#10;  { name: 'Taylor', active: true },&#10;  { name: 'Abigail', active: false },&#10;  { name: 'James', active: true },&#10;]).partition(u => u.active)&#10;// active  → [{ name: 'Taylor', ... }, { name: 'James', ... }]&#10;// inactive → [{ name: 'Abigail', ... }]" />
 
 Split the collection into two groups: items passing the test and items failing.
 
@@ -210,7 +243,7 @@ To split into multiple groups, use [`groupBy`](#groupby). To keep only passing i
 
 ---
 
-### sliding()
+### sliding() <TryInPlayground code="collect([1, 2, 3, 4, 5])&#10;    .sliding()&#10;    .toArray()&#10;// → [[1, 2], [2, 3], [3, 4], [4, 5]]" />
 
 The **sliding** method returns a new collection of chunks representing a
 "sliding window" view of the items in the collection.

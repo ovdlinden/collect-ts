@@ -6,7 +6,7 @@ outline: 2
 
 ::: tip Run it yourself
 ```bash
-pnpm vitest bench
+bun run bench
 ```
 Results vary by machine and Node version.
 :::
@@ -48,9 +48,9 @@ Benchmarks use [Vitest bench](https://vitest.dev/guide/features.html#benchmarkin
 Test environment: Node.js v22, Apple M-series, macOS.
 
 ```bash
-pnpm vitest bench
-pnpm vitest bench benchmarks/collect-vs-native.bench.ts
-pnpm vitest bench benchmarks/lazy.bench.ts
+bun run bench
+bun run bench benchmarks/collect-vs-native.bench.ts
+bun run bench benchmarks/lazy.bench.ts
 ```
 
 Run all benchmarks, or target a specific file.

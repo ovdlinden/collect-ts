@@ -16,7 +16,12 @@ import { collect } from '../../../src/index.ts';
 /**
  * Extract public method names from TypeScript source code.
  */
-export function extractPublicMethodsFromSource(source: string, _fileName: string, className = 'Collection'): string[] {
+export function extractPublicMethodsFromSource(
+	source: string,
+	_fileName: string,
+	declarationNames: string | readonly string[] = 'Collection',
+): string[] {
+	const names = new Set(typeof declarationNames === 'string' ? [declarationNames] : declarationNames);
 	const ast = parse(source, {
 		sourceType: 'module',
 		plugins: ['typescript'],
@@ -27,16 +32,23 @@ export function extractPublicMethodsFromSource(source: string, _fileName: string
 	traverse(ast, {
 		ClassDeclaration(path) {
 			const node = path.node;
-			if (className && node.id?.name !== className) return;
+			if (!node.id || !names.has(node.id.name)) return;
 
 			for (const member of node.body.body) {
 				if (member.type !== 'ClassMethod' && member.type !== 'TSDeclareMethod') continue;
 				if (member.key.type !== 'Identifier') continue;
+				if (member.accessibility === 'private' || member.accessibility === 'protected') continue;
+				if (member.kind === 'constructor' || member.key.name.startsWith('_')) continue;
+				methods.push(member.key.name);
+			}
+		},
+		// The public API is typed through interfaces (CollectionMethods, CollectionConstructor, ...)
+		TSInterfaceDeclaration(path) {
+			const node = path.node;
+			if (!names.has(node.id.name)) return;
 
-				const isPrivate = member.accessibility === 'private';
-				const isProtected = member.accessibility === 'protected';
-				if (isPrivate || isProtected) continue;
-
+			for (const member of node.body.body) {
+				if (member.type !== 'TSMethodSignature' || member.key.type !== 'Identifier') continue;
 				methods.push(member.key.name);
 			}
 		},
@@ -49,11 +61,14 @@ export function extractPublicMethodsFromSource(source: string, _fileName: string
  * Extract public method names from a TypeScript file.
  * This is a convenience wrapper that reads the file and calls extractPublicMethodsFromSource.
  */
-export function extractPublicMethods(filePath: string, className = 'Collection'): string[] {
+export function extractPublicMethods(
+	filePath: string,
+	declarationNames: string | readonly string[] = 'Collection',
+): string[] {
 	if (!existsSync(filePath)) {
 		throw new Error(`Cannot extract methods: file not found at ${filePath}`);
 	}
 	const source = readFileSync(filePath, 'utf-8');
 	const fileName = filePath.split('/').pop() ?? filePath;
-	return extractPublicMethodsFromSource(source, fileName, className);
+	return extractPublicMethodsFromSource(source, fileName, declarationNames);
 }

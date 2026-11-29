@@ -3,7 +3,7 @@
 <!-- This file is auto-generated from JSDoc. Do not edit directly. -->
 <!-- Run: bun run docs:guides -->
 
-### containsStrict()
+### containsStrict() <TryInPlayground code="collect([1, 2, 3])&#10;    .containsStrict(2)&#10;// → true" />
 
 The **containsStrict** method determines if the collection contains a given item
 using strict comparison (`===`).
@@ -34,7 +34,7 @@ To loose equality, use [`contains`](/collections/filtering#contains). To negatio
 
 ---
 
-### doesntContain()
+### doesntContain() <TryInPlayground code="collect([1, 2, 3])&#10;    .doesntContain(4)&#10;// → true" />
 
 The **doesntContain** method determines if the collection does not contain a given item.
 This is the inverse of {@link contains}.
@@ -65,7 +65,7 @@ To check if item exists, use [`contains`](/collections/filtering#contains). To s
 
 ---
 
-### doesntContainStrict()
+### doesntContainStrict() <TryInPlayground code="collect([1, 2, 3])&#10;    .doesntContainStrict('1')&#10;// → true (strict comparison: '1' !== 1)" />
 
 The **doesntContainStrict** method determines if the collection does not contain
 a given item using strict comparison.
@@ -80,7 +80,7 @@ To loose comparison, use [`doesntContain`](#doesntcontain). To inverse check, us
 
 ---
 
-### has()
+### has() <TryInPlayground code="collect({ name: 'Taylor', age: 25 })&#10;    .has('name')&#10;// → true" />
 
 The **has** method determines if one or more keys exist in the collection.
 When checking multiple keys, all must exist for the method to return true.
@@ -121,7 +121,7 @@ To true if ANY key exists, use [`hasAny`](#hasany). To get value at key, use [`g
 
 ---
 
-### hasAny()
+### hasAny() <TryInPlayground code="collect({ name: 'Taylor', age: 25 })&#10;    .hasAny(['name', 'email'])&#10;// → true (name exists)" />
 
 The **hasAny** method determines if any of the given keys exist in the collection.
 Returns true if at least one key exists.
@@ -144,59 +144,7 @@ To true only if ALL keys exist, use [`has`](#has). To check if value exists, use
 
 ---
 
-### isEmpty()
-
-The **isEmpty** method returns `true` if the collection is empty; otherwise, `false` is returned.
-
-```typescript
-collect([])
-    .isEmpty()
-// → true
-```
-
-Non-empty:
-
-```typescript
-collect([1, 2, 3])
-    .isEmpty()
-// → false
-```
-
-With objects:
-
-```typescript
-collect({})
-    .isEmpty()
-// → true
-```
-
-To inverse check, use [`isNotEmpty`](#isnotempty). To get number of items, use [`count`](/collections/aggregating#count).
-
----
-
-### isNotEmpty()
-
-The **isNotEmpty** method returns `true` if the collection is not empty; otherwise, `false` is returned.
-
-```typescript
-collect([1, 2, 3])
-    .isNotEmpty()
-// → true
-```
-
-Empty:
-
-```typescript
-collect([])
-    .isNotEmpty()
-// → false
-```
-
-To inverse check, use [`isEmpty`](#isempty). To get number of items, use [`count`](/collections/aggregating#count).
-
----
-
-### containsOneItem()
+### containsOneItem() <TryInPlayground code="collect([1])&#10;    .containsOneItem()&#10;// → true" />
 
 The **containsOneItem** method returns `true` if the collection contains exactly one item.
 
@@ -226,7 +174,7 @@ To get number of items, use [`count`](/collections/aggregating#count). To check 
 
 ---
 
-### hasMany()
+### hasMany() <TryInPlayground code="collect([1, 2, 3, 4, 5])&#10;    .hasMany()&#10;// → true" />
 
 The **hasMany** method determines if multiple items exist in the collection
 that match the given criteria.
@@ -261,7 +209,7 @@ To check for exactly one, use [`hasSole`](#hassole). To get exact count, use [`c
 
 ---
 
-### hasSole()
+### hasSole() <TryInPlayground code="collect([1])&#10;    .hasSole()&#10;// → true" />
 
 The **hasSole** method determines if exactly one item exists in the collection
 that matches the given criteria.
@@ -296,7 +244,7 @@ To get the sole item (throws if not exactly one), use [`sole`](/collections/find
 
 ---
 
-### every()
+### every() <TryInPlayground code="collect([1, 2, 3])&#10;    .every(n => n < 10)&#10;// → true" />
 
 The **every** method verifies that all elements of the collection pass a given truth test.
 
@@ -331,7 +279,7 @@ To checking if any item passes, use [`some`](#some). To check if a specific valu
 
 ---
 
-### some()
+### some() <TryInPlayground code="collect([1, 2, 3, 4, 5])&#10;    .some(n => n > 4)&#10;// → true" />
 
 The **some** method is an alias for the `contains` method.
 
@@ -348,32 +296,7 @@ To primary method (identical behavior), use [`contains`](/collections/filtering#
 
 ---
 
-### offsetExists()
-
-The **offsetExists** method determines if a key exists at the given offset.
-
-This method implements the ArrayAccess interface pattern, allowing bracket-style
-key existence checks. It is used internally for array-like access.
-
-```typescript
-collect({ a: 1, b: 2 })
-    .offsetExists('a')
-// → true
-```
-
-Check numeric index:
-
-```typescript
-collect(['x', 'y', 'z'])
-    .offsetExists(1)
-// → true
-```
-
-To primary method for key existence checks, use [`has`](#has). To get value at offset, use [`offsetGet`](/collections/finding#offsetget).
-
----
-
-### ensure()
+### ensure() <TryInPlayground code="collect([1, 2, 3])&#10;    .ensure('number')&#10;    .all()&#10;// → [1, 2, 3]" />
 
 The **ensure** method may be used to verify that all elements of a collection
 are of a given type or list of types. Otherwise, an exception will be thrown.
@@ -413,5 +336,82 @@ collect([1, 'hello'])
     .ensure('number')
 // throws UnexpectedValueException
 ```
+
+---
+
+### offsetExists() <TryInPlayground code="collect({ a: 1, b: 2 })&#10;    .offsetExists('a')&#10;// → true" />
+
+The **offsetExists** method determines if a key exists at the given offset.
+
+This method implements the ArrayAccess interface pattern, allowing bracket-style
+key existence checks. It is used internally for array-like access.
+
+```typescript
+collect({ a: 1, b: 2 })
+    .offsetExists('a')
+// → true
+```
+
+Check numeric index:
+
+```typescript
+collect(['x', 'y', 'z'])
+    .offsetExists(1)
+// → true
+```
+
+To primary method for key existence checks, use [`has`](#has). To get value at offset, use [`offsetGet`](/collections/finding#offsetget).
+
+---
+
+### isEmpty() <TryInPlayground code="collect([])&#10;    .isEmpty()&#10;// → true" />
+
+The **isEmpty** method returns `true` if the collection is empty; otherwise, `false` is returned.
+
+```typescript
+collect([])
+    .isEmpty()
+// → true
+```
+
+Non-empty:
+
+```typescript
+collect([1, 2, 3])
+    .isEmpty()
+// → false
+```
+
+With objects:
+
+```typescript
+collect({})
+    .isEmpty()
+// → true
+```
+
+To inverse check, use [`isNotEmpty`](#isnotempty). To get number of items, use [`count`](/collections/aggregating#count).
+
+---
+
+### isNotEmpty() <TryInPlayground code="collect([1, 2, 3])&#10;    .isNotEmpty()&#10;// → true" />
+
+The **isNotEmpty** method returns `true` if the collection is not empty; otherwise, `false` is returned.
+
+```typescript
+collect([1, 2, 3])
+    .isNotEmpty()
+// → true
+```
+
+Empty:
+
+```typescript
+collect([])
+    .isNotEmpty()
+// → false
+```
+
+To inverse check, use [`isEmpty`](#isempty). To get number of items, use [`count`](/collections/aggregating#count).
 
 ---

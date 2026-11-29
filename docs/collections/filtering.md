@@ -3,7 +3,7 @@
 <!-- This file is auto-generated from JSDoc. Do not edit directly. -->
 <!-- Run: bun run docs:guides -->
 
-### filter()
+### filter() <TryInPlayground code="collect([1, 2, 3, 4])&#10;    .filter(n => n > 2)&#10;// → [3, 4]" />
 
 The **filter** method filters the collection using the given callback, keeping only
 items that pass a given truth test. If no callback is supplied, all falsy values
@@ -27,7 +27,7 @@ To the inverse (keeps items that fail), use [`reject`](#reject). To filter by ke
 
 ---
 
-### reject()
+### reject() <TryInPlayground code="collect([1, 2, 3, 4])&#10;    .reject(n => n > 2)&#10;// → [1, 2]" />
 
 The **reject** method filters the collection using the given callback, removing
 items that pass the truth test. It is the inverse of the `filter` method.
@@ -50,7 +50,7 @@ To the inverse (keeps items that pass), use [`filter`](#filter). To excluding it
 
 ---
 
-### contains()
+### contains() <TryInPlayground code="collect([1, 2, 3])&#10;    .contains(2)&#10;// → true" />
 
 The **contains** method determines whether the collection contains a given item.
 
@@ -89,7 +89,7 @@ To strict equality (`===`), use [`containsStrict`](/collections/checking#contain
 
 ---
 
-### duplicates()
+### duplicates() <TryInPlayground code="collect(['a', 'b', 'a', 'c', 'b'])&#10;    .duplicates()&#10;    .all()&#10;// → { '2': 'a', '4': 'b' }" />
 
 The **duplicates** method retrieves and returns duplicate values from the collection.
 
@@ -117,7 +117,7 @@ To strict comparison, use [`duplicatesStrict`](#duplicatesstrict). To get unique
 
 ---
 
-### duplicatesStrict()
+### duplicatesStrict() <TryInPlayground code="collect([1, 2, 2, '2', 3, 3])&#10;    .duplicatesStrict()&#10;    .all()&#10;// → [2, 3]" />
 
 The **duplicatesStrict** method retrieves duplicate values from the collection using strict
 equality (`===`). Unlike `duplicates`, this method distinguishes between values like `1` and `'1'`.
@@ -142,15 +142,18 @@ collect([
 // → [{ id: 3, email: 'a@test.com' }]
 ```
 
-Strict vs loose comparison:
-// duplicatesStrict: 1 !== '1'
+Strict comparison treats 1 and '1' as different:
 
 ```typescript
 collect([1, '1', 1])
     .duplicatesStrict()
     .all()
 // → [1]
-// duplicates (loose): 1 == '1'
+```
+
+Loose comparison treats 1 and '1' as equal:
+
+```typescript
 collect([1, '1', 1])
     .duplicates()
     .all()
@@ -161,7 +164,7 @@ To loose equality comparison, use [`duplicates`](#duplicates). To remove duplica
 
 ---
 
-### except()
+### except() <TryInPlayground code="collect({ a: 1, b: 2, c: 3 })&#10;    .except(['a', 'c'])&#10;// → Collection { b: 2 }" />
 
 The **except** method returns all items in the collection except for those with the specified keys.
 
@@ -175,7 +178,7 @@ To include only specified keys, use [`only`](#only). To filter by custom callbac
 
 ---
 
-### only()
+### only() <TryInPlayground code="collect({ a: 1, b: 2, c: 3 })&#10;    .only(['a', 'c'])&#10;// → Collection { a: 1, c: 3 }" />
 
 The **only** method returns the items in the collection with the specified keys.
 
@@ -189,7 +192,7 @@ To exclude specified keys, use [`except`](#except). To pick specific properties 
 
 ---
 
-### skip()
+### skip() <TryInPlayground code="collect([1, 2, 3, 4, 5])&#10;    .skip(2)&#10;// → [3, 4, 5]" />
 
 The **skip** method returns a new collection without the first N items.
 
@@ -203,7 +206,7 @@ To take the first N items, use [`take`](#take). To skip and take in one call, us
 
 ---
 
-### skipUntil()
+### skipUntil() <TryInPlayground code="collect([1, 2, 3, 4])&#10;    .skipUntil(3)&#10;    .all()&#10;// → [3, 4]" />
 
 The **skipUntil** method skips items until the given callback returns true,
 then returns the remaining items.
@@ -228,7 +231,7 @@ To skip while condition is true, use [`skipWhile`](#skipwhile). To take until co
 
 ---
 
-### skipWhile()
+### skipWhile() <TryInPlayground code="collect([1, 2, 3, 4])&#10;    .skipWhile(item => item < 3)&#10;    .all()&#10;// → [3, 4]" />
 
 The **skipWhile** method skips items while the given callback returns true,
 then returns the remaining items.
@@ -244,7 +247,7 @@ To skip until condition is true, use [`skipUntil`](#skipuntil). To take while co
 
 ---
 
-### take()
+### take() <TryInPlayground code="collect([1, 2, 3, 4, 5])&#10;    .take(3)&#10;// → [1, 2, 3]" />
 
 The **take** method returns a new collection with the specified number of
 items. You may pass a negative integer to take that many items from the
@@ -268,7 +271,7 @@ To skip the first N items, use [`skip`](#skip). To skip and take in one call, us
 
 ---
 
-### takeUntil()
+### takeUntil() <TryInPlayground code="collect([1, 2, 3, 4])&#10;    .takeUntil(3)&#10;    .all()&#10;// → [1, 2]" />
 
 The **takeUntil** method returns items until the given callback returns true.
 
@@ -292,7 +295,7 @@ To take while condition is true, use [`takeWhile`](#takewhile). To skip until co
 
 ---
 
-### takeWhile()
+### takeWhile() <TryInPlayground code="collect([1, 2, 3, 4])&#10;    .takeWhile(item => item < 3)&#10;    .all()&#10;// → [1, 2]" />
 
 The **takeWhile** method returns items while the given callback returns true.
 Once the callback returns false, it stops.
@@ -308,7 +311,7 @@ To take until condition is true, use [`takeUntil`](#takeuntil). To skip while co
 
 ---
 
-### unique()
+### unique() <TryInPlayground code="collect([1, 1, 2, 2, 3])&#10;    .unique()&#10;// → Collection [1, 2, 3]" />
 
 The **unique** method returns all of the unique items in the collection.
 
@@ -339,7 +342,7 @@ To strict equality (always), use [`uniqueStrict`](#uniquestrict). To get the dup
 
 ---
 
-### uniqueStrict()
+### uniqueStrict() <TryInPlayground code="collect([1, '1', 2, '2', 3])&#10;    .uniqueStrict()&#10;    .all()&#10;// → [1, '1', 2, '2', 3]" />
 
 The **uniqueStrict** method has the same signature as the `unique` method
 but uses strict comparison (`===`) to filter unique values.
@@ -364,7 +367,7 @@ To loose equality comparison, use [`unique`](#unique). To find duplicates using 
 
 ---
 
-### where()
+### where() <TryInPlayground code="collect([&#10;    { product: 'Desk', price: 200 },&#10;    { product: 'Chair', price: 100 },&#10;    { product: 'Bookcase', price: 150 },&#10;]).where('price', 100)&#10;// → [{ product: 'Chair', price: 100 }]" />
 
 The **where** method filters the collection by a given key/value pair.
 
@@ -411,7 +414,7 @@ To strict type comparisons, use [`whereStrict`](#wherestrict). To matching again
 
 ---
 
-### whereStrict()
+### whereStrict() <TryInPlayground code="collect([&#10;  { name: 'Jim', age: 27 },&#10;  { name: 'Anna', age: '27' },&#10;  { name: 'Mark', age: 27 },&#10;])&#10;  .whereStrict('age', 27)&#10;  .pluck('name')&#10;  .all()&#10;// → ['Jim', 'Mark']" />
 
 The **whereStrict** method filters the collection by a given key/value pair using strict
 comparison (`===`). Unlike `where`, this method distinguishes between values like `1` and `'1'`.
@@ -445,7 +448,7 @@ To loose equality comparison, use [`where`](#where). To match against array of v
 
 ---
 
-### whereIn()
+### whereIn() <TryInPlayground code="collect([&#10;  { name: 'Taylor', role: 'admin' },&#10;  { name: 'Abigail', role: 'editor' },&#10;  { name: 'James', role: 'user' },&#10;])&#10;  .whereIn('role', ['admin', 'editor'])&#10;// → [&#10;//     { name: 'Taylor', role: 'admin' },&#10;//     { name: 'Abigail', role: 'editor' },&#10;//   ]" />
 
 The **whereIn** method filters the collection by a given key/value contained within the given array.
 
@@ -466,7 +469,7 @@ To excluding items in an array, use [`whereNotIn`](#wherenotin). To match single
 
 ---
 
-### whereInStrict()
+### whereInStrict() <TryInPlayground code="collect([&#10;  { id: 1, value: '1' },&#10;  { id: 2, value: 1 },&#10;])&#10;  .whereInStrict('value', [1])&#10;  .all()&#10;// → [{ id: 2, value: 1 }]" />
 
 The **whereInStrict** method filters the collection using strict comparison.
 
@@ -484,7 +487,7 @@ To loose comparison, use [`whereIn`](#wherein). To inverse, use [`whereNotInStri
 
 ---
 
-### whereNotIn()
+### whereNotIn() <TryInPlayground code="collect([&#10;  { name: 'Taylor', status: 'active' },&#10;  { name: 'Abigail', status: 'banned' },&#10;  { name: 'James', status: 'active' },&#10;])&#10;  .whereNotIn('status', ['banned', 'suspended'])&#10;// → [&#10;//     { name: 'Taylor', status: 'active' },&#10;//     { name: 'James', status: 'active' },&#10;//   ]" />
 
 The **whereNotIn** method filters the collection by a given key/value not contained within the given array.
 
@@ -505,7 +508,7 @@ To include items matching array, use [`whereIn`](#wherein). To exclude by callba
 
 ---
 
-### whereNotInStrict()
+### whereNotInStrict() <TryInPlayground code="collect([&#10;  { id: 1, value: '1' },&#10;  { id: 2, value: 1 },&#10;])&#10;  .whereNotInStrict('value', [1])&#10;  .all()&#10;// → [{ id: 1, value: '1' }]" />
 
 The **whereNotInStrict** method filters the collection using strict comparison.
 
@@ -523,7 +526,7 @@ To loose comparison, use [`whereNotIn`](#wherenotin). To inverse, use [`whereInS
 
 ---
 
-### whereBetween()
+### whereBetween() <TryInPlayground code="collect([&#10;  { product: 'Desk', price: 200 },&#10;  { product: 'Chair', price: 80 },&#10;  { product: 'Bookcase', price: 150 },&#10;  { product: 'Pencil', price: 5 },&#10;  { product: 'Monitor', price: 300 },&#10;])&#10;  .whereBetween('price', [100, 200])&#10;  .all()&#10;// → [&#10;//     { product: 'Desk', price: 200 },&#10;//     { product: 'Bookcase', price: 150 },&#10;//   ]" />
 
 The **whereBetween** method filters the collection by determining if a specified
 item value is within a given range (inclusive).
@@ -563,7 +566,7 @@ To exclude items within a range, use [`whereNotBetween`](#wherenotbetween). To f
 
 ---
 
-### whereNotBetween()
+### whereNotBetween() <TryInPlayground code="collect([&#10;  { product: 'Desk', price: 200 },&#10;  { product: 'Chair', price: 80 },&#10;  { product: 'Bookcase', price: 150 },&#10;  { product: 'Pencil', price: 5 },&#10;  { product: 'Monitor', price: 300 },&#10;])&#10;  .whereNotBetween('price', [100, 200])&#10;  .all()&#10;// → [&#10;//     { product: 'Chair', price: 80 },&#10;//     { product: 'Pencil', price: 5 },&#10;//     { product: 'Monitor', price: 300 },&#10;//   ]" />
 
 The **whereNotBetween** method filters the collection by determining if a specified item value
 is outside of a given range.
@@ -604,7 +607,7 @@ To include items within a range, use [`whereBetween`](#wherebetween). To filter 
 
 ---
 
-### whereNull()
+### whereNull() <TryInPlayground code="collect([&#10;  { name: 'Taylor', email: 'taylor@example.com' },&#10;  { name: 'James', email: null },&#10;  { name: 'Victoria', email: undefined },&#10;])&#10;  .whereNull('email')&#10;  .all()&#10;// → [&#10;//     { name: 'James', email: null },&#10;//     { name: 'Victoria', email: undefined },&#10;//   ]" />
 
 The **whereNull** method filters the collection by determining if a specified
 item value is null or undefined.
@@ -636,7 +639,7 @@ To filter items that are not null, use [`whereNotNull`](#wherenotnull). To filte
 
 ---
 
-### whereNotNull()
+### whereNotNull() <TryInPlayground code="collect([&#10;  { name: 'Taylor', email: 'taylor@example.com' },&#10;  { name: 'James', email: null },&#10;  { name: 'Victoria', email: undefined },&#10;])&#10;  .whereNotNull('email')&#10;  .all()&#10;// → [{ name: 'Taylor', email: 'taylor@example.com' }]" />
 
 The **whereNotNull** method filters the collection by determining if a specified
 item value is not null and not undefined.
@@ -665,7 +668,7 @@ To filter items that are null, use [`whereNull`](#wherenull). To filter with cus
 
 ---
 
-### whereInstanceOf()
+### whereInstanceOf() <TryInPlayground code="class User {}&#10;class Admin extends User {}&#10;collect([new User(), new Admin(), { name: 'plain' }])&#10;    .whereInstanceOf(User)&#10;    .count()&#10;// → 2 (User and Admin)" />
 
 The **whereInstanceOf** method filters the collection by a given class type,
 keeping only items that are instances of the specified class.
@@ -683,7 +686,7 @@ To filter with a custom callback, use [`filter`](#filter).
 
 ---
 
-### forPage()
+### forPage() <TryInPlayground code="collect([1, 2, 3, 4, 5, 6, 7, 8, 9])&#10;    .forPage(2, 3)&#10;    .all()&#10;// → [4, 5, 6]" />
 
 The **forPage** method returns a new collection containing the items that
 would be present on a given page number.

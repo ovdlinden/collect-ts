@@ -1,14 +1,14 @@
 {
-	"generatedAt": "2026-11-29T07:19:28.680Z",
+	"generatedAt": "2026-11-29T07:48:13.284Z",
 	"methodCount": 173,
 	"full": {
-		"raw": 63511,
-		"gzip": 15319,
-		"formatted": "15 KB"
+		"raw": 64496,
+		"gzip": 16063,
+		"formatted": "16 KB"
 	},
 	"treeshaken": {
-		"raw": 8352,
-		"gzip": 2894,
+		"raw": 8381,
+		"gzip": 2905,
 		"formatted": "2.8 KB"
 	},
 	"standalone": {

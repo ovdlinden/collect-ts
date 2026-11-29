@@ -224,20 +224,27 @@ async function computeMethodSync(
 ): Promise<MethodSyncStatus> {
 	const laravelMethods = laravelDocs.methods.pluck('name').sort();
 
-	// Read source files
-	const collectionSource = readFile(join(ROOT_DIR, 'src', 'core', 'Collection.ts'));
-	const lazySource = readFile(join(ROOT_DIR, 'src', 'LazyCollection.ts'));
+	// The public API: method signatures (api.ts), the core class and the lazy collections
+	const sources: [file: string[], declarations: string[]][] = [
+		[
+			['src', 'core', 'api.ts'],
+			['CollectionMethods', 'CollectionConstructor'],
+		],
+		[
+			['src', 'core', 'Collection.ts'],
+			['CoreCollection', 'Collection'],
+		],
+		[
+			['src', 'core', 'LazyCollection.ts'],
+			['LazyCollection', 'LazyCollectionMethods'],
+		],
+	];
+	const sourceMethods = sources.flatMap(([file, declarations]) => {
+		const source = readFile(join(ROOT_DIR, ...file));
+		return source.ok ? extractPublicMethodsFromSource(source.value, file.at(-1) ?? '', declarations) : [];
+	});
 
-	const collectionMethods = collectionSource.ok
-		? extractPublicMethodsFromSource(collectionSource.value, 'Collection.ts', 'Collection')
-		: [];
-	const lazyMethods = lazySource.ok
-		? extractPublicMethodsFromSource(lazySource.value, 'LazyCollection.ts', 'LazyCollection')
-		: [];
-
-	const tsMethods = collect([...collectionMethods, ...lazyMethods])
-		.unique()
-		.sort();
+	const tsMethods = collect(sourceMethods).unique().sort();
 
 	const missingFromTs = laravelMethods.diff(tsMethods.all());
 	const tsOnly = tsMethods.diff(laravelMethods.all());

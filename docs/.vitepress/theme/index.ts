@@ -21,8 +21,10 @@ import BundleSizeTable from './components/BundleSizeTable.vue';
 import CallbackTaxDiagram from './components/CallbackTaxDiagram.vue';
 import CopyAsMarkdown from './components/CopyAsMarkdown.vue';
 import HeroActions from './components/HeroActions.vue';
+import MethodIndex from './components/MethodIndex.vue';
 import SpeedupBar from './components/SpeedupBar.vue';
 import StatCard from './components/StatCard.vue';
+import TryInPlayground from './components/TryInPlayground.vue';
 
 export default {
 	extends: DefaultTheme,
@@ -34,8 +36,10 @@ export default {
 		app.component('CallbackTaxDiagram', CallbackTaxDiagram);
 		app.component('HomepageLazyDemo', HomepageLazyDemo);
 		app.component('LazySpotlight', LazySpotlight);
+		app.component('MethodIndex', MethodIndex);
 		app.component('SpeedupBar', SpeedupBar);
 		app.component('StatCard', StatCard);
+		app.component('TryInPlayground', TryInPlayground);
 	},
 	Layout() {
 		return h(DefaultTheme.Layout, null, {
@@ -103,12 +107,12 @@ export default {
 		});
 		watch(
 			() => route.path,
-			() =>
-				nextTick(() => {
-					initZoom();
-					initCopyFilter();
-					collapseSidebarGroups();
-				}),
+			async () => {
+				await nextTick();
+				initZoom();
+				initCopyFilter();
+				collapseSidebarGroups();
+			},
 		);
 	},
 } satisfies Theme;

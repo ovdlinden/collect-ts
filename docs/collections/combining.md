@@ -3,7 +3,7 @@
 <!-- This file is auto-generated from JSDoc. Do not edit directly. -->
 <!-- Run: bun run docs:guides -->
 
-### zip()
+### zip() <TryInPlayground code="collect(['a', 'b', 'c'])&#10;    .zip([1, 2, 3])&#10;    .all()&#10;// → [['a', 1], ['b', 2], ['c', 3]]" />
 
 The **zip** method merges together the values of the given array with the values
 of the original collection at their corresponding index.
@@ -15,20 +15,20 @@ collect(['a', 'b', 'c'])
 // → [['a', 1], ['b', 2], ['c', 3]]
 ```
 
-With different lengths:
+With different lengths, missing values are undefined:
 
 ```typescript
 collect(['a', 'b'])
     .zip([1, 2, 3])
     .all()
-// → [['a', 1], ['b', 2]]
+// → [['a', 1], ['b', 2], [undefined, 3]]
 ```
 
 To use values as keys/values, use [`combine`](#combine).
 
 ---
 
-### diff()
+### diff() <TryInPlayground code="collect([1, 2, 3, 4, 5])&#10;    .diff([2, 4, 6])&#10;    .all()&#10;// → [1, 3, 5]" />
 
 The **diff** method compares the collection against another array or collection
 based on its values. This method returns the values in the original collection
@@ -54,7 +54,7 @@ To compare by keys, use [`diffKeys`](#diffkeys). To compare by key and value, us
 
 ---
 
-### diffUsing()
+### diffUsing() <TryInPlayground code="collect(['Apple', 'Banana', 'Cherry'])&#10;    .diffUsing(['apple', 'cherry'], (a, b) =>&#10;        a.toLowerCase().localeCompare(b.toLowerCase())&#10;    )&#10;    .all()&#10;// → ['Banana']" />
 
 The **diffUsing** method compares the collection against another array or collection
 using a callback for comparison. The callback should return 0 when two values are
@@ -75,7 +75,7 @@ To compare using default equality, use [`diff`](#diff).
 
 ---
 
-### diffKeys()
+### diffKeys() <TryInPlayground code="collect({ a: 1, b: 2, c: 3 })&#10;    .diffKeys({ a: 10, c: 30, d: 40 })&#10;    .all()&#10;// → { b: 2 }" />
 
 The **diffKeys** method compares the collection against another array or collection
 based on its keys. This method returns the key/value pairs in the original collection
@@ -92,7 +92,7 @@ To compare by values, use [`diff`](#diff). To compare by key and value, use [`di
 
 ---
 
-### diffKeysUsing()
+### diffKeysUsing() <TryInPlayground code="collect({ Name: 'Alice', AGE: 30 })&#10;    .diffKeysUsing({ name: '', age: 0 }, (a, b) =>&#10;        a.toLowerCase().localeCompare(b.toLowerCase())&#10;    )&#10;    .all()&#10;// → {} (all keys match case-insensitively)" />
 
 The **diffKeysUsing** method compares the collection against another array or collection
 based on its keys using a callback. The callback should return 0 when two keys are
@@ -113,7 +113,7 @@ To compare keys using default equality, use [`diffKeys`](#diffkeys).
 
 ---
 
-### diffAssoc()
+### diffAssoc() <TryInPlayground code="collect({ a: 1, b: 2, c: 3 })&#10;    .diffAssoc({ a: 1, b: 20, d: 4 })&#10;    .all()&#10;// → { b: 2, c: 3 }" />
 
 The **diffAssoc** method compares the collection against another array or collection
 based on its keys and values. This method returns the key/value pairs in the original
@@ -130,7 +130,7 @@ To compare by values only, use [`diff`](#diff). To compare by keys only, use [`d
 
 ---
 
-### diffAssocUsing()
+### diffAssocUsing() <TryInPlayground code="collect({ Name: 'Alice', Age: 30 })&#10;    .diffAssocUsing({ name: 'Alice', age: 25 }, (a, b) =>&#10;        a.toLowerCase().localeCompare(b.toLowerCase())&#10;    )&#10;    .all()&#10;// → { Age: 30 } (Name matches, Age differs in value)" />
 
 The **diffAssocUsing** method compares the collection against another array or collection
 based on its keys and values, using a callback for key comparison. The callback should
@@ -151,7 +151,7 @@ To compare using default key equality, use [`diffAssoc`](#diffassoc). To compare
 
 ---
 
-### intersect()
+### intersect() <TryInPlayground code="collect([1, 2, 3, 4, 5])&#10;    .intersect([2, 4, 6])&#10;    .all()&#10;// → [2, 4]" />
 
 The **intersect** method removes any values from the original collection that are not
 present in the given array or collection.
@@ -176,7 +176,7 @@ To intersect by keys, use [`intersectByKeys`](#intersectbykeys). To get values N
 
 ---
 
-### intersectUsing()
+### intersectUsing() <TryInPlayground code="collect(['Apple', 'Banana', 'Cherry'])&#10;    .intersectUsing(['apple', 'cherry'], (a, b) =>&#10;        a.toLowerCase().localeCompare(b.toLowerCase())&#10;    )&#10;    .all()&#10;// → ['Apple', 'Cherry']" />
 
 The **intersectUsing** method removes values not present in the given array or collection,
 using a callback for comparison. The callback should return 0 when two values are
@@ -197,7 +197,7 @@ To intersect using default equality, use [`intersect`](#intersect).
 
 ---
 
-### intersectAssoc()
+### intersectAssoc() <TryInPlayground code="collect({ name: 'Alice', age: 30, city: 'NYC' })&#10;    .intersectAssoc({ name: 'Alice', age: 25, city: 'NYC' })&#10;    .all()&#10;// → { name: 'Alice', city: 'NYC' }" />
 
 The **intersectAssoc** method compares the collection against another array or collection,
 returning key/value pairs that are present in both. Unlike `intersect`, this method
@@ -216,7 +216,7 @@ To intersect by values only, use [`intersect`](#intersect). To intersect by keys
 
 ---
 
-### intersectAssocUsing()
+### intersectAssocUsing() <TryInPlayground code="collect({ Name: 'Alice', AGE: 30 })&#10;    .intersectAssocUsing({ name: 'Alice', age: 30 }, (a, b) =>&#10;        a.toLowerCase().localeCompare(b.toLowerCase())&#10;    )&#10;    .all()&#10;// → { Name: 'Alice', AGE: 30 }" />
 
 The **intersectAssocUsing** method compares the collection against another array or collection
 based on both keys and values, using a callback for key comparison. The callback should
@@ -237,7 +237,7 @@ To intersect using default key equality, use [`intersectAssoc`](#intersectassoc)
 
 ---
 
-### intersectByKeys()
+### intersectByKeys() <TryInPlayground code="collect({ a: 1, b: 2, c: 3 })&#10;    .intersectByKeys({ a: 10, c: 30, d: 40 })&#10;    .all()&#10;// → { a: 1, c: 3 }" />
 
 The **intersectByKeys** method removes any keys from the original collection that are
 not present in the given array or collection.
@@ -253,7 +253,7 @@ To intersect by values, use [`intersect`](#intersect). To get keys NOT in the ot
 
 ---
 
-### merge()
+### merge() <TryInPlayground code="collect({ name: 'Alice', age: 25 })&#10;    .merge({ age: 30, city: 'NYC' })&#10;// → { name: 'Alice', age: 30, city: 'NYC' }" />
 
 The **merge** method merges the given array or collection with the original collection.
 If a string key in the given items matches a string key in the original collection,
@@ -279,7 +279,7 @@ To keeping original values for duplicate keys, use [`union`](#union). To merge n
 
 ---
 
-### mergeRecursive()
+### mergeRecursive() <TryInPlayground code="collect({ user: { name: 'Alice', settings: { theme: 'dark' } } })&#10;    .mergeRecursive({ user: { settings: { language: 'en' } } })&#10;    .all()&#10;// → { user: { name: 'Alice', settings: { theme: 'dark', language: 'en' } } }" />
 
 The **mergeRecursive** method merges the given array or collection recursively with
 the original collection. If a string key in the given items matches a string key
@@ -308,7 +308,7 @@ To shallow merge (overwrites nested objects), use [`merge`](#merge). To similar 
 
 ---
 
-### union()
+### union() <TryInPlayground code="collect({ a: 1, b: 2 })&#10;    .union({ b: 3, c: 4 })&#10;    .all()&#10;// → { a: 1, b: 2, c: 4 }" />
 
 The **union** method adds the given array to the collection. If the given array
 contains keys that are already in the original collection, the original
@@ -325,7 +325,7 @@ To overwrites existing keys, use [`merge`](#merge). To use values as keys, use [
 
 ---
 
-### combine()
+### combine() <TryInPlayground code="collect(['name', 'age'])&#10;    .combine(['Taylor', 25])&#10;    .all()&#10;// → { name: 'Taylor', age: 25 }" />
 
 The **combine** method combines the values of the collection, as keys, with the
 values of another array or collection.
@@ -350,7 +350,7 @@ To merge collections element-by-element, use [`zip`](#zip). To create key/value 
 
 ---
 
-### crossJoin()
+### crossJoin() <TryInPlayground code="collect(['S', 'M', 'L'])&#10;    .crossJoin(['red', 'blue'])&#10;    .all()&#10;// → [&#10;//   ['S', 'red'], ['S', 'blue'],&#10;//   ['M', 'red'], ['M', 'blue'],&#10;//   ['L', 'red'], ['L', 'blue']&#10;// ]" />
 
 The **crossJoin** method cross joins the collection's values among the given
 arrays or collections, returning a Cartesian product with all possible permutations.
@@ -381,7 +381,7 @@ To pair by index instead of creating all combinations, use [`zip`](#zip).
 
 ---
 
-### concat()
+### concat() <TryInPlayground code="collect([1, 2, 3])&#10;    .concat([4, 5, 6])&#10;// → [1, 2, 3, 4, 5, 6]" />
 
 The **concat** method appends the given array or collection's values onto the end
 of another collection. Unlike `merge`, this method does not consider keys and
@@ -406,7 +406,7 @@ To merge with key consideration, use [`merge`](#merge). To append single items (
 
 ---
 
-### replace()
+### replace() <TryInPlayground code="collect(['a', 'b', 'c'])&#10;    .replace({ 1: 'B', 2: 'C' })&#10;    .all()&#10;// → ['a', 'B', 'C']" />
 
 The **replace** method replaces items in the collection by key. Existing keys will be
 overwritten with the new values. This is useful for merging settings or configurations
@@ -434,7 +434,7 @@ To merge without replacing by numeric key, use [`merge`](#merge). To replace nes
 
 ---
 
-### replaceRecursive()
+### replaceRecursive() <TryInPlayground code="collect({&#10;    user: { name: 'Alice', settings: { theme: 'dark', lang: 'en' } }&#10;}).replaceRecursive({&#10;    user: { settings: { theme: 'light' } }&#10;}).all()&#10;// → { user: { name: 'Alice', settings: { theme: 'light', lang: 'en' } } }" />
 
 The **replaceRecursive** method works like `replace`, but it will recurse into
 nested objects and apply the same replacement process to the inner values.
@@ -454,7 +454,7 @@ To shallow replacement, use [`replace`](#replace). To similar but merges arrays 
 
 ---
 
-### with()
+### with() <TryInPlayground code="const users = collect([{ id: 1, name: 'Alice' }]);&#10;const orders = collect([{ userId: 1, total: 100 }]);&#10;users.with(orders).map((user, related) => ({&#10;  ...user,&#10;  orderCount: related.count(),&#10;}))" />
 
 The **with** method pairs the collection with a related collection, creating a
 WithCollection that allows ORM-style operations where each primary item can be

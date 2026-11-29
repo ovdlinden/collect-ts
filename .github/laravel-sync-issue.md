@@ -21,16 +21,16 @@ The weekly sync check found issues that need attention.
 ### Action Required
 
 **If Laravel baseline changed:**
-1. Run `pnpm docs:sync` locally to update baseline
+1. Run `bun run docs:sync` locally to update baseline
 2. Review changes with `git diff scripts/docs/baseline/`
 3. Commit: `git add scripts/docs/baseline/ && git commit -m "sync: update Laravel docs baseline"`
 
 **If methods are missing:**
 1. Implement missing methods in `src/Collection.ts` or `src/LazyCollection.ts`
-2. Run `pnpm docs:check` to verify
+2. Run `bun run docs:check` to verify
 
 **When done:**
-- [ ] Run `pnpm docs:check` - should pass with ✅
+- [ ] Run `bun run docs:check` - should pass with ✅
 - [ ] Close this issue
 
 ---

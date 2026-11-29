@@ -8,20 +8,20 @@
 bun add collect-ts
 ```
 
-```bash [pnpm]
-pnpm add collect-ts
-```
-
 ```bash [npm]
 npm install collect-ts
+```
+
+```bash [pnpm]
+pnpm add collect-ts
 ```
 
 ```bash [yarn]
 yarn add collect-ts
 ```
 
-```bash [jsr]
-npx jsr add @ovdlinden/collect-ts
+```bash [deno]
+deno add jsr:@ovdlinden/collect-ts
 ```
 
 :::

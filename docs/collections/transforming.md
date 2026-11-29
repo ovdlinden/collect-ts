@@ -3,7 +3,7 @@
 <!-- This file is auto-generated from JSDoc. Do not edit directly. -->
 <!-- Run: bun run docs:guides -->
 
-### range()
+### range() <TryInPlayground code="Collection.range(1, 5)&#10;// → Collection [1, 2, 3, 4, 5]" />
 
 The **range** method creates a collection containing numbers within a specified range.
 
@@ -27,7 +27,7 @@ To generate by calling a function N times, use [`times`](#times).
 
 ---
 
-### times()
+### times() <TryInPlayground code="Collection.times(3, i => i * 2)&#10;// → Collection [2, 4, 6]" />
 
 The **times** method creates a new collection by invoking the given closure a specified number of times.
 
@@ -52,7 +52,7 @@ To generate a range between two numbers, use [`range`](#range).
 
 ---
 
-### map()
+### map() <TryInPlayground code="collect([1, 2, 3])&#10;    .map(n => n * 2)&#10;// → Collection [2, 4, 6]" />
 
 The **map** method iterates over the collection and passes each value to the given callback.
 The callback is free to modify the item and return it, thus forming a new collection of
@@ -79,7 +79,7 @@ To extract a single property by key, use [`pluck`](#pluck). To transform and cha
 
 ---
 
-### mapWithKeys()
+### mapWithKeys() <TryInPlayground code="collect([&#10;    { name: 'John', department: 'Sales' },&#10;    { name: 'Jane', department: 'Marketing' }&#10;]).mapWithKeys(emp => [emp.name, emp.department])&#10;  .all()&#10;// → { John: 'Sales', Jane: 'Marketing' }" />
 
 The **mapWithKeys** method iterates through the collection and passes each value
 to the given callback. The callback should return an associative array containing
@@ -98,7 +98,7 @@ To transform values keeping original keys, use [`map`](#map). To key by a proper
 
 ---
 
-### mapToDictionary()
+### mapToDictionary() <TryInPlayground code="collect([&#10;  { name: 'John', department: 'Sales' },&#10;  { name: 'Jane', department: 'Sales' },&#10;  { name: 'Bob', department: 'Marketing' },&#10;])&#10;  .mapToDictionary(emp => [emp.department, emp.name])&#10;  .all()&#10;// → { Sales: ['John', 'Jane'], Marketing: ['Bob'] }" />
 
 The **mapToDictionary** method runs the given callback over each item and groups
 the returned values by their keys.
@@ -118,7 +118,7 @@ To similar but returns nested Collections, use [`mapToGroups`](#maptogroups). To
 
 ---
 
-### mapToGroups()
+### mapToGroups() <TryInPlayground code="collect([&#10;  { name: 'John', department: 'Sales' },&#10;  { name: 'Jane', department: 'Sales' },&#10;  { name: 'Bob', department: 'Marketing' },&#10;])&#10;  .mapToGroups(emp => [emp.department, emp.name])&#10;// → { Sales: Collection ['John', 'Jane'], Marketing: Collection ['Bob'] }" />
 
 The **mapToGroups** method groups the collection's items by the given callback.
 The callback returns a [key, value] tuple that determines the grouping.
@@ -130,14 +130,14 @@ collect([
   { name: 'Bob', department: 'Marketing' },
 ])
   .mapToGroups(emp => [emp.department, emp.name])
-// → { Sales: Collection(['John', 'Jane']), Marketing: Collection(['Bob']) }
+// → { Sales: Collection ['John', 'Jane'], Marketing: Collection ['Bob'] }
 ```
 
 To similar but returns plain arrays, use [`mapToDictionary`](#maptodictionary). To group by key without value transformation, use [`groupBy`](/collections/grouping#groupby).
 
 ---
 
-### mapInto()
+### mapInto() <TryInPlayground code="class Currency {&#10;    constructor(public amount: number) {}&#10;    format() { return `$${this.amount.toFixed(2)}`; }&#10;}&#10;collect([100, 250, 50])&#10;    .mapInto(Currency)&#10;    .map(c => c.format())&#10;    .all()&#10;// → ['$100.00', '$250.00', '$50.00']" />
 
 The **mapInto** method iterates over the collection and creates a new instance
 of the given class for each item, passing the item value and key to the constructor.
@@ -158,7 +158,7 @@ To transform with arbitrary callback, use [`map`](#map). To pass entire collecti
 
 ---
 
-### mapSpread()
+### mapSpread() <TryInPlayground code="collect([[1, 2], [3, 4], [5, 6]])&#10;    .mapSpread((a, b) => a + b)&#10;    .all()&#10;// → [3, 7, 11]" />
 
 The **mapSpread** method iterates over the collection's items, passing each nested
 item value into the given callback as separate arguments.
@@ -183,7 +183,7 @@ To iterate without transforming, use [`eachSpread`](#eachspread). To map and fla
 
 ---
 
-### flatMap()
+### flatMap() <TryInPlayground code="collect([[1, 2], [3, 4]])&#10;    .flatMap(arr => arr.map(n => n * 2))&#10;// → Collection [2, 4, 6, 8]" />
 
 Map each item then flatten the results by one level.
 
@@ -197,7 +197,7 @@ To transform without flattening, use [`map`](#map). To flatten without mapping, 
 
 ---
 
-### collapse()
+### collapse() <TryInPlayground code="collect([[1, 2], [3, 4], [5]])&#10;    .collapse()&#10;// → [1, 2, 3, 4, 5]" />
 
 The **collapse** method collapses a collection of arrays into a single, flat collection.
 It merges the elements of nested arrays or Collections into one level.
@@ -220,7 +220,7 @@ To recursively flatten to any depth, use [`flatten`](#flatten). To map then coll
 
 ---
 
-### collapseWithKeys()
+### collapseWithKeys() <TryInPlayground code="collect({&#10;  a: { x: 1 },&#10;  b: { y: 2 },&#10;})&#10;  .collapseWithKeys()&#10;  .all()&#10;// → { x: 1, y: 2 }" />
 
 The **collapseWithKeys** method collapses a collection of arrays into a single, flat
 collection while preserving the original keys.
@@ -239,7 +239,7 @@ To collapse without preserving keys, use [`collapse`](#collapse). To flatten nes
 
 ---
 
-### flatten()
+### flatten() <TryInPlayground code="collect([[1, [2, [3]]], [4]])&#10;    .flatten()&#10;// → [1, 2, 3, 4]" />
 
 The **flatten** method flattens a multi-dimensional collection into a single dimension.
 You may optionally pass a depth argument to limit how many levels deep the flattening
@@ -265,7 +265,7 @@ To flatten by exactly one level, use [`collapse`](#collapse). To flatten to dot 
 
 ---
 
-### flip()
+### flip() <TryInPlayground code="collect({ name: 'taylor', framework: 'laravel' })&#10;    .flip()&#10;// → { taylor: 'name', laravel: 'framework' }" />
 
 The **flip** method swaps the collection's keys with their corresponding values. Values
 are converted to strings since object keys must be strings.
@@ -288,7 +288,7 @@ To get just the keys, use [`keys`](/collections/finding#keys). To get just the v
 
 ---
 
-### pad()
+### pad() <TryInPlayground code="collect([1, 2, 3])&#10;    .pad(5, 0)&#10;    .all()&#10;// → [1, 2, 3, 0, 0]" />
 
 The **pad** method fills the array with the given value until the array reaches
 the specified size. This method behaves like PHP's `array_pad` function.
@@ -327,9 +327,9 @@ To take items from start or end, use [`take`](/collections/filtering#take). To i
 
 ---
 
-### put()
+### put() <TryInPlayground code="collect({ name: 'Taylor' })&#10;    .put('age', 25)&#10;    .all()&#10;// → { name: 'Taylor', age: 25 }" />
 
-The **put** method sets the given key and value in the collection.
+The **put** method sets the given key and value in the this.
 This method modifies the collection in place.
 
 ```typescript
@@ -352,9 +352,9 @@ To append to end of array, use [`push`](#push). To add to beginning, use [`prepe
 
 ---
 
-### push()
+### push() <TryInPlayground code="collect([1, 2, 3])&#10;    .push(4)&#10;    .all()&#10;// → [1, 2, 3, 4]" />
 
-The **push** method appends an item to the end of the collection.
+The **push** method appends an item to the end of the this.
 This method modifies the collection in place.
 
 ```typescript
@@ -377,9 +377,9 @@ To add to beginning, use [`prepend`](#prepend). To set by key, use [`put`](#put)
 
 ---
 
-### prepend()
+### prepend() <TryInPlayground code="collect([2, 3, 4])&#10;    .prepend(1)&#10;    .all()&#10;// → [1, 2, 3, 4]" />
 
-The **prepend** method adds an item to the beginning of the collection.
+The **prepend** method adds an item to the beginning of the this.
 This method modifies the collection in place.
 
 ```typescript
@@ -402,7 +402,7 @@ To add to end, use [`push`](#push). To remove from beginning, use [`shift`](#shi
 
 ---
 
-### unshift()
+### unshift() <TryInPlayground code="collect([3, 4, 5])&#10;    .unshift(1, 2)&#10;    .all()&#10;// → [1, 2, 3, 4, 5]" />
 
 The **unshift** method adds one or more items to the beginning of the collection.
 
@@ -417,7 +417,7 @@ To add single item to beginning, use [`prepend`](#prepend). To add to end, use [
 
 ---
 
-### pop()
+### pop() <TryInPlayground code="const collection = collect([1, 2, 3, 4, 5])&#10;collection.pop()&#10;// → 5&#10;collection.all()&#10;// → [1, 2, 3, 4]" />
 
 The **pop** method removes and returns the last item from the collection.
 This method modifies the collection in place.
@@ -444,7 +444,7 @@ To add to end, use [`push`](#push). To remove from beginning, use [`shift`](#shi
 
 ---
 
-### shift()
+### shift() <TryInPlayground code="const collection = collect([1, 2, 3, 4, 5])&#10;collection.shift()&#10;// → 1&#10;collection.all()&#10;// → [2, 3, 4, 5]" />
 
 The **shift** method removes and returns the first item from the collection.
 This method modifies the collection in place.
@@ -471,7 +471,7 @@ To add to beginning, use [`prepend`](#prepend). To remove from end, use [`pop`](
 
 ---
 
-### add()
+### add() <TryInPlayground code="collect([1, 2, 3])&#10;    .add(4)&#10;    .all()&#10;// → [1, 2, 3, 4]" />
 
 The **add** method appends an item to the end of the collection.
 This is an alias for {@link push}.
@@ -487,7 +487,7 @@ To add to end, use [`push`](#push). To add to beginning, use [`prepend`](#prepen
 
 ---
 
-### forget()
+### forget() <TryInPlayground code="collect({ a: 1, b: 2, c: 3 })&#10;    .forget('b')&#10;    .all()&#10;// → { a: 1, c: 3 }" />
 
 The **forget** method removes an item from the collection by its key.
 This method modifies the collection in place. Unlike `except`, this method
@@ -515,7 +515,7 @@ To return new collection without keys (immutable), use [`except`](/collections/f
 
 ---
 
-### select()
+### select() <TryInPlayground code="collect([&#10;  { id: 1, name: 'Alice', email: 'alice@example.com', role: 'admin' },&#10;  { id: 2, name: 'Bob', email: 'bob@example.com', role: 'user' },&#10;])&#10;  .select(['name', 'email'])&#10;  .all()&#10;// → [&#10;//   { name: 'Alice', email: 'alice@example.com' },&#10;//   { name: 'Bob', email: 'bob@example.com' },&#10;// ]" />
 
 The **select** method selects the given keys from the collection, similar to
 an SQL SELECT statement.
@@ -537,7 +537,7 @@ To select keys from the collection itself, use [`only`](/collections/filtering#o
 
 ---
 
-### pluck()
+### pluck() <TryInPlayground code="collect([&#10;  { id: 1, name: 'Taylor' },&#10;  { id: 2, name: 'Abigail' },&#10;])&#10;  .pluck('name')&#10;// → ['Taylor', 'Abigail']" />
 
 Extract values at a given path from each item.
 
@@ -565,7 +565,7 @@ To transform items with full callback control, use [`map`](#map). To get first i
 
 ---
 
-### transform()
+### transform() <TryInPlayground code="const collection = collect([1, 2, 3])&#10;collection.transform(n => n * 2)&#10;collection.all()&#10;// → [2, 4, 6]" />
 
 The **transform** method iterates over the collection and calls the given callback
 with each item in the collection. The items in the collection will be replaced
@@ -583,9 +583,9 @@ Chain after transform:
 
 ```typescript
 collect({ price: 100, tax: 10 })
-    .transform((v, k) => k === 'price' ? v * 1.1 : v)
+    .transform((v, k) => k === 'price' ? v * 2 : v)
     .sum()
-// → 120
+// → 210
 ```
 
 Transform object values:
@@ -601,7 +601,7 @@ To transform without mutation (returns new collection), use [`map`](#map). To it
 
 ---
 
-### multiply()
+### multiply() <TryInPlayground code="collect([1, 2])&#10;    .multiply(3)&#10;    .all()&#10;// → [1, 2, 1, 2, 1, 2]" />
 
 The **multiply** method creates multiple copies of all items in the collection.
 
@@ -616,7 +616,7 @@ To pad to a specific size, use [`pad`](#pad).
 
 ---
 
-### splice()
+### splice() <TryInPlayground code="const collection = collect([1, 2, 3, 4, 5])&#10;const chunk = collection.splice(2)&#10;// chunk      → [3, 4, 5]&#10;// collection → [1, 2]" />
 
 The **splice** method removes and returns a slice of items starting at the
 specified index. You may pass a second argument to limit the size of the
@@ -654,7 +654,7 @@ To extract without mutation, use [`slice`](/collections/finding#slice). To take 
 
 ---
 
-### dot()
+### dot() <TryInPlayground code="collect({&#10;    user: { name: 'John', address: { city: 'NYC' } }&#10;}).dot().all()&#10;// → { 'user.name': 'John', 'user.address.city': 'NYC' }" />
 
 The **dot** method flattens a multi-dimensional collection into a single level
 collection that uses "dot" notation to indicate depth. This is useful for
@@ -685,7 +685,7 @@ To expand dot notation back to nested structure, use [`undot`](#undot). To flatt
 
 ---
 
-### undot()
+### undot() <TryInPlayground code="collect({&#10;    'user.name': 'John',&#10;    'user.address.city': 'NYC'&#10;}).undot().all()&#10;// → { user: { name: 'John', address: { city: 'NYC' } } }" />
 
 The **undot** method expands a single-level collection that uses "dot" notation
 into a multi-dimensional collection. This is the inverse of the `dot` method.
@@ -719,7 +719,7 @@ To flatten to dot notation, use [`dot`](#dot).
 
 ---
 
-### each()
+### each() <TryInPlayground code="collect([1, 2, 3])&#10;    .each(n => console.log(n))&#10;// logs: 1, 2, 3" />
 
 The **each** method iterates over the items in the collection and passes each item to a closure.
 
@@ -747,7 +747,7 @@ To execute callback on entire collection, use [`tap`](#tap). To transform items 
 
 ---
 
-### eachSpread()
+### eachSpread() <TryInPlayground code="collect([['John', 35], ['Jane', 28]])&#10;    .eachSpread((name, age) => {&#10;        console.log(`${name} is ${age} years old`);&#10;    })&#10;// Logs: &quot;John is 35 years old&quot;&#10;// Logs: &quot;Jane is 28 years old&quot;" />
 
 The **eachSpread** method iterates over the collection's items, passing each nested
 item value into the given callback as separate arguments.
@@ -785,7 +785,7 @@ To transform with spread arguments, use [`mapSpread`](#mapspread). To iterate wi
 
 ---
 
-### collect()
+### collect() <TryInPlayground code="const original = collect([1, 2, 3])&#10;const copy = original.collect()&#10;// original and copy are separate instances" />
 
 The **collect** method returns a new Collection instance with the current items.
 This is useful when you want to break the chain and get a fresh collection,
@@ -814,7 +814,7 @@ To convert subclass to base Collection, use [`toBase`](#tobase).
 
 ---
 
-### toBase()
+### toBase() <TryInPlayground code="class CustomCollection extends Collection {}&#10;const custom = new CustomCollection([1, 2, 3])&#10;const base = custom.toBase()&#10;// base instanceof Collection === true" />
 
 The **toBase** method returns a base Collection instance from the current collection.
 This is useful when working with collection subclasses and you need to ensure
@@ -833,7 +833,7 @@ To create a new collection copy, use [`collect`](#collect).
 
 ---
 
-### pipe()
+### pipe() <TryInPlayground code="collect([1, 2, 3])&#10;    .pipe(c => c.sum() * 2)&#10;// → 12" />
 
 The **pipe** method passes the collection to the given closure and returns the result
 of the executed closure. This is useful for wrapping the collection in custom logic
@@ -870,7 +870,7 @@ To execute callback but return collection unchanged, use [`tap`](#tap). To pass 
 
 ---
 
-### pipeInto()
+### pipeInto() <TryInPlayground code="class Report {&#10;    constructor(private data: Collection<number>) {}&#10;    summary() { return { total: this.data.sum(), avg: this.data.avg() }; }&#10;}&#10;collect([10, 20, 30])&#10;    .pipeInto(Report)&#10;    .summary()&#10;// → { total: 60, avg: 20 }" />
 
 The **pipeInto** method creates a new instance of the given class and passes the
 collection into the constructor. This is useful for wrapping the collection in
@@ -891,7 +891,7 @@ To pass collection to a callback, use [`pipe`](#pipe). To create instances from 
 
 ---
 
-### pipeThrough()
+### pipeThrough() <TryInPlayground code="collect([1, 2, 3])&#10;    .pipeThrough([&#10;        c => c.sum(),      // 6&#10;        n => n * 2,        // 12&#10;        n => `Total: ${n}` // 'Total: 12'&#10;    ])&#10;// → 'Total: 12'" />
 
 The **pipeThrough** method passes the collection through a series of callbacks and
 returns the final result. Each callback receives the result of the previous callback,
@@ -922,7 +922,7 @@ To pass through a single callback, use [`pipe`](#pipe).
 
 ---
 
-### tap()
+### tap() <TryInPlayground code="collect([1, 2, 3])&#10;  .map(n => n * 2)&#10;  .tap(c => console.log(c.all()))&#10;  .filter(n => n > 2)" />
 
 Pass the collection to the given callback and return it unchanged.
 
@@ -941,7 +941,7 @@ To execute callback for each item, use [`each`](#each). To transform and return 
 
 ---
 
-### dump()
+### dump() <TryInPlayground code="collect([1, 2, 3])&#10;    .map(n => n * 2)&#10;    .dump()              // Logs: [2, 4, 6]&#10;    .filter(n => n > 3)&#10;    .all()&#10;// → [4, 6]" />
 
 The **dump** method outputs the collection's items to the console and returns the
 collection, allowing you to inspect the contents at any point in a method chain
@@ -974,7 +974,7 @@ To dump and halt execution, use [`dd`](#dd). To execute any callback mid-chain, 
 
 ---
 
-### dd()
+### dd() <TryInPlayground code="collect([1, 2, 3])&#10;    .map(n => n * 2)&#10;    .dd()  // Logs: [2, 4, 6], then throws&#10;    .filter(n => n > 3)  // Never reached" />
 
 The **dd** method outputs the collection's items to the console and then throws
 an error to halt script execution. This is useful for debugging when you want
@@ -999,7 +999,7 @@ To dump without halting, use [`dump`](#dump).
 
 ---
 
-### when()
+### when() <TryInPlayground code="collect([1, 2, 3])&#10;    .when(true, c => c.map(n => n * 2))&#10;    .all()&#10;// → [2, 4, 6]" />
 
 The **when** method executes the given callback when the first argument evaluates to true.
 The collection instance and the resolved value are passed to the closure.
@@ -1042,7 +1042,7 @@ To execute when condition is falsy, use [`unless`](#unless). To execute when col
 
 ---
 
-### unless()
+### unless() <TryInPlayground code="const isAdmin = false&#10;collect([&#10;  { title: 'Public Post', public: true },&#10;  { title: 'Draft', public: false },&#10;])&#10;  .unless(isAdmin, c => c.where('public', true))&#10;  .all()&#10;// → [{ title: 'Public Post', public: true }]" />
 
 The **unless** method executes the given callback when the first argument evaluates to false.
 This is the inverse of the `when` method. An optional second callback is executed when
@@ -1075,14 +1075,14 @@ collect([
     c => c
   )
   .all()
-// → both posts (showAll is true, so default runs)
+// → [{ title: 'Published', published: true }, { title: 'Draft', published: false }]
 ```
 
 To execute when condition is truthy, use [`when`](#when). To execute when collection is not empty, use [`unlessEmpty`](#unlessempty).
 
 ---
 
-### whenEmpty()
+### whenEmpty() <TryInPlayground code="collect([])&#10;    .whenEmpty(c => c.push('default'))&#10;    .all()&#10;// → ['default']" />
 
 The **whenEmpty** method executes the given callback when the collection is empty.
 An optional second callback is executed when the collection is not empty.
@@ -1108,7 +1108,7 @@ To execute when collection has items, use [`whenNotEmpty`](#whennotempty). To ex
 
 ---
 
-### whenNotEmpty()
+### whenNotEmpty() <TryInPlayground code="collect([&#10;  { id: 1, total: 100 },&#10;  { id: 2, total: 200 },&#10;])&#10;  .whenNotEmpty(c => c.pluck('total'))&#10;  .all()&#10;// → [100, 200]" />
 
 The **whenNotEmpty** method executes the given callback when the collection is not empty.
 An optional second callback is executed when the collection is empty.
@@ -1140,7 +1140,7 @@ To execute when collection is empty, use [`whenEmpty`](#whenempty). To alias for
 
 ---
 
-### unlessEmpty()
+### unlessEmpty() <TryInPlayground code="collect([1, 2, 3])&#10;    .unlessEmpty(c => c.map(n => n * 2))&#10;    .all()&#10;// → [2, 4, 6]" />
 
 The **unlessEmpty** method executes the given callback when the collection is not empty.
 This is an alias for {@link whenNotEmpty}.
@@ -1165,7 +1165,7 @@ To canonical method, use [`whenNotEmpty`](#whennotempty). To execute when collec
 
 ---
 
-### unlessNotEmpty()
+### unlessNotEmpty() <TryInPlayground code="collect([])&#10;    .unlessNotEmpty(() => collect(['No data']))&#10;    .all()&#10;// → ['No data']" />
 
 The **unlessNotEmpty** method executes the given callback when the collection is empty.
 This is an alias for {@link whenEmpty}.
@@ -1192,7 +1192,7 @@ To canonical method, use [`whenEmpty`](#whenempty). To execute when collection i
 
 ---
 
-### offsetSet()
+### offsetSet() <TryInPlayground code="const collection = collect({ a: 1 })&#10;collection.offsetSet('b', 2)&#10;collection.all()&#10;// → { a: 1, b: 2 }" />
 
 The **offsetSet** method sets the value at a given offset.
 
@@ -1231,12 +1231,12 @@ To primary method for setting values, use [`put`](#put). To append to collection
 
 ---
 
-### offsetUnset()
+### offsetUnset() <TryInPlayground code="const collection = collect({ a: 1, b: 2, c: 3 })&#10;collection.offsetUnset('b')&#10;collection.all()&#10;// → { a: 1, c: 3 }" />
 
 The **offsetUnset** method removes the value at a given offset.
 
 Part of the ArrayAccess interface for bracket-style deletion. This method modifies
-the collection in place. For arrays, this does not re-index the remaining items.
+the collection in place, like {@link forget}.
 
 Remove by key:
 
@@ -1253,14 +1253,14 @@ Remove by index:
 const collection = collect(['x', 'y', 'z'])
 collection.offsetUnset(1)
 collection.all()
-// → { '0': 'x', '2': 'z' }  // Note: does not re-index
+// → ['x', 'z']
 ```
 
 To primary method for removing items, use [`forget`](#forget). To remove and return a value, use [`pull`](/collections/finding#pull).
 
 ---
 
-### lazy()
+### lazy() <TryInPlayground code="collect([1, 2, 3, 4, 5])&#10;    .lazy()&#10;    .map(n => n * 2)&#10;    .filter(n => n > 4)&#10;    .take(2)&#10;    .all()&#10;// → [6, 8]" />
 
 The **lazy** method returns a new LazyCollection instance from the underlying items.
 
@@ -1306,14 +1306,5 @@ collect(['a', 'b', 'c'])
 ```
 
 To convert back to eager Collection, use [`collect`](#collect).
-
----
-
-### mapWithKey()
-
-The **mapWithKey** method iterates through the collection with access to a related
-collection, allowing transformation based on related data.
-
-To simple transformation, use [`map`](#map). To transform and change keys, use [`mapWithKeys`](#mapwithkeys).
 
 ---
