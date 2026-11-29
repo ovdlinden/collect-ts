@@ -10,6 +10,7 @@
  */
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import { lazy } from '../core/method.js';
 
 /**
  * Standalone map function.
@@ -32,32 +33,44 @@ export function map<T, U>(items: readonly T[], callback: (value: T, index: numbe
 }
 
 /**
+ * Method implementation with lazy dispatch attached.
+ */
+const mapFn = /* @__PURE__ */ lazy(
+	// Lazy transform for LazyCollection
+	(callback: (item: unknown, i: number) => unknown) =>
+		function* (source: Iterable<unknown>) {
+			let i = 0;
+			for (const item of source) yield callback(item, i++);
+		},
+)(function map<T, U, CK extends CollectionKind>(
+	this: CoreCollection<T, CK>,
+	callback: (value: T, key: number | string) => U,
+): CoreCollection<U, CK> {
+	const arr = this.getArrayItems();
+	if (arr) {
+		const result: U[] = new Array(arr.length);
+		for (let i = 0; i < arr.length; i++) {
+			result[i] = callback(arr[i], i);
+		}
+		return this.newInstance(result) as CoreCollection<U, CK>;
+	}
+
+	// Object path
+	const items = this.getItems();
+	const result: Record<string, U> = {};
+	for (const [key, value] of Object.entries(items)) {
+		result[key] = callback(value, key);
+	}
+	return this.newInstance(result, true) as CoreCollection<U, CK>;
+});
+
+/**
  * Method definition for Collection attachment.
  */
 export const mapMethod: MethodDefinition<'map'> = {
 	name: 'map',
 	chainable: true,
-	fn<T, U, CK extends CollectionKind>(
-		this: CoreCollection<T, CK>,
-		callback: (value: T, key: number | string) => U,
-	): CoreCollection<U, CK> {
-		const arr = this.getArrayItems();
-		if (arr) {
-			const result: U[] = new Array(arr.length);
-			for (let i = 0; i < arr.length; i++) {
-				result[i] = callback(arr[i], i);
-			}
-			return this.newInstance(result) as CoreCollection<U, CK>;
-		}
-
-		// Object path
-		const items = this.getItems();
-		const result: Record<string, U> = {};
-		for (const [key, value] of Object.entries(items)) {
-			result[key] = callback(value, key);
-		}
-		return this.newInstance(result, true) as CoreCollection<U, CK>;
-	},
+	fn: mapFn,
 };
 
 export default mapMethod;

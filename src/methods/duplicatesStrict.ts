@@ -54,9 +54,10 @@ export const duplicatesStrictMethod: MethodDefinition<'duplicatesStrict'> = {
 	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>, callback?: ValueRetriever<T>): CoreCollection<T, CK> {
 		const arr = this.getArrayItems();
 		const items = arr ?? Object.values(this.getItems());
+		const keys = arr ? items.map((_, i) => String(i)) : Object.keys(this.getItems());
 
 		const seen = new Set<unknown>();
-		const duplicates: T[] = [];
+		const duplicates: Record<string, T> = {};
 
 		for (let i = 0; i < items.length; i++) {
 			const item = items[i];
@@ -65,19 +66,19 @@ export const duplicatesStrictMethod: MethodDefinition<'duplicatesStrict'> = {
 			if (callback === undefined) {
 				value = item;
 			} else if (typeof callback === 'function') {
-				value = callback(item, arr ? i : Object.keys(this.getItems())[i]);
+				value = callback(item, keys[i]);
 			} else {
 				value = dataGet(item, callback);
 			}
 
 			if (seen.has(value)) {
-				duplicates.push(item);
+				duplicates[keys[i]] = item;
 			} else {
 				seen.add(value);
 			}
 		}
 
-		return this.newInstance(duplicates) as CoreCollection<T, CK>;
+		return this.newInstance(duplicates, true) as CoreCollection<T, CK>;
 	},
 };
 

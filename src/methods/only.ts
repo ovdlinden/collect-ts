@@ -21,9 +21,15 @@ export function only<T, K extends keyof T>(items: T, keys: K[]): Pick<T, K> {
 export const onlyMethod: MethodDefinition<'only'> = {
 	name: 'only',
 	chainable: true,
-	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>, keys: string[]): CoreCollection<T, CK> {
+	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>, keys: string | string[] | null): CoreCollection<T, CK> {
+		// null means return all items
+		if (keys === null) {
+			return this;
+		}
+
 		const items = this.getItems();
-		const keySet = new Set(keys);
+		const keyArray = Array.isArray(keys) ? keys : [keys];
+		const keySet = new Set(keyArray);
 		const result: Record<string, T> = {};
 
 		for (const [key, value] of Object.entries(items)) {

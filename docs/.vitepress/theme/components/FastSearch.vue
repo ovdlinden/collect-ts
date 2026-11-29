@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import MiniSearch, { type SearchResult as MiniSearchResult } from 'minisearch';
-import { collect } from '../../../../src/Collection';
+import { collect } from '../../../../src/index';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vitepress';
 

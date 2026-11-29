@@ -96,7 +96,7 @@ export const toStringMethod: MethodDefinition<'toString'> = {
 	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>): string {
 		const arr = this.getArrayItems();
 		if (arr !== null) {
-			return arr.join(',');
+			return arr.join(', ');
 		}
 		return JSON.stringify(this.getItems());
 	},

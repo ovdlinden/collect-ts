@@ -86,13 +86,42 @@ export const groupByMethod: MethodDefinition<'groupBy'> = {
 
 		// General path: callback or preserveKeys
 		const getKey = valueRetriever<T, string | string[]>(groupByKey);
-		const items = arr ?? Object.values(this.getItems());
+		const itemsMap = this.getItems();
+		const items = arr ?? Object.values(itemsMap);
+		const keys = arr ? items.map((_, i) => String(i)) : Object.keys(itemsMap);
+
+		if (preserveKeys) {
+			// Preserve original keys in the groups
+			const groups: Record<string, Record<string, T>> = Object.create(null);
+
+			for (let i = 0; i < items.length; i++) {
+				const item = items[i];
+				const originalKey = keys[i];
+				const groupKeys = getKey(item, i);
+				const keyArray = Array.isArray(groupKeys) ? groupKeys : [groupKeys];
+
+				for (const k of keyArray) {
+					const gk = toGroupKey(k);
+					if (!groups[gk]) groups[gk] = {};
+					groups[gk][originalKey] = item;
+				}
+			}
+
+			const wrapped: Record<string, CoreCollection<T, CK>> = Object.create(null);
+			for (const key of Object.keys(groups)) {
+				wrapped[key] = this.newInstance(groups[key], true) as CoreCollection<T, CK>;
+			}
+
+			return this.newInstance(wrapped, true) as CoreCollection<CoreCollection<T, CK>, CK>;
+		}
+
+		// Non-preserveKeys path
 		const groups: Record<string, T[]> = Object.create(null);
 
 		for (let i = 0; i < items.length; i++) {
 			const item = items[i];
-			const keys = getKey(item, i);
-			const keyArray = Array.isArray(keys) ? keys : [keys];
+			const groupKeys = getKey(item, i);
+			const keyArray = Array.isArray(groupKeys) ? groupKeys : [groupKeys];
 
 			for (const k of keyArray) {
 				const gk = toGroupKey(k);

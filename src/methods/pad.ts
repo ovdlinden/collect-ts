@@ -101,17 +101,21 @@ export const spliceMethod: MethodDefinition<'splice'> = {
 		this: CoreCollection<T, CK>,
 		start: number,
 		deleteCount?: number,
-		replacement?: T[],
+		replacement?: T | T[],
 	): CoreCollection<T, CK> {
 		const arr = this.getArrayItems();
 		if (arr === null) {
 			throw new Error('splice() only works on array collections');
 		}
 
+		// Convert single replacement to array
+		const replacementArray: T[] =
+			replacement !== undefined ? (Array.isArray(replacement) ? replacement : [replacement]) : [];
+
 		const args: [number, number, ...T[]] =
 			deleteCount !== undefined
-				? replacement
-					? [start, deleteCount, ...replacement]
+				? replacementArray.length > 0
+					? [start, deleteCount, ...replacementArray]
 					: [start, deleteCount]
 				: [start, arr.length - start];
 

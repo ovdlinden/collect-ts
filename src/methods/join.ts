@@ -37,15 +37,28 @@ export const joinMethod: MethodDefinition<'join'> = {
 export const implodeMethod: MethodDefinition<'implode'> = {
 	name: 'implode',
 	chainable: false,
-	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>, keyOrGlue: string, glue?: string): string {
+	fn<T, CK extends CollectionKind>(
+		this: CoreCollection<T, CK>,
+		keyOrGlue: string | ((value: T, key: number | string) => unknown),
+		glue?: string | null,
+	): string {
 		const arr = this.getArrayItems();
 		const items = arr ?? Object.values(this.getItems());
+		const keys = arr ? null : Object.keys(this.getItems());
 
-		if (glue === undefined) {
-			return items.map(String).join(keyOrGlue);
+		// Handle callback
+		if (typeof keyOrGlue === 'function') {
+			return items.map((item, i) => String(keyOrGlue(item, keys ? keys[i] : i))).join(glue ?? '');
 		}
 
-		return items.map((item) => String(dataGet(item, keyOrGlue))).join(glue);
+		// Check if first item is an object - then treat keyOrGlue as a key
+		const first = items[0];
+		if (typeof first === 'object' && first !== null) {
+			return items.map((item) => String(dataGet(item, keyOrGlue))).join(glue ?? '');
+		}
+
+		// Otherwise treat keyOrGlue as glue for primitives (null defaults to empty string)
+		return items.map(String).join(keyOrGlue ?? '');
 	},
 };
 

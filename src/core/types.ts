@@ -3,6 +3,8 @@
  * These types are used throughout the library and exported for user consumption.
  */
 
+import type { CoreCollection } from './Collection.js';
+
 /** Brand symbol for identifying collection-like objects */
 export const COLLECTION_BRAND: unique symbol = Symbol.for('collect-ts.collection');
 
@@ -92,15 +94,25 @@ export type PathValue<T, P extends string> = P extends `${infer K}.${infer Rest}
 		: never;
 
 /** Unwrap one level of array or Collection nesting. Returns T unchanged if not nested. */
-export type Collapse<T> = T extends readonly (infer U)[] ? U : T;
+export type Collapse<T> = 0 extends 1 & T
+	? T
+	: T extends readonly (infer U)[]
+		? U
+		: T extends CoreCollection<infer U, CollectionKind>
+			? U
+			: T;
 
 /** Recursive flatten to depth D. Same pattern as lib.es2019.array.d.ts FlatArray. */
 export type FlattenDepth<T, D extends number> = {
 	done: T;
+	// any stays any; recursing into it never terminates
+	any: T;
 	recur: T extends readonly (infer U)[]
 		? FlattenDepth<U, [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20][D]>
-		: T;
-}[D extends -1 ? 'done' : 'recur'];
+		: T extends CoreCollection<infer U, CollectionKind>
+			? FlattenDepth<U, [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20][D]>
+			: T;
+}[0 extends 1 & T ? 'any' : D extends -1 ? 'done' : 'recur'];
 
 /** Type guard for collection-like objects */
 export function isCollection(value: unknown): value is CollectionLike<unknown> {

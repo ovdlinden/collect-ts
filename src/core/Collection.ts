@@ -170,6 +170,23 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 		return this.#ops.length > 0;
 	}
 
+	/** Mark the source as transferred (for lazy() ownership tracking) */
+	markSourceTransferred(): void {
+		if (this.#source !== null) {
+			this.#sourceTransferred = true;
+		}
+	}
+
+	/** Check if the source has already been transferred */
+	isSourceTransferred(): boolean {
+		return this.#sourceTransferred;
+	}
+
+	/** Get the raw source (generator/iterable) if available */
+	getSource(): Iterable<T> | (() => Generator<T>) | null {
+		return this.#source;
+	}
+
 	// === Instance Creation ===
 
 	/** Create a new collection instance with the same kind settings */
@@ -179,8 +196,8 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 
 	// === Macro System ===
 
-	static macro(name: string, fn: (...args: unknown[]) => unknown): void {
-		collectionMacros.set(name, fn);
+	static macro(name: string, fn: (...args: never[]) => unknown): void {
+		collectionMacros.set(name, fn as (...args: unknown[]) => unknown);
 	}
 
 	static hasMacro(name: string): boolean {
@@ -193,6 +210,67 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 
 	static getMacro(name: string): ((...args: unknown[]) => unknown) | undefined {
 		return collectionMacros.get(name);
+	}
+
+	// === Static Factory Methods ===
+
+	/** Create a new collection from items */
+	static make<U>(items: CollectInput<U> = []): CoreCollection<U, CollectionKind> {
+		return new CoreCollection<U, CollectionKind>(items);
+	}
+
+	/** Wrap a value in a collection (returns unchanged if already a collection) */
+	static wrap<U>(value: Iterable<U> | U): CoreCollection<U, 'array'> {
+		if (Array.isArray(value)) return new CoreCollection(value);
+		if (value && typeof value === 'object' && Symbol.iterator in value) {
+			return new CoreCollection([...(value as Iterable<U>)]);
+		}
+		return new CoreCollection([value as U]);
+	}
+
+	/** Unwrap a collection or array to a plain array */
+	static unwrap<U>(value: U[] | CoreCollection<U, CollectionKind>): U[] {
+		if (value instanceof CoreCollection) return value.toArray() as U[];
+		if (Array.isArray(value)) return value;
+		// Check for duck-typed collections with toArray
+		if (typeof value === 'object' && value !== null && 'toArray' in value) {
+			const obj = value as { toArray?: unknown };
+			if (typeof obj.toArray === 'function') {
+				return (obj.toArray as () => U[])();
+			}
+		}
+		// Return as-is for other types (handles @ts-expect-error tests with primitives)
+		return value as unknown as U[];
+	}
+
+	/** Create an empty collection */
+	static empty<U>(): CoreCollection<U, 'array'> {
+		return new CoreCollection<U, 'array'>([]);
+	}
+
+	/** Create a collection of numbers in a range */
+	static range(from: number, to: number): CoreCollection<number, 'array'> {
+		const result: number[] = [];
+		const step = from <= to ? 1 : -1;
+		for (let i = from; step > 0 ? i <= to : i >= to; i += step) {
+			result.push(i);
+		}
+		return new CoreCollection(result);
+	}
+
+	/** Create a collection by calling a callback n times */
+	static times<U>(n: number, callback?: (index: number) => U): CoreCollection<U | number, 'array'> {
+		if (n < 1) return new CoreCollection([]);
+		const result: (U | number)[] = [];
+		for (let i = 1; i <= n; i++) {
+			result.push(callback ? callback(i) : i);
+		}
+		return new CoreCollection(result);
+	}
+
+	/** Create a collection from a JSON string */
+	static fromJson<U>(json: string): CoreCollection<U, CollectionKind> {
+		return new CoreCollection(JSON.parse(json));
 	}
 
 	// === Pipeline System ===
@@ -220,6 +298,47 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 		if (!allOpsCompilable(this.#ops)) return 'iterator';
 		if (this.#arrayItems.length < 1000 && terminal === 'all') return 'eager';
 		return 'compiled';
+	}
+
+	/** Debug method to explain pipeline state */
+	_explain(terminal = 'all'): {
+		source: 'array' | 'object' | 'generator';
+		sourceSize: number | 'unknown';
+		ops: Operation[];
+		mode: ExecutionMode;
+		allCompilable: boolean;
+		reason: string;
+	} {
+		const source = this.#arrayItems ? 'array' : this.#source ? 'generator' : 'object';
+		const sourceSize = this.#arrayItems
+			? this.#arrayItems.length
+			: source === 'object'
+				? Object.keys(this.items).length
+				: 'unknown';
+		const compilable = allOpsCompilable(this.#ops);
+		const mode = this._chooseMode(terminal);
+
+		let reason: string;
+		if (!this.#arrayItems) {
+			reason = 'Non-array source requires iterator mode';
+		} else if (this.#ops.length === 0) {
+			reason = 'No pending operations - direct access';
+		} else if (!compilable) {
+			reason = 'Contains callback-based operations - requires iterator';
+		} else if (typeof sourceSize === 'number' && sourceSize < 1000 && terminal === 'all') {
+			reason = 'Small array with full terminal - eager is acceptable';
+		} else {
+			reason = 'Key-based operations - compiled loop optimal';
+		}
+
+		return {
+			source,
+			sourceSize,
+			ops: [...this.#ops],
+			mode,
+			allCompilable: compilable,
+			reason,
+		};
 	}
 
 	/** Ensure source is consumed and return array if available */

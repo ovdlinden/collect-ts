@@ -25,9 +25,10 @@ export const keysMethod: MethodDefinition<'keys'> = {
 	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>): CoreCollection<string | number, 'array'> {
 		const arr = this.getArrayItems();
 		if (arr) {
-			const result: number[] = new Array(arr.length);
+			// Keys are always strings in Laravel, even for arrays
+			const result: string[] = new Array(arr.length);
 			for (let i = 0; i < arr.length; i++) {
-				result[i] = i;
+				result[i] = String(i);
 			}
 			return this.newInstance(result, false) as CoreCollection<string | number, 'array'>;
 		}

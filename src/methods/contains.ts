@@ -4,7 +4,7 @@
  */
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
-import { dataGet } from '../core/utils.js';
+import { operatorForWhere, useAsCallable } from '../core/utils.js';
 
 /**
  * Standalone contains function.
@@ -31,34 +31,72 @@ export const containsMethod: MethodDefinition<'contains'> = {
 	fn<T, CK extends CollectionKind>(
 		this: CoreCollection<T, CK>,
 		keyOrValue: string | T | ((item: T, key: number | string) => boolean),
+		operatorOrValue?: unknown,
 		value?: unknown,
 	): boolean {
+		// biome-ignore lint/complexity/noArguments: detect explicit undefined vs omitted
+		const argCount = arguments.length;
+
+		// Check for source-backed collection (generator/iterable) for lazy iteration
+		const source = this.getSource?.();
+		if (source !== null && source !== undefined) {
+			const iter = typeof source === 'function' ? source() : source[Symbol.iterator]();
+			let index = 0;
+
+			// Single argument
+			if (argCount === 1) {
+				// Callback form
+				if (useAsCallable(keyOrValue)) {
+					const cb = keyOrValue as (item: T, key: number | string) => boolean;
+					for (const item of { [Symbol.iterator]: () => iter }) {
+						if (cb(item as T, index++)) return true;
+					}
+					return false;
+				}
+
+				// Direct value form
+				for (const item of { [Symbol.iterator]: () => iter }) {
+					// biome-ignore lint/suspicious/noDoubleEquals: loose comparison by design
+					if (item == keyOrValue) return true;
+				}
+				return false;
+			}
+
+			// Multiple arguments - use operatorForWhere
+			const filter = operatorForWhere<T>(keyOrValue as string, operatorOrValue, value);
+			for (const item of { [Symbol.iterator]: () => iter }) {
+				if (filter(item as T, index++)) return true;
+			}
+			return false;
+		}
+
 		const arr = this.getArrayItems();
 		const items = arr ?? Object.values(this.getItems());
+		const keys = arr ? items.map((_, i) => i) : Object.keys(this.getItems());
 
-		// Callback form
-		if (typeof keyOrValue === 'function') {
-			const cb = keyOrValue as (item: T, key: number | string) => boolean;
-			for (let i = 0; i < items.length; i++) {
-				if (cb(items[i], arr ? i : Object.keys(this.getItems())[i])) return true;
+		// Single argument - callback or direct value
+		if (argCount === 1) {
+			// Callback form
+			if (useAsCallable(keyOrValue)) {
+				const cb = keyOrValue as (item: T, key: number | string) => boolean;
+				for (let i = 0; i < items.length; i++) {
+					if (cb(items[i], keys[i])) return true;
+				}
+				return false;
 			}
-			return false;
-		}
 
-		// Key-value form
-		if (value !== undefined) {
-			const key = keyOrValue as string;
+			// Direct value form
 			for (let i = 0; i < items.length; i++) {
 				// biome-ignore lint/suspicious/noDoubleEquals: loose comparison by design
-				if (dataGet(items[i], key) == value) return true;
+				if (items[i] == keyOrValue) return true;
 			}
 			return false;
 		}
 
-		// Direct value form
+		// Multiple arguments - use operatorForWhere (handles 'key', 'value' and 'key', 'op', 'value')
+		const filter = operatorForWhere<T>(keyOrValue as string, operatorOrValue, value);
 		for (let i = 0; i < items.length; i++) {
-			// biome-ignore lint/suspicious/noDoubleEquals: loose comparison by design
-			if (items[i] == keyOrValue) return true;
+			if (filter(items[i], keys[i])) return true;
 		}
 		return false;
 	},

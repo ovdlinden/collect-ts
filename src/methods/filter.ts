@@ -10,6 +10,7 @@
  */
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import { lazy } from '../core/method.js';
 
 /**
  * Standalone filter function.
@@ -37,38 +38,54 @@ export function filter<T>(items: readonly T[], callback?: (value: T, index: numb
 }
 
 /**
+ * Method implementation with lazy dispatch attached.
+ */
+const filterFn = /* @__PURE__ */ lazy(
+	// Lazy transform for LazyCollection
+	(predicate?: (item: unknown, i: number) => boolean) =>
+		function* (source: Iterable<unknown>) {
+			let i = 0;
+			for (const item of source) {
+				// Filter truthy values when no predicate, otherwise use predicate
+				if (predicate ? predicate(item, i++) : Boolean(item)) yield item;
+			}
+		},
+)(function filter<T, CK extends CollectionKind>(
+	this: CoreCollection<T, CK>,
+	callback?: (value: T, key: number | string) => boolean,
+): CoreCollection<T, CK> {
+	const arr = this.getArrayItems();
+	if (arr) {
+		if (!callback) {
+			return this.newInstance(arr.filter(Boolean)) as CoreCollection<T, CK>;
+		}
+		const result: T[] = [];
+		for (let i = 0; i < arr.length; i++) {
+			if (callback(arr[i], i)) result.push(arr[i]);
+		}
+		return this.newInstance(result) as CoreCollection<T, CK>;
+	}
+
+	// Object path
+	const items = this.getItems();
+	const result: Record<string, T> = {};
+	for (const [key, value] of Object.entries(items)) {
+		if (callback ? callback(value, key) : value) {
+			result[key] = value;
+		}
+	}
+	// Preserve the original associative flag
+	return this.newInstance(result, this.isAssociative) as CoreCollection<T, CK>;
+});
+
+/**
  * Method definition for Collection attachment.
  * The SWC plugin imports this to build tree-shakeable Collections.
  */
 export const filterMethod: MethodDefinition<'filter'> = {
 	name: 'filter',
 	chainable: true,
-	fn<T, CK extends CollectionKind>(
-		this: CoreCollection<T, CK>,
-		callback?: (value: T, key: number | string) => boolean,
-	): CoreCollection<T, CK> {
-		const arr = this.getArrayItems();
-		if (arr) {
-			if (!callback) {
-				return this.newInstance(arr.filter(Boolean)) as CoreCollection<T, CK>;
-			}
-			const result: T[] = [];
-			for (let i = 0; i < arr.length; i++) {
-				if (callback(arr[i], i)) result.push(arr[i]);
-			}
-			return this.newInstance(result) as CoreCollection<T, CK>;
-		}
-
-		// Object path
-		const items = this.getItems();
-		const result: Record<string, T> = {};
-		for (const [key, value] of Object.entries(items)) {
-			if (callback ? callback(value, key) : value) {
-				result[key] = value;
-			}
-		}
-		return this.newInstance(result, true) as CoreCollection<T, CK>;
-	},
+	fn: filterFn,
 };
 
 export default filterMethod;

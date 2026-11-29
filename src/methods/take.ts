@@ -4,6 +4,7 @@
  */
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import { lazy } from '../core/method.js';
 
 /**
  * Standalone take function.
@@ -15,18 +16,51 @@ export function take<T>(items: readonly T[], count: number): T[] {
 	return items.slice(0, count);
 }
 
+/**
+ * Method implementation with lazy dispatch attached.
+ */
+const takeFn = /* @__PURE__ */ lazy(
+	// Lazy transform for LazyCollection
+	(n: number) =>
+		function* (source: Iterable<unknown>) {
+			if (n === 0) return;
+			if (n < 0) {
+				// Negative: take last N items (must buffer)
+				const items = [...source];
+				const start = Math.max(0, items.length + n);
+				for (let i = start; i < items.length; i++) yield items[i];
+				return;
+			}
+			let count = 0;
+			for (const item of source) {
+				yield item;
+				if (++count >= n) return;
+			}
+		},
+)(function take<T, CK extends CollectionKind>(this: CoreCollection<T, CK>, count: number): CoreCollection<T, CK> {
+	const arr = this.getArrayItems();
+
+	// Fast path: array-backed collection - use deferred execution
+	if (arr && count >= 0) {
+		return (this as unknown as { _extend: (op: unknown) => CoreCollection<T, CK> })._extend({
+			type: 'take',
+			n: count,
+			compilable: true,
+		});
+	}
+
+	// Fallback: immediate execution
+	const items = arr ?? Object.values(this.getItems());
+	if (count < 0) {
+		return this.newInstance(items.slice(count)) as CoreCollection<T, CK>;
+	}
+	return this.newInstance(items.slice(0, count)) as CoreCollection<T, CK>;
+});
+
 export const takeMethod: MethodDefinition<'take'> = {
 	name: 'take',
 	chainable: true,
-	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>, count: number): CoreCollection<T, CK> {
-		const arr = this.getArrayItems();
-		const items = arr ?? Object.values(this.getItems());
-
-		if (count < 0) {
-			return this.newInstance(items.slice(count)) as CoreCollection<T, CK>;
-		}
-		return this.newInstance(items.slice(0, count)) as CoreCollection<T, CK>;
-	},
+	fn: takeFn,
 };
 
 export default takeMethod;

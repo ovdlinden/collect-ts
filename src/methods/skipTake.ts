@@ -3,6 +3,7 @@
  */
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import { lazy } from '../core/method.js';
 
 function useAsCallable<T>(value: unknown): value is (value: T, key: string) => boolean {
 	return typeof value === 'function';
@@ -36,7 +37,22 @@ function useAsCallable<T>(value: unknown): value is (value: T, key: string) => b
 export const skipUntilMethod: MethodDefinition<'skipUntil'> = {
 	name: 'skipUntil',
 	chainable: true,
-	fn<T, CK extends CollectionKind>(
+	// LazyCollection streams this through the transform instead of materialising
+	fn: /* @__PURE__ */ lazy((value: unknown) => {
+		const callback =
+			typeof value === 'function'
+				? (value as (item: unknown, key: number) => boolean)
+				: (item: unknown) => item === value;
+		return function* (source: Iterable<unknown>) {
+			let skipping = true;
+			let index = 0;
+			for (const item of source) {
+				if (skipping && !callback(item, index++)) continue;
+				skipping = false;
+				yield item;
+			}
+		};
+	})(function skipUntil<T, CK extends CollectionKind>(
 		this: CoreCollection<T, CK>,
 		value: T | ((value: T, key: string) => boolean),
 	): CoreCollection<T, CK> {
@@ -65,7 +81,7 @@ export const skipUntilMethod: MethodDefinition<'skipUntil'> = {
 			}
 		}
 		return this.newInstance(result, true) as CoreCollection<T, CK>;
-	},
+	}),
 };
 
 /**
@@ -90,7 +106,22 @@ export const skipUntilMethod: MethodDefinition<'skipUntil'> = {
 export const skipWhileMethod: MethodDefinition<'skipWhile'> = {
 	name: 'skipWhile',
 	chainable: true,
-	fn<T, CK extends CollectionKind>(
+	// LazyCollection streams this through the transform instead of materialising
+	fn: /* @__PURE__ */ lazy((value: unknown) => {
+		const callback =
+			typeof value === 'function'
+				? (value as (item: unknown, key: number) => boolean)
+				: (item: unknown) => item === value;
+		return function* (source: Iterable<unknown>) {
+			let skipping = true;
+			let index = 0;
+			for (const item of source) {
+				if (skipping && callback(item, index++)) continue;
+				skipping = false;
+				yield item;
+			}
+		};
+	})(function skipWhile<T, CK extends CollectionKind>(
 		this: CoreCollection<T, CK>,
 		value: T | ((value: T, key: string) => boolean),
 	): CoreCollection<T, CK> {
@@ -119,7 +150,7 @@ export const skipWhileMethod: MethodDefinition<'skipWhile'> = {
 			}
 		}
 		return this.newInstance(result, true) as CoreCollection<T, CK>;
-	},
+	}),
 };
 
 /**
@@ -149,7 +180,20 @@ export const skipWhileMethod: MethodDefinition<'skipWhile'> = {
 export const takeUntilMethod: MethodDefinition<'takeUntil'> = {
 	name: 'takeUntil',
 	chainable: true,
-	fn<T, CK extends CollectionKind>(
+	// LazyCollection streams this through the transform instead of materialising
+	fn: /* @__PURE__ */ lazy((value: unknown) => {
+		const callback =
+			typeof value === 'function'
+				? (value as (item: unknown, key: number) => boolean)
+				: (item: unknown) => item === value;
+		return function* (source: Iterable<unknown>) {
+			let index = 0;
+			for (const item of source) {
+				if (callback(item, index++)) return;
+				yield item;
+			}
+		};
+	})(function takeUntil<T, CK extends CollectionKind>(
 		this: CoreCollection<T, CK>,
 		value: T | ((value: T, key: string) => boolean),
 	): CoreCollection<T, CK> {
@@ -171,7 +215,7 @@ export const takeUntilMethod: MethodDefinition<'takeUntil'> = {
 			result[key] = item;
 		}
 		return this.newInstance(result, true) as CoreCollection<T, CK>;
-	},
+	}),
 };
 
 /**
@@ -196,7 +240,20 @@ export const takeUntilMethod: MethodDefinition<'takeUntil'> = {
 export const takeWhileMethod: MethodDefinition<'takeWhile'> = {
 	name: 'takeWhile',
 	chainable: true,
-	fn<T, CK extends CollectionKind>(
+	// LazyCollection streams this through the transform instead of materialising
+	fn: /* @__PURE__ */ lazy((value: unknown) => {
+		const callback =
+			typeof value === 'function'
+				? (value as (item: unknown, key: number) => boolean)
+				: (item: unknown) => item === value;
+		return function* (source: Iterable<unknown>) {
+			let index = 0;
+			for (const item of source) {
+				if (!callback(item, index++)) return;
+				yield item;
+			}
+		};
+	})(function takeWhile<T, CK extends CollectionKind>(
 		this: CoreCollection<T, CK>,
 		value: T | ((value: T, key: string) => boolean),
 	): CoreCollection<T, CK> {
@@ -218,7 +275,7 @@ export const takeWhileMethod: MethodDefinition<'takeWhile'> = {
 			result[key] = item;
 		}
 		return this.newInstance(result, true) as CoreCollection<T, CK>;
-	},
+	}),
 };
 
 export default skipUntilMethod;

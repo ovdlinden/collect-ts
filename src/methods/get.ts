@@ -43,11 +43,13 @@ export const getMethod: MethodDefinition<'get'> = {
 	chainable: false,
 	fn<T, CK extends CollectionKind>(
 		this: CoreCollection<T, CK>,
-		key: string | number,
+		key: string | number | null,
 		defaultValue?: T | (() => T),
-	): T | null {
+	): T | undefined {
 		const items = this.getItems();
-		const value = dataGet(items, String(key));
+		// Handle null key as empty string
+		const keyStr = key === null ? '' : String(key);
+		const value = dataGet(items, keyStr);
 
 		if (value !== undefined) {
 			return value as T;
@@ -57,7 +59,7 @@ export const getMethod: MethodDefinition<'get'> = {
 			return typeof defaultValue === 'function' ? (defaultValue as () => T)() : defaultValue;
 		}
 
-		return null;
+		return undefined;
 	},
 };
 

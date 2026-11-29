@@ -37,14 +37,22 @@ export const whereInMethod: MethodDefinition<'whereIn'> = {
 		this: CoreCollection<T, CK>,
 		key: string,
 		values: readonly unknown[],
+		strict = false,
 	): CoreCollection<T, CK> {
 		const arr = this.getArrayItems();
 		const items = arr ?? Object.values(this.getItems());
-		const set = new Set(values);
+
+		const hasValue = (val: unknown): boolean => {
+			if (strict) {
+				return values.some((v) => v === val);
+			}
+			// biome-ignore lint/suspicious/noDoubleEquals: Laravel uses loose comparison
+			return values.some((v) => v == val);
+		};
 
 		const result: T[] = [];
 		for (let i = 0; i < items.length; i++) {
-			if (set.has(dataGet(items[i], key))) result.push(items[i]);
+			if (hasValue(dataGet(items[i], key))) result.push(items[i]);
 		}
 		return this.newInstance(result) as CoreCollection<T, CK>;
 	},
@@ -57,14 +65,22 @@ export const whereNotInMethod: MethodDefinition<'whereNotIn'> = {
 		this: CoreCollection<T, CK>,
 		key: string,
 		values: readonly unknown[],
+		strict = false,
 	): CoreCollection<T, CK> {
 		const arr = this.getArrayItems();
 		const items = arr ?? Object.values(this.getItems());
-		const set = new Set(values);
+
+		const hasValue = (val: unknown): boolean => {
+			if (strict) {
+				return values.some((v) => v === val);
+			}
+			// biome-ignore lint/suspicious/noDoubleEquals: Laravel uses loose comparison
+			return values.some((v) => v == val);
+		};
 
 		const result: T[] = [];
 		for (let i = 0; i < items.length; i++) {
-			if (!set.has(dataGet(items[i], key))) result.push(items[i]);
+			if (!hasValue(dataGet(items[i], key))) result.push(items[i]);
 		}
 		return this.newInstance(result) as CoreCollection<T, CK>;
 	},

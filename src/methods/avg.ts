@@ -41,18 +41,28 @@ export const avgMethod: MethodDefinition<'avg'> = {
 
 		if (!key) {
 			let total = 0;
+			let count = 0;
 			for (let i = 0; i < items.length; i++) {
-				total += (items[i] as number) || 0;
+				const val = items[i] as number;
+				if (typeof val === 'number' && !Number.isNaN(val)) {
+					total += val;
+					count++;
+				}
 			}
-			return total / items.length;
+			return count === 0 ? null : total / count;
 		}
 
 		const getValue = valueRetriever<T, number>(key);
 		let total = 0;
+		let count = 0;
 		for (let i = 0; i < items.length; i++) {
-			total += getValue(items[i], i) || 0;
+			const val = getValue(items[i], i);
+			if (typeof val === 'number' && !Number.isNaN(val)) {
+				total += val;
+				count++;
+			}
 		}
-		return total / items.length;
+		return count === 0 ? null : total / count;
 	},
 };
 

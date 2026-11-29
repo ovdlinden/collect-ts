@@ -4,7 +4,7 @@
  */
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
-import { dataGet } from '../core/utils.js';
+import { dataGet, operatorForWhere } from '../core/utils.js';
 
 /**
  * Standalone every function.
@@ -21,7 +21,8 @@ export const everyMethod: MethodDefinition<'every'> = {
 	chainable: false,
 	fn<T, CK extends CollectionKind>(
 		this: CoreCollection<T, CK>,
-		keyOrCallback: string | ((item: T, key: number | string) => boolean),
+		keyOrCallback?: string | ((item: T, key: number | string) => boolean),
+		operatorOrValue?: unknown,
 		value?: unknown,
 	): boolean {
 		const arr = this.getArrayItems();
@@ -35,12 +36,36 @@ export const everyMethod: MethodDefinition<'every'> = {
 			return true;
 		}
 
-		// Key-value form
-		const key = keyOrCallback;
-		for (let i = 0; i < items.length; i++) {
-			// biome-ignore lint/suspicious/noDoubleEquals: loose comparison by design
-			if (dataGet(items[i], key) != value) return false;
+		// Key with operator-value form: every('age', '>=', 18)
+		if (typeof keyOrCallback === 'string') {
+			// biome-ignore lint/complexity/noArguments: detect explicit undefined vs omitted
+			if (arguments.length === 3) {
+				const filter = operatorForWhere<T>(keyOrCallback, operatorOrValue, value);
+				for (let i = 0; i < items.length; i++) {
+					if (!filter(items[i], arr ? i : Object.keys(this.getItems())[i])) return false;
+				}
+				return true;
+			}
+
+			// Key-value form: every('age', 18)
+			// biome-ignore lint/complexity/noArguments: detect explicit undefined vs omitted
+			if (arguments.length === 2) {
+				const key = keyOrCallback;
+				for (let i = 0; i < items.length; i++) {
+					// biome-ignore lint/suspicious/noDoubleEquals: loose comparison by design
+					if (dataGet(items[i], key) != operatorOrValue) return false;
+				}
+				return true;
+			}
+
+			// Truthy check form: every('active')
+			const key = keyOrCallback;
+			for (let i = 0; i < items.length; i++) {
+				if (!dataGet(items[i], key)) return false;
+			}
+			return true;
 		}
+
 		return true;
 	},
 };

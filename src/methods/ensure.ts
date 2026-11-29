@@ -56,6 +56,14 @@ export const ensureMethod: MethodDefinition<'ensure'> = {
 
 			for (const type of typeArray) {
 				if (typeof type === 'string') {
+					if (type === 'null' && item === null) {
+						matches = true;
+						break;
+					}
+					if (type === 'array' && Array.isArray(item)) {
+						matches = true;
+						break;
+					}
 					if (typeof item === type) {
 						matches = true;
 						break;

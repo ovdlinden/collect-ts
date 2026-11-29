@@ -33,8 +33,28 @@ import { dataGet } from '../core/utils.js';
 export const containsOneItemMethod: MethodDefinition<'containsOneItem'> = {
 	name: 'containsOneItem',
 	chainable: false,
-	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>): boolean {
-		return this.count() === 1;
+	fn<T, CK extends CollectionKind>(
+		this: CoreCollection<T, CK>,
+		callback?: (item: T, key: number | string) => boolean,
+	): boolean {
+		// biome-ignore lint/complexity/noArguments: detect explicit undefined vs omitted
+		if (arguments.length === 0 || callback === undefined) {
+			return this.count() === 1;
+		}
+
+		// Count how many items match the callback
+		const arr = this.getArrayItems();
+		const items = arr ?? Object.values(this.getItems());
+		const keys = arr ? items.map((_, i) => i) : Object.keys(this.getItems());
+
+		let count = 0;
+		for (let i = 0; i < items.length; i++) {
+			if (callback(items[i], keys[i])) {
+				count++;
+				if (count > 1) return false;
+			}
+		}
+		return count === 1;
 	},
 };
 
@@ -69,23 +89,67 @@ export const containsOneItemMethod: MethodDefinition<'containsOneItem'> = {
 export const containsStrictMethod: MethodDefinition<'containsStrict'> = {
 	name: 'containsStrict',
 	chainable: false,
-	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>, key: string | T, value?: unknown): boolean {
+	fn<T, CK extends CollectionKind>(
+		this: CoreCollection<T, CK>,
+		keyOrValue: string | T | ((item: T, key: number | string) => boolean),
+		value?: unknown,
+	): boolean {
+		// Check for source-backed collection (generator/iterable) for lazy iteration
+		const source = this.getSource?.();
+		if (source !== null && source !== undefined) {
+			const iter = typeof source === 'function' ? source() : source[Symbol.iterator]();
+			let index = 0;
+
+			// Callback form
+			if (typeof keyOrValue === 'function') {
+				const cb = keyOrValue as (item: T, key: number | string) => boolean;
+				for (const item of { [Symbol.iterator]: () => iter }) {
+					if (cb(item as T, index++)) return true;
+				}
+				return false;
+			}
+
+			// Key-value form (strict)
+			if (value !== undefined) {
+				const key = keyOrValue as string;
+				for (const item of { [Symbol.iterator]: () => iter }) {
+					if (dataGet(item, key) === value) return true;
+				}
+				return false;
+			}
+
+			// Direct value form (strict)
+			for (const item of { [Symbol.iterator]: () => iter }) {
+				if (item === keyOrValue) return true;
+			}
+			return false;
+		}
+
 		const arr = this.getArrayItems();
 		const items = arr ?? Object.values(this.getItems());
 
+		// Callback form
+		if (typeof keyOrValue === 'function') {
+			const cb = keyOrValue as (item: T, key: number | string) => boolean;
+			for (let i = 0; i < items.length; i++) {
+				if (cb(items[i], arr ? i : Object.keys(this.getItems())[i])) return true;
+			}
+			return false;
+		}
+
 		if (value !== undefined) {
-			// Key/value pair check
+			// Key/value pair check (strict)
 			for (const item of items) {
-				if (dataGet(item, key as string) === value) {
+				if (dataGet(item, keyOrValue as string) === value) {
 					return true;
 				}
 			}
 			return false;
 		}
 
-		// Direct value check
+		// Direct value check (strict)
 		for (const item of items) {
-			if (item === key) {
+			if (item === keyOrValue) {
 				return true;
 			}
 		}
@@ -128,42 +192,23 @@ export const doesntContainMethod: MethodDefinition<'doesntContain'> = {
 	fn<T, CK extends CollectionKind>(
 		this: CoreCollection<T, CK>,
 		key: string | T | ((item: T, key: number | string) => boolean),
+		operatorOrValue?: unknown,
 		value?: unknown,
 	): boolean {
-		const arr = this.getArrayItems();
-		const items = arr ?? Object.values(this.getItems());
-		const keys = arr ? items.map((_, i) => i) : Object.keys(this.getItems());
+		// Delegate to contains with proper argument handling
+		// biome-ignore lint/complexity/noArguments: detect explicit undefined vs omitted
+		const argCount = arguments.length;
 
-		if (typeof key === 'function') {
-			// Callback check
-			for (let i = 0; i < items.length; i++) {
-				if ((key as (item: T, key: number | string) => boolean)(items[i] as T, keys[i])) {
-					return false;
-				}
-			}
-			return true;
+		// biome-ignore lint/suspicious/noExplicitAny: dynamic method call
+		const contains = (this as any).contains.bind(this);
+
+		if (argCount === 3) {
+			return !contains(key, operatorOrValue, value);
 		}
-
-		if (value !== undefined) {
-			// Key/value pair check
-			for (const item of items) {
-				// biome-ignore lint/suspicious/noDoubleEquals: Laravel loose comparison
-				if (dataGet(item, key as string) == value) {
-					return false;
-				}
-			}
-			return true;
+		if (argCount === 2) {
+			return !contains(key, operatorOrValue);
 		}
-
-		// Direct value check
-		for (const item of items) {
-			// biome-ignore lint/suspicious/noDoubleEquals: Laravel loose comparison
-			if (item == key) {
-				return false;
-			}
-		}
-
-		return true;
+		return !contains(key);
 	},
 };
 

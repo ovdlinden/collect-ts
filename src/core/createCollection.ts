@@ -10,7 +10,9 @@
  * collect(users).filter(u => u.active).map(u => u.name);
  */
 
+import type { CollectionMethods } from './api.js';
 import { CoreCollection } from './Collection.js';
+import { hasDispatch, queue, terminal } from './method.js';
 import type { CollectInput, CollectionKind } from './types.js';
 
 /**
@@ -28,26 +30,29 @@ export interface MethodDefinition<Name extends string = string> {
 }
 
 /**
+ * Give a method its LazyCollection dispatch when it does not declare one:
+ * chainable methods are queued and replayed on materialise, so lazy chains
+ * stay lazy; other methods materialise and return their value.
+ */
+function withDispatch(method: MethodDefinition): MethodDefinition['fn'] {
+	if (!hasDispatch(method.fn)) (method.chainable ? queue : terminal)(method.fn);
+	return method.fn;
+}
+
+/**
  * Extract method names from an array of method definitions.
  */
 type MethodNames<M extends readonly MethodDefinition[]> = M[number]['name'];
 
 /**
- * Type helper to build Collection type with specific methods.
- * This enables autocomplete for only the methods you import.
+ * Collection type with only the methods passed to createCollection(), each with
+ * its full public signature from {@link CollectionMethods}.
  */
 type CollectionWithMethods<T, CK extends CollectionKind, M extends readonly MethodDefinition[]> = CoreCollection<
 	T,
 	CK
-> & {
-	// Extract picks the one definition named K; a bare `M[number] extends …` tests the whole union and yields never.
-	[K in MethodNames<M>]: Extract<M[number], { name: K }>['fn'] extends (
-		this: CoreCollection<unknown, CollectionKind>,
-		...args: infer A
-	) => infer R
-		? (...args: A) => R extends CoreCollection<unknown, CollectionKind> ? CollectionWithMethods<T, CK, M> : R
-		: never;
-};
+> &
+	Pick<CollectionMethods<T, CK>, MethodNames<M> & keyof CollectionMethods<T, CK>>;
 
 /**
  * Create a collect function with only the specified methods.
@@ -86,7 +91,7 @@ export function createCollection<M extends readonly MethodDefinition[]>(
 	const proto = Object.create(CoreCollection.prototype);
 
 	for (const method of methods) {
-		proto[method.name] = method.fn;
+		proto[method.name] = withDispatch(method);
 	}
 
 	// Override newInstance to preserve the custom prototype
@@ -120,6 +125,6 @@ export function createCollection<M extends readonly MethodDefinition[]>(
 export function extendCollection(methods: readonly MethodDefinition[]): void {
 	for (const method of methods) {
 		// biome-ignore lint/suspicious/noExplicitAny: dynamic method attachment
-		(CoreCollection.prototype as any)[method.name] = method.fn;
+		(CoreCollection.prototype as any)[method.name] = withDispatch(method);
 	}
 }

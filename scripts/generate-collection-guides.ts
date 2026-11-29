@@ -4,8 +4,8 @@
  *
  * Sources (in order of precedence):
  * 1. src/methods/*.ts - Standalone method files (preferred, enables tree-shaking)
- * 2. src/Collection.ts - Legacy collection class
- * 3. src/LazyCollection.ts - Lazy collection methods
+ * 2. src/core/Collection.ts - Core collection class
+ * 3. src/core/LazyCollection.ts - Lazy collection methods
  *
  * Run: bun run docs:guides
  *
@@ -585,8 +585,8 @@ function parseMethodFiles(): MethodDoc[] {
 }
 
 // Main
-const sourceCode = fs.readFileSync('src/Collection.ts', 'utf-8');
-const lazySourceCode = fs.readFileSync('src/LazyCollection.ts', 'utf-8');
+const sourceCode = fs.readFileSync('src/core/Collection.ts', 'utf-8');
+const lazySourceCode = fs.readFileSync('src/core/LazyCollection.ts', 'utf-8');
 
 // Parse methods from all sources
 const collectionMethods = parseJSDoc(sourceCode);
@@ -633,7 +633,7 @@ if (fs.existsSync(methodsDir)) {
 	}
 }
 
-console.log(`Found ${collectionMethods.length} methods in Collection.ts`);
+console.log(`Found ${collectionMethods.length} methods in core/Collection.ts`);
 console.log(`Found ${lazyMethods.length} methods in LazyCollection.ts`);
 console.log(`Found ${methodFileMethods.length} methods in src/methods/`);
 console.log(`Total unique methods: ${methods.length}`);

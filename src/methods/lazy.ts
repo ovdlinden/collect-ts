@@ -2,7 +2,8 @@
  * lazy method - convert to LazyCollection for deferred processing.
  */
 
-import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import type { CollectionKind, CoreCollection, MethodDefinition, ProxiedLazyCollection } from '../core/index.js';
+import { lazy } from '../core/LazyCollection.js';
 
 /**
  * The `lazy` method returns a new LazyCollection instance from the underlying items.
@@ -48,15 +49,22 @@ import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/i
 export const lazyMethod: MethodDefinition<'lazy'> = {
 	name: 'lazy',
 	chainable: false,
-	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>): unknown {
-		// Implementation delegates to LazyCollection
-		// The actual implementation lives in Collection.ts as it needs LazyCollection import
-		const arr = this.getArrayItems();
-		if (arr !== null) {
-			// Return items for wrapping by LazyCollection
-			return arr;
+	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>): ProxiedLazyCollection<T> {
+		// Check if source was already transferred
+		if (this.isSourceTransferred?.()) {
+			throw new Error('Collection source was already consumed or transferred.');
 		}
-		return Object.values(this.getItems());
+
+		// For generator/iterable-backed collections, transfer the source itself
+		const source = this.getSource?.();
+		if (source !== null && source !== undefined) {
+			this.markSourceTransferred?.();
+			return lazy(source as Iterable<T> | (() => Generator<T>));
+		}
+
+		// For array-backed collections, pass the items
+		const items = this.getArrayItems() ?? Object.values(this.getItems());
+		return lazy(items);
 	},
 };
 

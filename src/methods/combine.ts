@@ -120,18 +120,19 @@ export const zipMethod: MethodDefinition<'zip'> = {
 	fn<T, V, CK extends CollectionKind>(
 		this: CoreCollection<T, CK>,
 		values: V[] | CoreCollection<V, CollectionKind>,
-	): CoreCollection<[T, V], 'array'> {
+	): CoreCollection<CoreCollection<T | V, 'array'>, 'array'> {
 		const arr = this.getArrayItems();
 		const items = arr ?? Object.values(this.getItems());
 		const zipValues = Array.isArray(values) ? values : values.toArray();
 
-		const result: [T, V][] = [];
+		const result: CoreCollection<T | V, 'array'>[] = [];
 		const len = Math.min(items.length, zipValues.length);
 		for (let i = 0; i < len; i++) {
-			result.push([items[i] as T, zipValues[i]]);
+			// Each element is a Collection containing the pair
+			result.push(this.newInstance([items[i] as T, zipValues[i]]) as unknown as CoreCollection<T | V, 'array'>);
 		}
 
-		return this.newInstance(result) as unknown as CoreCollection<[T, V], 'array'>;
+		return this.newInstance(result) as unknown as CoreCollection<CoreCollection<T | V, 'array'>, 'array'>;
 	},
 };
 

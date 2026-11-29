@@ -35,11 +35,22 @@ export const diffMethod: MethodDefinition<'diff'> = {
 	chainable: true,
 	fn<T, CK extends CollectionKind>(
 		this: CoreCollection<T, CK>,
-		values: T[] | CoreCollection<T, CollectionKind>,
+		values: T[] | CoreCollection<T, CollectionKind> | Iterable<T>,
 	): CoreCollection<T, CK> {
 		const arr = this.getArrayItems();
 		const items = arr ?? Object.values(this.getItems());
-		const compareValues = Array.isArray(values) ? values : values.toArray();
+
+		// Handle array, collection, or any iterable (including Set)
+		let compareValues: T[];
+		if (Array.isArray(values)) {
+			compareValues = values;
+		} else if ('toArray' in values && typeof (values as CoreCollection<T, CollectionKind>).toArray === 'function') {
+			compareValues = (values as CoreCollection<T, CollectionKind>).toArray() as T[];
+		} else if (Symbol.iterator in values) {
+			compareValues = Array.from(values as Iterable<T>);
+		} else {
+			compareValues = [];
+		}
 
 		const result: T[] = [];
 		for (const item of items) {

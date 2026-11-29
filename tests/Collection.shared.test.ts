@@ -1,8 +1,8 @@
-import { Collection } from '../src/Collection.js';
+import { collect } from '../src/index.js';
 import { createBehavioralTests } from './shared/collection-behavior.js';
 
 createBehavioralTests(
 	'Collection',
-	(items) => new Collection(items),
-	(c) => (c as Collection<unknown>).values().all(),
+	(items) => collect(items),
+	(c) => (c as ReturnType<typeof collect>).toArray(),
 );

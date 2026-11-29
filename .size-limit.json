@@ -6,10 +6,9 @@
 		"limit": "20 kB"
 	},
 	{
-		"name": "collect() with a few methods",
-		"path": "dist/index.js",
-		"import": "{ collect }",
-		"limit": "20 kB"
+		"name": "createCollection() with filter, map, sortBy, first",
+		"path": "scripts/size/create-collection.js",
+		"limit": "4 kB"
 	},
 	{
 		"name": "Standalone filter()",

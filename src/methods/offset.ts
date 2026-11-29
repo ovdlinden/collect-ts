@@ -109,6 +109,18 @@ export const offsetSetMethod: MethodDefinition<'offsetSet'> = {
 	name: 'offsetSet',
 	chainable: false,
 	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>, key: string | number | null, value: T): void {
+		// For array-backed collections, handle directly
+		const arr = this.getArrayItems();
+		if (arr !== null) {
+			if (key === null) {
+				arr.push(value);
+			} else {
+				arr[Number(key)] = value;
+			}
+			return;
+		}
+
+		// For object-backed collections
 		const items = this.getItems();
 		if (key === null) {
 			// Append: find next numeric key

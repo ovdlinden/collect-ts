@@ -94,8 +94,16 @@ export const collapseWithKeysMethod: MethodDefinition<'collapseWithKeys'> = {
 		const result: Record<string, unknown> = {};
 
 		for (const value of Object.values(items)) {
-			if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-				Object.assign(result, value);
+			if (typeof value === 'object' && value !== null) {
+				// Handle Collection instances
+				if ('all' in value && typeof (value as { all?: () => unknown }).all === 'function') {
+					const collectionItems = (value as { all: () => unknown }).all();
+					if (typeof collectionItems === 'object' && collectionItems !== null && !Array.isArray(collectionItems)) {
+						Object.assign(result, collectionItems);
+					}
+				} else if (!Array.isArray(value)) {
+					Object.assign(result, value);
+				}
 			}
 		}
 

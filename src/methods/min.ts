@@ -42,19 +42,23 @@ export const minMethod: MethodDefinition<'min'> = {
 		if (items.length === 0) return null;
 
 		if (!key) {
-			let result = items[0] as number;
-			for (let i = 1; i < items.length; i++) {
+			let result: number | null = null;
+			for (let i = 0; i < items.length; i++) {
 				const v = items[i] as number;
-				if (v < result) result = v;
+				if (typeof v === 'number' && !Number.isNaN(v)) {
+					if (result === null || v < result) result = v;
+				}
 			}
 			return result;
 		}
 
 		const getValue = valueRetriever<T, number>(key);
-		let result = getValue(items[0], 0);
-		for (let i = 1; i < items.length; i++) {
+		let result: number | null = null;
+		for (let i = 0; i < items.length; i++) {
 			const v = getValue(items[i], i);
-			if (v < result) result = v;
+			if (typeof v === 'number' && !Number.isNaN(v)) {
+				if (result === null || v < result) result = v;
+			}
 		}
 		return result;
 	},

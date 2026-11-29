@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import MiniSearch from 'minisearch';
-import { collect } from '../src/Collection';
+import { collect } from '../src/index.js';
 
 interface MethodData {
 	name: string;

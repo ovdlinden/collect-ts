@@ -13,18 +13,18 @@ declare module '../src' {
 }
 
 describe('LazyCollection', () => {
-	describe('collect.lazy()', () => {
+	describe('collect().lazy()', () => {
 		it('creates a lazy collection from an array', () => {
-			const lc = collect.lazy([1, 2, 3]);
+			const lc = collect([1, 2, 3]).lazy();
 			expect(lc.all()).toEqual([1, 2, 3]);
 		});
 
 		it('creates a lazy collection from a generator function', () => {
-			const lc = collect.lazy(function* () {
+			const lc = collect(function* () {
 				yield 1;
 				yield 2;
 				yield 3;
-			});
+			}).lazy();
 			expect(lc.all()).toEqual([1, 2, 3]);
 		});
 
@@ -32,29 +32,29 @@ describe('LazyCollection', () => {
 			function* gen() {
 				yield 1;
 			}
-			expect(() => collect.lazy(gen() as unknown as Iterable<number>)).toThrow(
+			expect(() => collect(gen() as unknown as Iterable<number>).lazy()).toThrow(
 				'Generators should not be passed directly',
 			);
 		});
 
 		it('creates an empty lazy collection', () => {
-			const lc = collect.lazy.empty();
+			const lc = Collection.empty().lazy();
 			expect(lc.all()).toEqual([]);
 		});
 
 		it('handles null input gracefully', () => {
-			const lc = collect.lazy(null as unknown as number[]);
+			const lc = collect(null as unknown as number[]).lazy();
 			expect(lc.all()).toEqual([]);
 		});
 
 		it('handles undefined input gracefully', () => {
-			const lc = collect.lazy(undefined as unknown as number[]);
+			const lc = collect(undefined as unknown as number[]).lazy();
 			expect(lc.all()).toEqual([]);
 		});
 
 		it('creates from an iterable (Set)', () => {
 			const set = new Set([1, 2, 3]);
-			const lc = collect.lazy(set);
+			const lc = collect(set).lazy();
 			expect(lc.all()).toEqual([1, 2, 3]);
 		});
 
@@ -64,7 +64,7 @@ describe('LazyCollection', () => {
 				['b', 2],
 			]);
 			// Map itself is iterable, yielding [key, value] entries
-			const lc = collect.lazy(map);
+			const lc = collect(map).lazy();
 			expect(lc.all()).toEqual([
 				['a', 1],
 				['b', 2],
@@ -74,21 +74,21 @@ describe('LazyCollection', () => {
 
 	describe('static factories', () => {
 		it('creates from generator function', () => {
-			const lc = collect.lazy(function* () {
+			const lc = collect(function* () {
 				yield 'a';
 				yield 'b';
 			});
 			expect(lc.all()).toEqual(['a', 'b']);
 		});
 
-		it('collect.lazy.range() creates a range of numbers', () => {
-			expect(collect.lazy.range(1, 5).all()).toEqual([1, 2, 3, 4, 5]);
-			expect(collect.lazy.range(5, 1).all()).toEqual([5, 4, 3, 2, 1]);
+		it('Collection.range() creates a range of numbers', () => {
+			expect(Collection.range(1, 5).lazy().all()).toEqual([1, 2, 3, 4, 5]);
+			expect(Collection.range(5, 1).lazy().all()).toEqual([5, 4, 3, 2, 1]);
 		});
 
-		it('collect.lazy.times() invokes callback n times', () => {
-			expect(collect.lazy.times(3).all()).toEqual([1, 2, 3]);
-			expect(collect.lazy.times(3, (i) => i * 2).all()).toEqual([2, 4, 6]);
+		it('Collection.times() invokes callback n times', () => {
+			expect(Collection.times(3).lazy().all()).toEqual([1, 2, 3]);
+			expect(Collection.times(3, (i) => i * 2).all()).toEqual([2, 4, 6]);
 		});
 	});
 
@@ -96,10 +96,12 @@ describe('LazyCollection', () => {
 		describe('map()', () => {
 			it('transforms items lazily', () => {
 				const calls: number[] = [];
-				const lc = collect.lazy([1, 2, 3]).map((x) => {
-					calls.push(x);
-					return x * 2;
-				});
+				const lc = collect([1, 2, 3])
+					.lazy()
+					.map((x) => {
+						calls.push(x);
+						return x * 2;
+					});
 
 				// Not evaluated yet
 				expect(calls).toEqual([]);
@@ -113,10 +115,12 @@ describe('LazyCollection', () => {
 		describe('filter()', () => {
 			it('filters items lazily', () => {
 				const calls: number[] = [];
-				const lc = collect.lazy([1, 2, 3, 4]).filter((x) => {
-					calls.push(x);
-					return x > 2;
-				});
+				const lc = collect([1, 2, 3, 4])
+					.lazy()
+					.filter((x) => {
+						calls.push(x);
+						return x > 2;
+					});
 
 				expect(calls).toEqual([]);
 				expect(lc.all()).toEqual([3, 4]);
@@ -124,7 +128,7 @@ describe('LazyCollection', () => {
 			});
 
 			it('filters falsy values when no callback provided', () => {
-				expect(collect.lazy([0, 1, '', 'hello', null, undefined, false, true]).filter().all()).toEqual([
+				expect(collect([0, 1, '', 'hello', null, undefined, false, true]).lazy().filter().all()).toEqual([
 					1,
 					'hello',
 					true,
@@ -165,13 +169,13 @@ describe('LazyCollection', () => {
 			});
 
 			it('handles negative take', () => {
-				expect(collect.lazy([1, 2, 3, 4, 5]).take(-2).all()).toEqual([4, 5]);
+				expect(collect([1, 2, 3, 4, 5]).lazy().take(-2).all()).toEqual([4, 5]);
 			});
 		});
 
 		describe('skip()', () => {
 			it('skips the first n items', () => {
-				expect(collect.lazy([1, 2, 3, 4, 5]).skip(2).all()).toEqual([3, 4, 5]);
+				expect(collect([1, 2, 3, 4, 5]).lazy().skip(2).all()).toEqual([3, 4, 5]);
 			});
 		});
 
@@ -232,35 +236,39 @@ describe('LazyCollection', () => {
 
 		describe('chunk()', () => {
 			it('chunks items lazily', () => {
-				expect(collect.lazy([1, 2, 3, 4, 5]).chunk(2).all()).toEqual([[1, 2], [3, 4], [5]]);
+				expect(collect([1, 2, 3, 4, 5]).lazy().chunk(2).all()).toEqual([[1, 2], [3, 4], [5]]);
 			});
 
 			it('chunks evenly divisible arrays', () => {
 				// When array length is divisible by chunk size, no partial chunk at end
-				expect(collect.lazy([1, 2, 3, 4]).chunk(2).all()).toEqual([
+				expect(collect([1, 2, 3, 4]).lazy().chunk(2).all()).toEqual([
 					[1, 2],
 					[3, 4],
 				]);
 			});
 
 			it('returns empty for size <= 0', () => {
-				expect(collect.lazy([1, 2, 3]).chunk(0).all()).toEqual([]);
+				expect(collect([1, 2, 3]).lazy().chunk(0).all()).toEqual([]);
 			});
 		});
 
 		describe('each()', () => {
 			it('iterates over items', () => {
 				const items: number[] = [];
-				collect.lazy([1, 2, 3]).each((x) => items.push(x));
+				collect([1, 2, 3])
+					.lazy()
+					.each((x) => items.push(x));
 				expect(items).toEqual([1, 2, 3]);
 			});
 
 			it('stops when callback returns false', () => {
 				const items: number[] = [];
-				collect.lazy([1, 2, 3, 4]).each((x) => {
-					items.push(x);
-					return x < 3 ? undefined : false;
-				});
+				collect([1, 2, 3, 4])
+					.lazy()
+					.each((x) => {
+						items.push(x);
+						return x < 3 ? undefined : false;
+					});
 				expect(items).toEqual([1, 2, 3]);
 			});
 		});
@@ -268,9 +276,11 @@ describe('LazyCollection', () => {
 		describe('tap()', () => {
 			it('passes collection to callback and returns this', () => {
 				let captured: LazyCollection<number> | null = null;
-				const lc = collect.lazy([1, 2, 3]).tap((c) => {
-					captured = c;
-				});
+				const lc = collect([1, 2, 3])
+					.lazy()
+					.tap((c) => {
+						captured = c;
+					});
 				expect(captured).toBe(lc);
 			});
 		});
@@ -280,7 +290,9 @@ describe('LazyCollection', () => {
 		describe('tapEach()', () => {
 			it('executes callback lazily on each item', () => {
 				const tapped: number[] = [];
-				const lc = collect.lazy([1, 2, 3]).tapEach((x) => tapped.push(x));
+				const lc = collect([1, 2, 3])
+					.lazy()
+					.tapEach((x) => tapped.push(x));
 
 				// Not executed yet
 				expect(tapped).toEqual([]);
@@ -339,13 +351,13 @@ describe('LazyCollection', () => {
 		describe('takeUntilTimeout()', () => {
 			it('takes items until timeout', () => {
 				const futureDate = new Date(Date.now() + 1000); // 1 second in future
-				const lc = collect.lazy([1, 2, 3]).takeUntilTimeout(futureDate);
+				const lc = collect([1, 2, 3]).lazy().takeUntilTimeout(futureDate);
 				expect(lc.all()).toEqual([1, 2, 3]);
 			});
 
 			it('stops when timeout is reached', () => {
 				const pastDate = new Date(Date.now() - 1000); // 1 second in past
-				const lc = collect.lazy([1, 2, 3]).takeUntilTimeout(pastDate);
+				const lc = collect([1, 2, 3]).lazy().takeUntilTimeout(pastDate);
 				expect(lc.all()).toEqual([]);
 			});
 		});
@@ -395,7 +407,9 @@ describe('LazyCollection', () => {
 
 			it('executes callback lazily', () => {
 				let callCount = 0;
-				const lc = collect.lazy([1, 2, 3]).withHeartbeat(0, () => callCount++);
+				const lc = collect([1, 2, 3])
+					.lazy()
+					.withHeartbeat(0, () => callCount++);
 
 				// Not executed yet (lazy)
 				expect(callCount).toBe(0);
@@ -419,9 +433,11 @@ describe('LazyCollection', () => {
 			});
 
 			it('propagates callback errors', () => {
-				const lc = collect.lazy([1, 2, 3]).withHeartbeat(0, () => {
-					throw new Error('heartbeat error');
-				});
+				const lc = collect([1, 2, 3])
+					.lazy()
+					.withHeartbeat(0, () => {
+						throw new Error('heartbeat error');
+					});
 
 				expect(() => lc.all()).toThrow('heartbeat error');
 			});
@@ -429,17 +445,17 @@ describe('LazyCollection', () => {
 
 		describe('throttle()', () => {
 			it('returns an AsyncIterable', () => {
-				const throttled = collect.lazy([1, 2, 3]).throttle(0.1);
+				const throttled = collect([1, 2, 3]).lazy().throttle(0.1);
 				expect(Symbol.asyncIterator in throttled).toBe(true);
 			});
 
 			it('toArray() collects all items', async () => {
-				const results = await collect.lazy([1, 2, 3]).throttle(0).toArray();
+				const results = await collect([1, 2, 3]).lazy().throttle(0).toArray();
 				expect(results).toEqual([1, 2, 3]);
 			});
 
 			it('all() collects all items (alias)', async () => {
-				const results = await collect.lazy([1, 2, 3]).throttle(0).all();
+				const results = await collect([1, 2, 3]).lazy().throttle(0).all();
 				expect(results).toEqual([1, 2, 3]);
 			});
 
@@ -448,7 +464,7 @@ describe('LazyCollection', () => {
 				const results: number[] = [];
 
 				const promise = (async () => {
-					for await (const item of collect.lazy([1, 2, 3]).throttle(0.05)) {
+					for await (const item of collect([1, 2, 3]).lazy().throttle(0.05)) {
 						results.push(item);
 					}
 				})();
@@ -464,12 +480,12 @@ describe('LazyCollection', () => {
 			});
 
 			it('handles zero delay', async () => {
-				const results = await collect.lazy([1, 2, 3]).throttle(0).toArray();
+				const results = await collect([1, 2, 3]).lazy().throttle(0).toArray();
 				expect(results).toEqual([1, 2, 3]);
 			});
 
 			it('handles empty collection', async () => {
-				const results = await collect.lazy([]).throttle(0.1).toArray();
+				const results = await collect([]).lazy().throttle(0.1).toArray();
 				expect(results).toEqual([]);
 			});
 
@@ -509,18 +525,18 @@ describe('LazyCollection', () => {
 			});
 
 			it('supports chaining with skip()', async () => {
-				const results = await collect.lazy([1, 2, 3, 4, 5]).throttle(0).skip(2).toArray();
+				const results = await collect([1, 2, 3, 4, 5]).lazy().throttle(0).skip(2).toArray();
 				expect(results).toEqual([3, 4, 5]);
 			});
 
 			it('collect() returns Collection', async () => {
-				const collection = await collect.lazy([1, 2, 3]).throttle(0).collect();
+				const collection = await collect([1, 2, 3]).lazy().throttle(0).collect();
 				expect(collection).toBeInstanceOf(Collection);
 				expect(collection.sum()).toBe(6);
 			});
 
 			it('first() returns first item', async () => {
-				const result = await collect.lazy([1, 2, 3]).throttle(0).first();
+				const result = await collect([1, 2, 3]).lazy().throttle(0).first();
 				expect(result).toBe(1);
 			});
 
@@ -533,7 +549,7 @@ describe('LazyCollection', () => {
 			});
 
 			it('first() returns undefined for empty collection', async () => {
-				const result = await collect.lazy([]).throttle(0).first();
+				const result = await collect([]).lazy().throttle(0).first();
 				expect(result).toBeUndefined();
 			});
 
@@ -559,12 +575,12 @@ describe('LazyCollection', () => {
 			});
 
 			it('count() returns item count', async () => {
-				const count = await collect.lazy([1, 2, 3]).throttle(0).count();
+				const count = await collect([1, 2, 3]).lazy().throttle(0).count();
 				expect(count).toBe(3);
 			});
 
 			it('re-throttle changes delay', async () => {
-				const throttled = collect.lazy([1, 2, 3]).throttle(1).throttle(0);
+				const throttled = collect([1, 2, 3]).lazy().throttle(1).throttle(0);
 				const results = await throttled.toArray();
 				expect(results).toEqual([1, 2, 3]);
 			});
@@ -586,7 +602,7 @@ describe('LazyCollection', () => {
 	describe('terminal methods', () => {
 		describe('collect()', () => {
 			it('converts to eager Collection', () => {
-				const collection = collect.lazy([1, 2, 3]).collect();
+				const collection = collect([1, 2, 3]).lazy().collect();
 				expect(collection).toBeInstanceOf(Collection);
 				expect(collection.all()).toEqual([1, 2, 3]);
 			});
@@ -594,75 +610,83 @@ describe('LazyCollection', () => {
 
 		describe('all() / toArray()', () => {
 			it('returns all items as array', () => {
-				expect(collect.lazy([1, 2, 3]).all()).toEqual([1, 2, 3]);
-				expect(collect.lazy([1, 2, 3]).toArray()).toEqual([1, 2, 3]);
+				expect(collect([1, 2, 3]).lazy().all()).toEqual([1, 2, 3]);
+				expect(collect([1, 2, 3]).lazy().toArray()).toEqual([1, 2, 3]);
 			});
 		});
 
 		describe('first()', () => {
 			it('returns the first item', () => {
-				expect(collect.lazy([1, 2, 3]).first()).toBe(1);
+				expect(collect([1, 2, 3]).lazy().first()).toBe(1);
 			});
 
 			it('returns first item matching callback', () => {
-				expect(collect.lazy([1, 2, 3]).first((x) => x > 1)).toBe(2);
+				expect(
+					collect([1, 2, 3])
+						.lazy()
+						.first((x) => x > 1),
+				).toBe(2);
 			});
 
 			it('returns undefined for empty collection', () => {
-				expect(collect.lazy([]).first()).toBeUndefined();
+				expect(collect([]).lazy().first()).toBeUndefined();
 			});
 		});
 
 		describe('last()', () => {
 			it('returns the last item', () => {
-				expect(collect.lazy([1, 2, 3]).last()).toBe(3);
+				expect(collect([1, 2, 3]).lazy().last()).toBe(3);
 			});
 
 			it('returns last item matching callback', () => {
-				expect(collect.lazy([1, 2, 3, 2]).last((x) => x === 2)).toBe(2);
+				expect(
+					collect([1, 2, 3, 2])
+						.lazy()
+						.last((x) => x === 2),
+				).toBe(2);
 			});
 		});
 
 		describe('count()', () => {
 			it('counts items', () => {
-				expect(collect.lazy([1, 2, 3]).count()).toBe(3);
+				expect(collect([1, 2, 3]).lazy().count()).toBe(3);
 			});
 		});
 
 		describe('isEmpty() / isNotEmpty()', () => {
 			it('checks if empty', () => {
-				expect(collect.lazy([]).isEmpty()).toBe(true);
-				expect(collect.lazy([1]).isEmpty()).toBe(false);
-				expect(collect.lazy([]).isNotEmpty()).toBe(false);
-				expect(collect.lazy([1]).isNotEmpty()).toBe(true);
+				expect(collect([]).lazy().isEmpty()).toBe(true);
+				expect(collect([1]).lazy().isEmpty()).toBe(false);
+				expect(collect([]).lazy().isNotEmpty()).toBe(false);
+				expect(collect([1]).lazy().isNotEmpty()).toBe(true);
 			});
 		});
 	});
 
 	describe('proxy delegation', () => {
 		it('delegates sum() to Collection', () => {
-			expect(collect.lazy([1, 2, 3]).sum()).toBe(6);
+			expect(collect([1, 2, 3]).lazy().sum()).toBe(6);
 		});
 
 		it('delegates avg() to Collection', () => {
-			expect(collect.lazy([1, 2, 3]).avg()).toBe(2);
+			expect(collect([1, 2, 3]).lazy().avg()).toBe(2);
 		});
 
 		it('delegates min() to Collection', () => {
-			expect(collect.lazy([3, 1, 2]).min()).toBe(1);
+			expect(collect([3, 1, 2]).lazy().min()).toBe(1);
 		});
 
 		it('delegates max() to Collection', () => {
-			expect(collect.lazy([3, 1, 2]).max()).toBe(3);
+			expect(collect([3, 1, 2]).lazy().max()).toBe(3);
 		});
 
 		it('delegates contains() to Collection', () => {
-			expect(collect.lazy([1, 2, 3]).contains(2)).toBe(true);
-			expect(collect.lazy([1, 2, 3]).contains(5)).toBe(false);
+			expect(collect([1, 2, 3]).lazy().contains(2)).toBe(true);
+			expect(collect([1, 2, 3]).lazy().contains(5)).toBe(false);
 		});
 
 		it('delegates sort() to Collection', () => {
-			const result = collect.lazy([3, 1, 2]).sort();
+			const result = collect([3, 1, 2]).lazy().sort();
 			expect(result.all()).toEqual([1, 2, 3]);
 		});
 
@@ -679,12 +703,16 @@ describe('LazyCollection', () => {
 		});
 
 		it('delegates reduce() to Collection', () => {
-			const result = collect.lazy([1, 2, 3]).reduce((acc, val) => acc + val, 0);
+			const result = collect([1, 2, 3])
+				.lazy()
+				.reduce((acc, val) => acc + val, 0);
 			expect(result).toBe(6);
 		});
 
 		it('delegates pluck() to Collection', () => {
-			const result = collect.lazy([{ name: 'Alice' }, { name: 'Bob' }]).pluck('name');
+			const result = collect([{ name: 'Alice' }, { name: 'Bob' }])
+				.lazy()
+				.pluck('name');
 			expect(result.all()).toEqual(['Alice', 'Bob']);
 		});
 
@@ -692,7 +720,7 @@ describe('LazyCollection', () => {
 			// The proxy returns a wrapper function for delegation
 			// When called, if the Collection property is not a function, it returns the value
 			// This tests the `return method` branch when method is not a function
-			const lc = collect.lazy([1, 2, 3]);
+			const lc = collect([1, 2, 3]).lazy();
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			const result = (lc as any).nonExistentProperty();
 			expect(result).toBeUndefined();
@@ -743,7 +771,7 @@ describe('LazyCollection', () => {
 		describe('sum()', () => {
 			it('calculates sum in single pass', () => {
 				let consumed = 0;
-				const lc = collect.lazy(function* () {
+				const lc = collect(function* () {
 					for (let i = 1; i <= 5; i++) {
 						consumed++;
 						yield i;
@@ -754,80 +782,80 @@ describe('LazyCollection', () => {
 			});
 
 			it('handles objects with key', () => {
-				const lc = collect.lazy([{ val: 1 }, { val: 2 }, { val: 3 }]);
+				const lc = collect([{ val: 1 }, { val: 2 }, { val: 3 }]).lazy();
 				expect(lc.sum('val')).toBe(6);
 			});
 
 			it('handles callback', () => {
-				const lc = collect.lazy([{ val: 1 }, { val: 2 }, { val: 3 }]);
+				const lc = collect([{ val: 1 }, { val: 2 }, { val: 3 }]).lazy();
 				expect(lc.sum((item) => item.val * 2)).toBe(12);
 			});
 
 			it('returns 0 for empty collection', () => {
-				expect(collect.lazy([]).sum()).toBe(0);
+				expect(collect([]).lazy().sum()).toBe(0);
 			});
 
 			it('skips non-numeric values', () => {
-				const lc = collect.lazy([1, 'two', null, 3, undefined, Number.NaN, 5] as unknown[]);
+				const lc = collect([1, 'two', null, 3, undefined, Number.NaN, 5] as unknown[]).lazy();
 				expect(lc.sum()).toBe(9); // 1 + 3 + 5
 			});
 
 			it('skips NaN values from callback', () => {
-				const lc = collect.lazy([{ val: 1 }, { val: 'x' }, { val: 3 }]);
+				const lc = collect([{ val: 1 }, { val: 'x' }, { val: 3 }]).lazy();
 				expect(lc.sum('val')).toBe(4); // 1 + 3, 'x' is skipped
 			});
 		});
 
 		describe('min()', () => {
 			it('finds minimum in single pass', () => {
-				expect(collect.lazy([3, 1, 4, 1, 5]).min()).toBe(1);
+				expect(collect([3, 1, 4, 1, 5]).lazy().min()).toBe(1);
 			});
 
 			it('handles objects with key', () => {
-				const lc = collect.lazy([{ val: 5 }, { val: 2 }, { val: 8 }]);
+				const lc = collect([{ val: 5 }, { val: 2 }, { val: 8 }]).lazy();
 				expect(lc.min('val')).toBe(2);
 			});
 
 			it('returns null for empty collection', () => {
-				expect(collect.lazy([]).min()).toBeNull();
+				expect(collect([]).lazy().min()).toBeNull();
 			});
 		});
 
 		describe('max()', () => {
 			it('finds maximum in single pass', () => {
-				expect(collect.lazy([3, 1, 4, 1, 5]).max()).toBe(5);
+				expect(collect([3, 1, 4, 1, 5]).lazy().max()).toBe(5);
 			});
 
 			it('handles objects with key', () => {
-				const lc = collect.lazy([{ val: 5 }, { val: 2 }, { val: 8 }]);
+				const lc = collect([{ val: 5 }, { val: 2 }, { val: 8 }]).lazy();
 				expect(lc.max('val')).toBe(8);
 			});
 
 			it('returns null for empty collection', () => {
-				expect(collect.lazy([]).max()).toBeNull();
+				expect(collect([]).lazy().max()).toBeNull();
 			});
 		});
 
 		describe('avg() / average()', () => {
 			it('calculates average in single pass', () => {
-				expect(collect.lazy([1, 2, 3, 4, 5]).avg()).toBe(3);
+				expect(collect([1, 2, 3, 4, 5]).lazy().avg()).toBe(3);
 			});
 
 			it('handles objects with key', () => {
-				const lc = collect.lazy([{ val: 10 }, { val: 20 }, { val: 30 }]);
+				const lc = collect([{ val: 10 }, { val: 20 }, { val: 30 }]).lazy();
 				expect(lc.avg('val')).toBe(20);
 			});
 
 			it('average() is alias for avg()', () => {
-				expect(collect.lazy([1, 2, 3]).average()).toBe(2);
+				expect(collect([1, 2, 3]).lazy().average()).toBe(2);
 			});
 
 			it('returns null for empty collection', () => {
-				expect(collect.lazy([]).avg()).toBeNull();
+				expect(collect([]).lazy().avg()).toBeNull();
 			});
 
 			it('skips non-numeric values', () => {
-				const lc = collect.lazy([1, 'two', null, 3, undefined, Number.NaN, 5] as unknown[]);
+				const lc = collect([1, 'two', null, 3, undefined, Number.NaN, 5] as unknown[]).lazy();
 				expect(lc.avg()).toBe(3); // (1 + 3 + 5) / 3
 			});
 		});
@@ -835,7 +863,7 @@ describe('LazyCollection', () => {
 		describe('contains() - short-circuit', () => {
 			it('short-circuits on first match', () => {
 				let consumed = 0;
-				const lc = collect.lazy(function* () {
+				const lc = collect(function* () {
 					for (let i = 1; i <= 100; i++) {
 						consumed++;
 						yield i;
@@ -847,7 +875,7 @@ describe('LazyCollection', () => {
 
 			it('consumes all when not found', () => {
 				let consumed = 0;
-				const lc = collect.lazy(function* () {
+				const lc = collect(function* () {
 					for (let i = 1; i <= 5; i++) {
 						consumed++;
 						yield i;
@@ -859,7 +887,7 @@ describe('LazyCollection', () => {
 
 			it('short-circuits with callback', () => {
 				let consumed = 0;
-				const lc = collect.lazy(function* () {
+				const lc = collect(function* () {
 					for (let i = 1; i <= 100; i++) {
 						consumed++;
 						yield i;
@@ -870,11 +898,11 @@ describe('LazyCollection', () => {
 			});
 
 			it('uses loose equality', () => {
-				expect(collect.lazy([1, 2, '3']).contains(3)).toBe(true);
+				expect(collect([1, 2, '3']).lazy().contains(3)).toBe(true);
 			});
 
 			it('handles key/operator/value form', () => {
-				const lc = collect.lazy([{ val: 1 }, { val: 2 }, { val: 3 }]);
+				const lc = collect([{ val: 1 }, { val: 2 }, { val: 3 }]).lazy();
 				expect(lc.contains('val', 2)).toBe(true);
 				expect(lc.contains('val', '>', 2)).toBe(true);
 			});
@@ -883,7 +911,7 @@ describe('LazyCollection', () => {
 		describe('containsStrict() - short-circuit', () => {
 			it('short-circuits on first strict match', () => {
 				let consumed = 0;
-				const lc = collect.lazy(function* () {
+				const lc = collect(function* () {
 					for (let i = 1; i <= 100; i++) {
 						consumed++;
 						yield i;
@@ -894,19 +922,19 @@ describe('LazyCollection', () => {
 			});
 
 			it('uses strict equality', () => {
-				expect(collect.lazy([1, 2, '3']).containsStrict(3)).toBe(false);
-				expect(collect.lazy([1, 2, '3']).containsStrict('3')).toBe(true);
+				expect(collect([1, 2, '3']).lazy().containsStrict(3)).toBe(false);
+				expect(collect([1, 2, '3']).lazy().containsStrict('3')).toBe(true);
 			});
 
 			it('handles key/value form', () => {
-				const lc = collect.lazy([{ val: 1 }, { val: '2' }, { val: 3 }]);
+				const lc = collect([{ val: 1 }, { val: '2' }, { val: 3 }]).lazy();
 				expect(lc.containsStrict('val', 2)).toBe(false);
 				expect(lc.containsStrict('val', '2')).toBe(true);
 			});
 
 			it('short-circuits with callback', () => {
 				let consumed = 0;
-				const lc = collect.lazy(function* () {
+				const lc = collect(function* () {
 					for (let i = 1; i <= 100; i++) {
 						consumed++;
 						yield i;
@@ -921,14 +949,14 @@ describe('LazyCollection', () => {
 	describe('iterator protocol', () => {
 		it('supports for...of', () => {
 			const items: number[] = [];
-			for (const item of collect.lazy([1, 2, 3])) {
+			for (const item of collect([1, 2, 3]).lazy()) {
 				items.push(item);
 			}
 			expect(items).toEqual([1, 2, 3]);
 		});
 
 		it('supports spread operator', () => {
-			expect([...collect.lazy([1, 2, 3])]).toEqual([1, 2, 3]);
+			expect([...collect([1, 2, 3]).lazy()]).toEqual([1, 2, 3]);
 		});
 
 		it('supports entries() for key-value iteration', () => {
@@ -1016,7 +1044,7 @@ declare module '../src' {
 describe('AsyncLazyCollection', () => {
 	describe('type predicates', () => {
 		it('isLazyCollection identifies LazyCollection instances', () => {
-			const lc = collect.lazy([1, 2, 3]);
+			const lc = collect([1, 2, 3]).lazy();
 			const alc = collect.async([1, 2, 3]);
 
 			expect(isLazyCollection(lc)).toBe(true);
@@ -1027,8 +1055,8 @@ describe('AsyncLazyCollection', () => {
 		});
 
 		it('isAsyncLazyCollection identifies AsyncLazyCollection instances', () => {
-			const lc = collect.lazy([1, 2, 3]);
-			const alc = collect.lazy([1, 2, 3]).throttle(0);
+			const lc = collect([1, 2, 3]).lazy();
+			const alc = collect([1, 2, 3]).lazy().throttle(0);
 
 			expect(isAsyncLazyCollection(alc)).toBe(true);
 			expect(isAsyncLazyCollection(lc)).toBe(false);
@@ -1102,7 +1130,7 @@ describe('AsyncLazyCollection', () => {
 		});
 
 		it('creates from existing AsyncLazyCollection', async () => {
-			const original = collect.lazy([1, 2, 3]).throttle(0);
+			const original = collect([1, 2, 3]).lazy().throttle(0);
 			const wrapped = collect.async(original);
 			expect(await wrapped.all()).toEqual([1, 2, 3]);
 		});
@@ -1136,26 +1164,26 @@ describe('AsyncLazyCollection', () => {
 			expect(result).toBeUndefined();
 		});
 
-		it('delegates where() to Collection', async () => {
+		it('chains where() lazily and materializes at the end', async () => {
 			const items = [
 				{ name: 'a', active: true },
 				{ name: 'b', active: false },
 				{ name: 'c', active: true },
 			];
-			// Note: Delegated methods return Promises, so we need to await each step
-			// or use collect() first and chain from there
-			const filtered = await collect.async(items).where('active', true);
-			const result = filtered.pluck('name').all();
+			// Chain operations lazily and await all() at the end
+			const result = await collect.async(items).where('active', true).pluck('name').all();
 			expect(result).toEqual(['a', 'c']);
 		});
 
-		it('delegates groupBy() to Collection', async () => {
+		it('groupBy() works via collect() first', async () => {
 			const items = [
 				{ type: 'a', value: 1 },
 				{ type: 'b', value: 2 },
 				{ type: 'a', value: 3 },
 			];
-			const grouped = await collect.async(items).groupBy('type');
+			// Materialize first, then call groupBy on Collection
+			const collection = await collect.async(items).collect();
+			const grouped = collection.groupBy('type');
 			expect(grouped.get('a')?.all()).toEqual([
 				{ type: 'a', value: 1 },
 				{ type: 'a', value: 3 },

@@ -225,7 +225,7 @@ async function computeMethodSync(
 	const laravelMethods = laravelDocs.methods.pluck('name').sort();
 
 	// Read source files
-	const collectionSource = readFile(join(ROOT_DIR, 'src', 'Collection.ts'));
+	const collectionSource = readFile(join(ROOT_DIR, 'src', 'core', 'Collection.ts'));
 	const lazySource = readFile(join(ROOT_DIR, 'src', 'LazyCollection.ts'));
 
 	const collectionMethods = collectionSource.ok

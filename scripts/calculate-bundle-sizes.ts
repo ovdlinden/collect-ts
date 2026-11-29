@@ -47,10 +47,12 @@ try {
 	// Everything reachable from the main entry, nothing shaken away.
 	const full = await bundleSize('full', `import * as lib from '${DIST}/index.js';\nconsole.log(lib);\n`);
 
-	// A typical chain: collect() with a handful of methods.
+	// A typical chain built with createCollection() and only the methods it uses.
 	const treeshaken = await bundleSize(
 		'treeshaken',
-		`import { collect } from '${DIST}/index.js';\n` +
+		`import { createCollection } from '${DIST}/core/index.js';\n` +
+			['filter', 'map', 'sortBy', 'first'].map((m) => `import ${m} from '${DIST}/methods/${m}.js';\n`).join('') +
+			`const collect = createCollection([filter, map, sortBy, first]);\n` +
 			`console.log(collect([1, 2, 3]).filter((x) => x > 1).map((x) => x * 2).sortBy((x) => x).first());\n`,
 	);
 

@@ -1018,14 +1018,13 @@ describe('ChunkWhile', () => {
 
 describe('Chunk Edge Cases', () => {
 	describe('chunk()', () => {
-		it('creates chunks with preserved keys', () => {
-			// Collection preserves keys - use directly
+		it('creates chunks with re-indexed keys (Laravel behavior)', () => {
 			const data = new Collection([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).chunk(3);
 			expect(data).toBeInstanceOf(Collection);
 			expect(data.first()).toBeInstanceOf(Collection);
 			expect(data.count()).toBe(4);
 			expect(data.first()?.toArray()).toEqual([1, 2, 3]);
-			expect(data.get(3)?.toArray()).toEqual({ 9: 10 });
+			expect(data.get(3)?.toArray()).toEqual([10]);
 		});
 
 		it('returns empty for zero size', () => {
@@ -3289,10 +3288,8 @@ describe('Last with callable default', () => {
 describe('ContainsStrict with key-value', () => {
 	it('checks key-value pair strictly', () => {
 		const c = collect([{ id: 1 }, { id: 2 }]);
-		// @ts-expect-error testing value containment
 		expect(c.containsStrict('id', 1)).toBe(true);
-		// @ts-expect-error testing value containment
-		expect(c.containsStrict('id', '1' as unknown as number)).toBe(false);
+		expect(c.containsStrict('id', '1')).toBe(false);
 	});
 });
 
@@ -4919,6 +4916,62 @@ describe('Higher-Order Messaging', () => {
 			// Test method call through higher-order messaging
 			const result = collect(items).each.greet('Hi, ');
 			expect(result.count()).toBe(2);
+		});
+
+		it('delegates to Collection methods when item lacks the method', () => {
+			const users = [
+				{ id: 1, name: 'John', email: 'john@example.com', role: 'admin' },
+				{ id: 2, name: 'Jane', email: 'jane@example.com', role: 'user' },
+			];
+			// .only() is a Collection method, not on the item
+			const result = (collect(users).map as any).only(['name', 'role']);
+			expect(result.all()).toEqual([
+				{ name: 'John', role: 'admin' },
+				{ name: 'Jane', role: 'user' },
+			]);
+		});
+
+		it('delegates .except() through higher-order proxy', () => {
+			const users = [
+				{ id: 1, name: 'John', password: 'secret' },
+				{ id: 2, name: 'Jane', password: 'hidden' },
+			];
+			const result = (collect(users).map as any).except(['password']);
+			expect(result.all()).toEqual([
+				{ id: 1, name: 'John' },
+				{ id: 2, name: 'Jane' },
+			]);
+		});
+
+		it('prefers item methods over Collection methods', () => {
+			const items = [{ only: () => 'custom', name: 'test' }];
+			// Item's own .only() should be called, not Collection.only()
+			const result = (collect(items).map as any).only();
+			expect(result.all()).toEqual(['custom']);
+		});
+
+		it('delegates .keys() through higher-order proxy', () => {
+			const items = [
+				{ a: 1, b: 2 },
+				{ x: 10, y: 20, z: 30 },
+			];
+			const result = (collect(items).map as any).keys();
+			expect(result.all()).toEqual([
+				['a', 'b'],
+				['x', 'y', 'z'],
+			]);
+		});
+
+		it('delegates .values() through higher-order proxy', () => {
+			const items = [
+				{ a: 1, b: 2 },
+				{ x: 10, y: 20 },
+			];
+			const result = (collect(items).map as any).values();
+			expect(result.all()).toEqual([
+				[1, 2],
+				[10, 20],
+			]);
 		});
 
 		// Line 444: average alias handler

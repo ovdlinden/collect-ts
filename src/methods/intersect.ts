@@ -33,11 +33,22 @@ export const intersectMethod: MethodDefinition<'intersect'> = {
 	chainable: true,
 	fn<T, CK extends CollectionKind>(
 		this: CoreCollection<T, CK>,
-		values: T[] | CoreCollection<T, CollectionKind>,
+		values: T[] | CoreCollection<T, CollectionKind> | Iterable<T>,
 	): CoreCollection<T, CK> {
 		const arr = this.getArrayItems();
 		const items = arr ?? Object.values(this.getItems());
-		const compareValues = Array.isArray(values) ? values : values.toArray();
+
+		// Handle array, collection, or any iterable (including Set)
+		let compareValues: T[];
+		if (Array.isArray(values)) {
+			compareValues = values;
+		} else if ('toArray' in values && typeof (values as CoreCollection<T, CollectionKind>).toArray === 'function') {
+			compareValues = (values as CoreCollection<T, CollectionKind>).toArray() as T[];
+		} else if (Symbol.iterator in values) {
+			compareValues = Array.from(values as Iterable<T>);
+		} else {
+			compareValues = [];
+		}
 
 		const result: T[] = [];
 		for (const item of items) {
@@ -103,9 +114,20 @@ function arrayableToArray<T>(value: Arrayable<T>): T[] {
 	return value.toArray() as T[];
 }
 
-function collectableToRecord<T>(items: Record<string, T> | CoreCollection<T, CollectionKind>): Record<string, T> {
+function collectableToRecord<T>(
+	items: Record<string, T> | CoreCollection<T, CollectionKind> | Iterable<T>,
+): Record<string, T> {
 	if ('all' in items && typeof (items as CoreCollection<T, CollectionKind>).all === 'function') {
 		return (items as CoreCollection<T, CollectionKind>).all() as Record<string, T>;
+	}
+	// Handle generators and other iterables
+	if (Symbol.iterator in items && !('all' in items)) {
+		const arr = Array.from(items as Iterable<T>);
+		const result: Record<string, T> = {};
+		for (let i = 0; i < arr.length; i++) {
+			result[String(i)] = arr[i];
+		}
+		return result;
 	}
 	return items as Record<string, T>;
 }

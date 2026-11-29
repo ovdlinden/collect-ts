@@ -61,31 +61,32 @@ describe('ts-extractor', () => {
 	});
 
 	describe('extractPublicMethods (integration)', () => {
-		it('extracts from Collection.ts', () => {
-			const methods = extractPublicMethods('src/Collection.ts');
-			expect(methods).toContain('map');
-			expect(methods).toContain('filter');
-			expect(methods).toContain('reduce');
-			expect(methods).toContain('first');
-			expect(methods).toContain('last');
-			expect(methods.length).toBeGreaterThan(100);
+		it('extracts from CoreCollection', () => {
+			const methods = extractPublicMethods('src/core/Collection.ts', 'CoreCollection');
+			// CoreCollection has minimal terminal methods - rest are in src/methods/
+			expect(methods).toContain('all');
+			expect(methods).toContain('toArray');
+			expect(methods).toContain('count');
+			expect(methods).toContain('isEmpty');
+			expect(methods).toContain('isNotEmpty');
+			expect(methods).toContain('toJson');
 		});
 
-		it('excludes protected methods from Collection.ts', () => {
-			const methods = extractPublicMethods('src/Collection.ts');
-			expect(methods).not.toContain('getArrayableItems');
-			expect(methods).not.toContain('getNextNumericKey');
-			expect(methods).not.toContain('invalidateNextNumericKey');
+		it('excludes protected methods from CoreCollection', () => {
+			const methods = extractPublicMethods('src/core/Collection.ts', 'CoreCollection');
+			expect(methods).not.toContain('items');
+			expect(methods).not.toContain('_copyFrom');
+			expect(methods).not.toContain('_execute');
 		});
 
 		it('returns sorted alphabetically', () => {
-			const methods = extractPublicMethods('src/Collection.ts');
+			const methods = extractPublicMethods('src/core/Collection.ts', 'CoreCollection');
 			const sorted = [...methods].sort();
 			expect(methods).toEqual(sorted);
 		});
 
 		it('extracts from LazyCollection.ts with className parameter', () => {
-			const methods = extractPublicMethods('src/LazyCollection.ts', 'LazyCollection');
+			const methods = extractPublicMethods('src/core/LazyCollection.ts', 'LazyCollection');
 			expect(methods).toContain('tapEach');
 			expect(methods).toContain('remember');
 			expect(methods).toContain('withHeartbeat');

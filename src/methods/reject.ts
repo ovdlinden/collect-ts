@@ -4,6 +4,8 @@
  */
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import { lazy } from '../core/method.js';
+import { useAsCallable } from '../core/utils.js';
 
 /**
  * Standalone reject function.
@@ -18,34 +20,67 @@ export function reject<T>(items: readonly T[], callback?: (value: T, index: numb
 	return result;
 }
 
+/**
+ * Method implementation with lazy dispatch attached.
+ */
+const rejectFn = /* @__PURE__ */ lazy(
+	// Lazy transform for LazyCollection
+	(predicate?: (item: unknown, i: number) => boolean) =>
+		function* (source: Iterable<unknown>) {
+			let i = 0;
+			for (const item of source) {
+				if (predicate ? !predicate(item, i++) : !item) yield item;
+			}
+		},
+)(function reject<T, CK extends CollectionKind>(
+	this: CoreCollection<T, CK>,
+	callback?: T | ((value: T, key: number | string) => boolean),
+): CoreCollection<T, CK> {
+	const isCallable = useAsCallable(callback);
+	const arr = this.getArrayItems();
+
+	if (arr) {
+		if (callback === undefined) {
+			// No callback: reject truthy values
+			return this.newInstance(arr.filter((v) => !v)) as CoreCollection<T, CK>;
+		}
+
+		if (!isCallable) {
+			// Value-based: reject items equal to the value (loose comparison)
+			// biome-ignore lint/suspicious/noDoubleEquals: Laravel's reject() compares values loosely
+			return this.newInstance(arr.filter((v) => v != callback)) as CoreCollection<T, CK>;
+		}
+
+		// Callback-based
+		const cb = callback as (value: T, key: number | string) => boolean;
+		const result: T[] = [];
+		for (let i = 0; i < arr.length; i++) {
+			if (!cb(arr[i], i)) result.push(arr[i]);
+		}
+		return this.newInstance(result) as CoreCollection<T, CK>;
+	}
+
+	// Object path
+	const items = this.getItems();
+	const result: Record<string, T> = {};
+	for (const [key, value] of Object.entries(items)) {
+		if (callback === undefined) {
+			if (!value) result[key] = value;
+		} else if (!isCallable) {
+			// biome-ignore lint/suspicious/noDoubleEquals: Laravel's reject() compares values loosely
+			if (value != callback) result[key] = value;
+		} else {
+			const cb = callback as (value: T, key: number | string) => boolean;
+			if (!cb(value, key)) result[key] = value;
+		}
+	}
+	return this.newInstance(result, true) as CoreCollection<T, CK>;
+});
+
 export const rejectMethod: MethodDefinition<'reject'> = {
 	name: 'reject',
 	chainable: true,
-	fn<T, CK extends CollectionKind>(
-		this: CoreCollection<T, CK>,
-		callback?: (value: T, key: number | string) => boolean,
-	): CoreCollection<T, CK> {
-		const arr = this.getArrayItems();
-		if (arr) {
-			if (!callback) {
-				return this.newInstance(arr.filter((v) => !v)) as CoreCollection<T, CK>;
-			}
-			const result: T[] = [];
-			for (let i = 0; i < arr.length; i++) {
-				if (!callback(arr[i], i)) result.push(arr[i]);
-			}
-			return this.newInstance(result) as CoreCollection<T, CK>;
-		}
-
-		const items = this.getItems();
-		const result: Record<string, T> = {};
-		for (const [key, value] of Object.entries(items)) {
-			if (!(callback ? callback(value, key) : value)) {
-				result[key] = value;
-			}
-		}
-		return this.newInstance(result, true) as CoreCollection<T, CK>;
-	},
+	fn: rejectFn,
 };
 
 export default rejectMethod;

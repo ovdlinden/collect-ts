@@ -52,16 +52,16 @@ export const whenMethod: MethodDefinition<'when'> = {
 	fn<T, U, CK extends CollectionKind>(
 		this: CoreCollection<T, CK>,
 		condition: boolean | ((collection: CoreCollection<T, CK>) => boolean),
-		callback: (collection: CoreCollection<T, CK>, value: boolean) => U,
+		callback?: (collection: CoreCollection<T, CK>, value: boolean) => U,
 		defaultCallback?: (collection: CoreCollection<T, CK>, value: boolean) => U,
 	): CoreCollection<T, CK> | U {
 		const value = typeof condition === 'function' ? condition(this) : condition;
 
-		if (value) {
+		if (value && callback) {
 			return callback(this, value);
 		}
 
-		if (defaultCallback) {
+		if (!value && defaultCallback) {
 			return defaultCallback(this, value);
 		}
 
@@ -115,16 +115,16 @@ export const unlessMethod: MethodDefinition<'unless'> = {
 	fn<T, U, CK extends CollectionKind>(
 		this: CoreCollection<T, CK>,
 		condition: boolean | ((collection: CoreCollection<T, CK>) => boolean),
-		callback: (collection: CoreCollection<T, CK>, value: boolean) => U,
+		callback?: (collection: CoreCollection<T, CK>, value: boolean) => U,
 		defaultCallback?: (collection: CoreCollection<T, CK>, value: boolean) => U,
 	): CoreCollection<T, CK> | U {
 		const value = typeof condition === 'function' ? condition(this) : condition;
 
-		if (!value) {
+		if (!value && callback) {
 			return callback(this, value);
 		}
 
-		if (defaultCallback) {
+		if (value && defaultCallback) {
 			return defaultCallback(this, value);
 		}
 

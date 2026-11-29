@@ -5,8 +5,10 @@ import type * as Monaco from 'monaco-editor';
 import { collect } from 'collect-ts';
 import { parse } from 'acorn';
 import { parse as looseParse } from 'acorn-loose';
+import { transform } from 'sucrase';
 import { SplitterGroup, SplitterPanel, SplitterResizeHandle } from 'radix-vue';
 import { examples, defaultCode, getExamplesByCategory, type Example } from './examples';
+// Import simplified type definitions for clean autocomplete
 import { collectTypeDefinitions } from './collectTypes';
 
 const isWide = ref(false);
@@ -18,13 +20,25 @@ onMounted(() => {
 });
 
 /**
+ * Transpile TypeScript to JavaScript, stripping type annotations.
+ */
+function transpileTypeScript(code: string): string {
+	const result = transform(code, {
+		transforms: ['typescript'],
+	});
+	return result.code;
+}
+
+/**
  * Execute playground code with REPL-like behavior:
+ * - TypeScript is transpiled to JavaScript
  * - Variable declarations return their value
  * - Object literals at statement position are correctly interpreted (not as blocks)
  * Uses acorn-loose for tolerant parsing that handles ambiguous syntax.
  */
 function runPlayground(code: string, collect: typeof import('collect-ts').collect): unknown {
-	const finalCode = transformForRepl(code);
+	const jsCode = transpileTypeScript(code);
+	const finalCode = transformForRepl(jsCode);
 	return eval(finalCode);
 }
 
@@ -67,8 +81,16 @@ function transformForRepl(code: string): string {
 	return code;
 }
 
+interface OutputEntry {
+	name: string;
+	type: string;
+	value: unknown;
+}
+
 const code = ref(defaultCode);
 const output = ref<string>('');
+const outputEntries = ref<OutputEntry[]>([]);
+const typeMap = ref<Map<string, string>>(new Map());
 const error = ref<string>('');
 const isRunning = ref(false);
 const isLoading = ref(true);
@@ -80,6 +102,127 @@ const copied = ref(false);
 let monaco: typeof Monaco | null = null;
 let editor: Monaco.editor.IStandaloneCodeEditor | null = null;
 let runTimeout: ReturnType<typeof setTimeout> | null = null;
+
+interface NavigationTreeItem {
+	text: string;
+	kind: string;
+	spans: Array<{ start: number; length: number }>;
+	childItems?: NavigationTreeItem[];
+}
+
+/**
+ * Recursively find all variable declarations in the navigation tree.
+ * Returns items with kind 'const', 'let', or 'var'.
+ */
+function findVariablesInTree(item: NavigationTreeItem): Array<{ name: string; position: number }> {
+	const results: Array<{ name: string; position: number }> = [];
+
+	// Variable kinds: 'const', 'let', 'var', 'property' (for destructuring)
+	const variableKinds = new Set(['const', 'let', 'var']);
+	if (variableKinds.has(item.kind) && item.spans.length > 0) {
+		results.push({
+			name: item.text,
+			position: item.spans[0].start,
+		});
+	}
+
+	// Recurse into children
+	if (item.childItems) {
+		for (const child of item.childItems) {
+			results.push(...findVariablesInTree(child));
+		}
+	}
+
+	return results;
+}
+
+/**
+ * Extract type information for variables from Monaco's TypeScript service.
+ * Uses getNavigationTree for robust AST-based symbol discovery.
+ * Returns a Map of variable name → type string for pairing with runtime values.
+ */
+async function extractTypeInfo(): Promise<Map<string, string>> {
+	const typeMap = new Map<string, string>();
+	if (!monaco || !editor) return typeMap;
+
+	const model = editor.getModel();
+	if (!model) return typeMap;
+
+	try {
+		const worker = await monaco.languages.typescript.getTypeScriptWorker();
+		const client = await worker(model.uri);
+
+		// Use navigation tree for AST-based symbol discovery
+		const navTree: NavigationTreeItem = await (client as any).getNavigationTree(model.uri.toString());
+		if (!navTree) return typeMap;
+
+		// Find all variables in the tree
+		const variables = findVariablesInTree(navTree);
+
+		// Get type info for each variable using its AST position
+		for (const { name, position } of variables) {
+			const info = await client.getQuickInfoAtPosition(model.uri.toString(), position);
+
+			if (info?.displayParts) {
+				const typeStr = info.displayParts.map((p: any) => p.text).join('');
+				// Clean up the type string: remove "const varName: " prefix
+				const cleanType = typeStr.replace(/^(const|let|var)\s+\w+:\s*/, '');
+				if (cleanType && !cleanType.includes('any')) {
+					typeMap.set(name, cleanType);
+				}
+			}
+		}
+
+		return typeMap;
+	} catch (e) {
+		console.error('Failed to extract types:', e);
+		return typeMap;
+	}
+}
+
+interface TypeErrorInfo {
+	line: number;
+	column: number;
+	message: string;
+}
+
+/**
+ * Extract TypeScript errors from Monaco's diagnostics.
+ */
+async function extractTypeErrors(): Promise<TypeErrorInfo[]> {
+	if (!monaco || !editor) return [];
+
+	const model = editor.getModel();
+	if (!model) return [];
+
+	try {
+		const worker = await monaco.languages.typescript.getTypeScriptWorker();
+		const client = await worker(model.uri);
+
+		const [syntactic, semantic] = await Promise.all([
+			client.getSyntacticDiagnostics(model.uri.toString()),
+			client.getSemanticDiagnostics(model.uri.toString()),
+		]);
+
+		// Filter to only show actual errors (category 1 = Error), not warnings/suggestions
+		// DiagnosticCategory: 0 = Warning, 1 = Error, 2 = Suggestion, 3 = Message
+		const allDiagnostics = [...syntactic, ...semantic].filter((d: any) => d.category === 1);
+
+		return allDiagnostics.map((d: any) => {
+			const pos = model.getPositionAt(d.start);
+			return {
+				line: pos.lineNumber,
+				column: pos.column,
+				message: typeof d.messageText === 'string' ? d.messageText : d.messageText.messageText,
+			};
+		});
+	} catch (e) {
+		console.error('Failed to extract type errors:', e);
+		return [];
+	}
+}
+
+const typeErrors = ref<TypeErrorInfo[]>([]);
 
 const examplesByCategory = computed(() => getExamplesByCategory());
 
@@ -99,6 +242,7 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+	editor?.getModel()?.dispose();
 	editor?.dispose();
 });
 
@@ -108,7 +252,7 @@ async function initMonaco() {
 	try {
 		monaco = await loader.init();
 
-		// Configure TypeScript compiler options
+		// Configure TypeScript compiler options for playground context
 		monaco.languages.typescript.typescriptDefaults.setCompilerOptions({
 			target: monaco.languages.typescript.ScriptTarget.ESNext,
 			allowNonTsExtensions: true,
@@ -119,6 +263,12 @@ async function initMonaco() {
 			esModuleInterop: true,
 			skipLibCheck: true,
 			allowJs: true,
+			// Playground-specific: don't warn about unused code (common in REPL context)
+			noUnusedLocals: false,
+			noUnusedParameters: false,
+			// Allow expressions as statements (for REPL-style final expressions)
+			allowUnusedLabels: true,
+			allowUnreachableCode: true,
 		});
 
 		// Enable diagnostics for IntelliSense
@@ -127,16 +277,19 @@ async function initMonaco() {
 			noSyntaxValidation: false,
 		});
 
-		// Add collect-ts type definitions with JSDoc
+		// Add simplified collect-ts type definitions for clean autocomplete
 		monaco.languages.typescript.typescriptDefaults.addExtraLib(
 			collectTypeDefinitions,
-			'file:///node_modules/@types/collect-ts/index.d.ts'
+			'file:///collect-ts.d.ts'
 		);
 
-		// Create editor
+		// Create a model with a .ts URI so TypeScript recognizes type syntax
+		const modelUri = monaco.Uri.parse('file:///playground.ts');
+		const model = monaco.editor.createModel(code.value, 'typescript', modelUri);
+
+		// Create editor with the TypeScript model
 		editor = monaco.editor.create(editorRef.value, {
-			value: code.value,
-			language: 'typescript',
+			model,
 			theme: document.documentElement.classList.contains('dark') ? 'vs-dark' : 'vs',
 			minimap: { enabled: false },
 			fontSize: 14,
@@ -194,9 +347,17 @@ async function runCode() {
 	isRunning.value = true;
 	error.value = '';
 	output.value = '';
+	outputEntries.value = [];
+	typeMap.value = new Map();
+	typeErrors.value = [];
 	executionTime.value = null;
 
 	const startTime = performance.now();
+
+	// Extract type information and errors from Monaco's TypeScript service
+	const [types, errors] = await Promise.all([extractTypeInfo(), extractTypeErrors()]);
+	typeMap.value = types;
+	typeErrors.value = errors;
 
 	try {
 		const logs: string[] = [];
@@ -207,9 +368,21 @@ async function runCode() {
 			const result = runPlayground(code.value, collect);
 			console.log = originalLog;
 
-			let outputStr = logs.length > 0 ? logs.join('\n') + '\n\n' : '';
-			outputStr += formatValue(result);
-			output.value = outputStr;
+			// Build structured output entries
+			const entries = buildOutputEntries(result, types);
+
+			if (entries.length > 0) {
+				outputEntries.value = entries;
+				// Also store console.log output separately
+				if (logs.length > 0) {
+					output.value = logs.join('\n');
+				}
+			} else {
+				// Fallback to plain text for non-object results
+				let outputStr = logs.length > 0 ? logs.join('\n') + '\n\n' : '';
+				outputStr += formatValue(result);
+				output.value = outputStr;
+			}
 			executionTime.value = Math.round((performance.now() - startTime) * 10) / 10;
 		} catch (e: any) {
 			console.log = originalLog;
@@ -227,6 +400,74 @@ async function runCode() {
 	} finally {
 		isRunning.value = false;
 	}
+}
+
+/**
+ * Build structured output entries from result and type map.
+ * If the result is an object with keys matching typed variables, create an entry for each.
+ */
+function buildOutputEntries(result: any, types: Map<string, string>): OutputEntry[] {
+	if (result && typeof result === 'object' && !Array.isArray(result)) {
+		const keys = Object.keys(result);
+		const hasTypedKeys = keys.some((k) => types.has(k));
+
+		if (hasTypedKeys) {
+			return keys.map((key) => ({
+				name: key,
+				type: types.get(key) || '',
+				value: result[key],
+			}));
+		}
+	}
+	return [];
+}
+
+/**
+ * Highlight a JSON value with CSS classes for syntax coloring.
+ */
+function highlightJson(value: unknown, indent = 0): string {
+	if (value === undefined) return '<span class="json-undefined">undefined</span>';
+	if (value === null) return '<span class="json-null">null</span>';
+	if (typeof value === 'boolean') return `<span class="json-boolean">${value}</span>`;
+	if (typeof value === 'number') return `<span class="json-number">${value}</span>`;
+	if (typeof value === 'string') {
+		const escaped = escapeHtml(JSON.stringify(value));
+		return `<span class="json-string">${escaped}</span>`;
+	}
+
+	if (Array.isArray(value)) {
+		if (value.length === 0) return '<span class="json-bracket">[]</span>';
+		const items = value.map((v) => highlightJson(v, indent + 2));
+		const compact = items.join(', ');
+		if (compact.replace(/<[^>]*>/g, '').length < 60 && !compact.includes('\n')) {
+			return `<span class="json-bracket">[</span>${items.join('<span class="json-comma">, </span>')}<span class="json-bracket">]</span>`;
+		}
+		const pad = ' '.repeat(indent + 2);
+		const innerPad = ' '.repeat(indent);
+		return `<span class="json-bracket">[</span>\n${items.map((i) => pad + i).join('<span class="json-comma">,</span>\n')}\n${innerPad}<span class="json-bracket">]</span>`;
+	}
+
+	if (typeof value === 'object') {
+		const entries = Object.entries(value);
+		if (entries.length === 0) return '<span class="json-bracket">{}</span>';
+		const items = entries.map(([k, v]) => {
+			const keyHtml = `<span class="json-key">${escapeHtml(k)}</span>`;
+			return `${keyHtml}<span class="json-colon">: </span>${highlightJson(v, indent + 2)}`;
+		});
+		const compact = items.join(', ').replace(/<[^>]*>/g, '');
+		if (compact.length < 60 && !items.some((i) => i.includes('\n'))) {
+			return `<span class="json-bracket">{</span> ${items.join('<span class="json-comma">, </span>')} <span class="json-bracket">}</span>`;
+		}
+		const pad = ' '.repeat(indent + 2);
+		const innerPad = ' '.repeat(indent);
+		return `<span class="json-bracket">{</span>\n${items.map((i) => pad + i).join('<span class="json-comma">,</span>\n')}\n${innerPad}<span class="json-bracket">}</span>`;
+	}
+
+	return escapeHtml(String(value));
+}
+
+function escapeHtml(str: string): string {
+	return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function formatValue(value: any, indent = 0): string {
@@ -348,17 +589,52 @@ function copyOutput() {
 
 					<!-- Output view -->
 					<div class="flex-1 p-4 overflow-auto bg-white dark:bg-zinc-900">
+						<!-- Type errors section -->
+						<div v-if="typeErrors.length > 0" class="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 dark:bg-red-950/30 dark:border-red-900/50">
+							<div class="flex items-center gap-1.5 mb-2">
+								<svg class="w-3.5 h-3.5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+									<circle cx="12" cy="12" r="10" />
+									<line x1="12" y1="8" x2="12" y2="12" />
+									<line x1="12" y1="16" x2="12.01" y2="16" />
+								</svg>
+								<span class="text-[11px] font-semibold tracking-wider uppercase text-red-600 dark:text-red-400">Type Errors</span>
+							</div>
+							<div v-for="(err, i) in typeErrors" :key="i" class="text-[12px] font-mono text-red-700 dark:text-red-300 mb-1 last:mb-0">
+								<span class="text-red-500 dark:text-red-400">Line {{ err.line }}:</span> {{ err.message }}
+							</div>
+						</div>
+
 						<div
 							v-if="error"
 							class="p-2.5 text-[13px] font-mono text-red-600 bg-red-50 rounded-md dark:text-red-400 dark:bg-red-950/30"
 						>
 							{{ error }}
 						</div>
+
+						<!-- Console.log output (if any, shown above structured output) -->
 						<pre
-							v-else-if="output"
+							v-if="output && outputEntries.length > 0"
+							class="mb-4 pb-4 text-[13px] leading-relaxed font-mono text-zinc-600 whitespace-pre-wrap break-words border-b border-zinc-200 dark:text-zinc-400 dark:border-zinc-700"
+						>{{ output }}</pre>
+
+						<!-- Structured output entries -->
+						<div v-if="outputEntries.length > 0" class="output-entries space-y-4">
+							<div v-for="entry in outputEntries" :key="entry.name" class="output-entry">
+								<div class="output-header flex items-center gap-2 mb-1.5">
+									<span class="var-name text-[13px] font-semibold text-zinc-800 dark:text-zinc-200">{{ entry.name }}</span>
+									<span v-if="entry.type" class="type-badge">{{ entry.type }}</span>
+								</div>
+								<pre class="output-value text-[13px] leading-relaxed font-mono whitespace-pre-wrap break-words" v-html="highlightJson(entry.value)" />
+							</div>
+						</div>
+
+						<!-- Plain output fallback -->
+						<pre
+							v-else-if="output && !error"
 							class="text-[13px] leading-relaxed font-mono text-zinc-700 whitespace-pre-wrap break-words dark:text-zinc-300"
 						>{{ output }}</pre>
-						<span v-else class="text-sm italic text-zinc-400 dark:text-zinc-500">
+
+						<span v-else-if="!error" class="text-sm italic text-zinc-400 dark:text-zinc-500">
 							Run code to see output
 						</span>
 					</div>
@@ -372,3 +648,100 @@ function copyOutput() {
 		</template>
 	</ClientOnly>
 </template>
+
+<style scoped>
+/* Type badge styling */
+.type-badge {
+	font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+	font-size: 11px;
+	padding: 2px 8px;
+	border-radius: 4px;
+	background: rgba(0, 119, 182, 0.1);
+	color: #0077b6;
+	white-space: nowrap;
+}
+
+.dark .type-badge {
+	background: rgba(96, 165, 250, 0.15);
+	color: #60a5fa;
+}
+
+/* JSON syntax highlighting - Light mode */
+.output-value :deep(.json-key) {
+	color: #0550ae;
+}
+
+.output-value :deep(.json-string) {
+	color: #0a3069;
+}
+
+.output-value :deep(.json-number) {
+	color: #0550ae;
+}
+
+.output-value :deep(.json-boolean) {
+	color: #cf222e;
+}
+
+.output-value :deep(.json-null),
+.output-value :deep(.json-undefined) {
+	color: #6e7781;
+}
+
+.output-value :deep(.json-bracket),
+.output-value :deep(.json-colon),
+.output-value :deep(.json-comma) {
+	color: #57606a;
+}
+
+/* JSON syntax highlighting - Dark mode */
+.dark .output-value :deep(.json-key) {
+	color: #79c0ff;
+}
+
+.dark .output-value :deep(.json-string) {
+	color: #a5d6ff;
+}
+
+.dark .output-value :deep(.json-number) {
+	color: #79c0ff;
+}
+
+.dark .output-value :deep(.json-boolean) {
+	color: #ff7b72;
+}
+
+.dark .output-value :deep(.json-null),
+.dark .output-value :deep(.json-undefined) {
+	color: #8b949e;
+}
+
+.dark .output-value :deep(.json-bracket),
+.dark .output-value :deep(.json-colon),
+.dark .output-value :deep(.json-comma) {
+	color: #8b949e;
+}
+
+/* Output entry styling */
+.output-entry {
+	padding-bottom: 1rem;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.output-entry:last-child {
+	border-bottom: none;
+	padding-bottom: 0;
+}
+
+.dark .output-entry {
+	border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+.output-value {
+	color: #24292f;
+}
+
+.dark .output-value {
+	color: #c9d1d9;
+}
+</style>

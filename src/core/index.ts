@@ -12,9 +12,40 @@
 export { CoreCollection, collectionMacros } from './Collection.js';
 // Factory
 export { createCollection, extendCollection, type MethodDefinition } from './createCollection.js';
-
+// LazyCollection
+export {
+	type AsyncCollectionMacros,
+	type AsyncGeneratorFactory,
+	AsyncLazyCollection,
+	asyncLazy,
+	asyncStatics,
+	type GeneratorFactory,
+	isAsyncLazyCollection,
+	isLazyCollection,
+	LazyCollection,
+	lazy as lazyFn,
+	lazyStatics,
+	type ProxiedAsyncLazyCollection,
+	type ProxiedLazyCollection,
+	setCollectFn,
+	wrapAsync,
+	wrapLazy,
+} from './LazyCollection.js';
+// Method dispatch system
+export {
+	DISPATCH,
+	hasDispatch,
+	type LazyTransform,
+	lazy,
+	queue,
+	type TaggedFunction,
+	terminal,
+	trait,
+} from './method.js';
 // Pipeline
 export { allOpsCompilable, chooseExecutionMode, type ExecutionMode, type Operation, runPipeline } from './pipeline.js';
+// Proxy
+export { wrapWithProxy } from './proxy.js';
 // Types
 export {
 	type Arrayable,

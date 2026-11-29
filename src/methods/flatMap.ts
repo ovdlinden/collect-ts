@@ -4,6 +4,7 @@
  */
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
+import { lazy } from '../core/method.js';
 
 /**
  * Standalone flatMap function.
@@ -27,7 +28,18 @@ export function flatMap<T, U>(items: readonly T[], callback: (value: T, index: n
 export const flatMapMethod: MethodDefinition<'flatMap'> = {
 	name: 'flatMap',
 	chainable: true,
-	fn<T, U, CK extends CollectionKind>(
+	// LazyCollection streams this through the transform instead of materialising
+	fn: /* @__PURE__ */ lazy(
+		(callback: (item: unknown, key: number) => unknown) =>
+			function* (source: Iterable<unknown>) {
+				let index = 0;
+				for (const item of source) {
+					const mapped = callback(item, index++);
+					if (Array.isArray(mapped)) yield* mapped;
+					else yield mapped;
+				}
+			},
+	)(function flatMap<T, U, CK extends CollectionKind>(
 		this: CoreCollection<T, CK>,
 		callback: (value: T, key: number | string) => U | U[],
 	): CoreCollection<U, CK> {
@@ -60,7 +72,7 @@ export const flatMapMethod: MethodDefinition<'flatMap'> = {
 			}
 		}
 		return this.newInstance(result) as CoreCollection<U, CK>;
-	},
+	}),
 };
 
 export default flatMapMethod;

@@ -38,8 +38,22 @@ export const flattenMethod: MethodDefinition<'flatten'> = {
 		function flattenRecursive(arr: readonly unknown[], currentDepth: number): void {
 			for (let i = 0; i < arr.length; i++) {
 				const item = arr[i];
+				// Handle arrays
 				if (Array.isArray(item) && currentDepth < depth) {
 					flattenRecursive(item, currentDepth + 1);
+					// Handle Collection instances
+				} else if (
+					item !== null &&
+					typeof item === 'object' &&
+					'all' in item &&
+					typeof item.all === 'function' &&
+					currentDepth < depth
+				) {
+					const collectionItems = item.all();
+					const values = Array.isArray(collectionItems)
+						? collectionItems
+						: Object.values(collectionItems as Record<string, unknown>);
+					flattenRecursive(values, currentDepth + 1);
 				} else {
 					result.push(item);
 				}

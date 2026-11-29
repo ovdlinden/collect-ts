@@ -3,7 +3,7 @@
  */
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/index.js';
-import { dataGet } from '../core/utils.js';
+import { dataGet, operatorForWhere } from '../core/utils.js';
 import { ItemNotFoundException, MultipleItemsFoundException } from '../exceptions/index.js';
 
 /**
@@ -142,13 +142,34 @@ export const firstOrFailMethod: MethodDefinition<'firstOrFail'> = {
 	chainable: false,
 	fn<T, CK extends CollectionKind>(
 		this: CoreCollection<T, CK>,
-		callback?: (item: T, key: number | string) => boolean,
+		keyOrCallback?: string | ((item: T, key: number | string) => boolean),
+		operatorOrValue?: unknown,
+		value?: unknown,
 	): T {
 		const arr = this.getArrayItems();
 		const items = arr ?? Object.values(this.getItems());
 		const keys = arr ? items.map((_, i) => i) : Object.keys(this.getItems());
 
-		if (callback) {
+		// biome-ignore lint/complexity/noArguments: detect explicit undefined vs omitted
+		const argCount = arguments.length;
+
+		// With arguments - determine the callback
+		if (argCount > 0 && keyOrCallback !== undefined) {
+			let callback: (item: T, key: number | string) => boolean;
+
+			if (typeof keyOrCallback === 'function') {
+				callback = keyOrCallback as (item: T, key: number | string) => boolean;
+			} else {
+				// String key - use operatorForWhere
+				if (argCount === 1) {
+					// Truthy check: firstOrFail('active')
+					callback = operatorForWhere<T>(keyOrCallback, '=', true);
+				} else {
+					// Key-operator-value or key-value
+					callback = operatorForWhere<T>(keyOrCallback, operatorOrValue, value);
+				}
+			}
+
 			for (let i = 0; i < items.length; i++) {
 				if (callback(items[i] as T, keys[i])) {
 					return items[i] as T;
@@ -233,7 +254,7 @@ export const soleMethod: MethodDefinition<'sole'> = {
 		}
 
 		if (matches.length > 1) {
-			throw new MultipleItemsFoundException(matches.length, 'sole');
+			throw new MultipleItemsFoundException(matches.length);
 		}
 
 		return matches[0];

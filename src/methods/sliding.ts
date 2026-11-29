@@ -50,9 +50,10 @@ export const slidingMethod: MethodDefinition<'sliding'> = {
 			throw new Error('Step value must be at least 1.');
 		}
 
-		const arr = this.getArrayItems();
-		const items = arr ?? Object.values(this.getItems());
-		const count = items.length;
+		// Always use entries to preserve original keys
+		// This matches Laravel's behavior where window keys reflect original positions
+		const entries = Object.entries(this.getItems());
+		const count = entries.length;
 		const chunks = Math.floor((count - size) / step) + 1;
 
 		if (chunks < 1) {
@@ -62,8 +63,9 @@ export const slidingMethod: MethodDefinition<'sliding'> = {
 		const result: CoreCollection<T, CK>[] = [];
 		for (let i = 0; i < chunks; i++) {
 			const start = i * step;
-			const chunk = items.slice(start, start + size);
-			result.push(this.newInstance(chunk) as CoreCollection<T, CK>);
+			const chunk = entries.slice(start, start + size);
+			// Pass isAssociative from source collection
+			result.push(this.newInstance(Object.fromEntries(chunk), this.isAssociative) as CoreCollection<T, CK>);
 		}
 
 		return this.newInstance(result) as unknown as CoreCollection<CoreCollection<T, CK>, 'array'>;

@@ -33,9 +33,33 @@ import type { CollectionKind, CoreCollection, MethodDefinition } from '../core/i
 export const putMethod: MethodDefinition<'put'> = {
 	name: 'put',
 	chainable: true,
-	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>, key: string | number, value: T): CoreCollection<T, CK> {
+	fn<T, CK extends CollectionKind>(
+		this: CoreCollection<T, CK>,
+		key: string | number | null,
+		value: T,
+	): CoreCollection<T, CK> {
+		const arr = this.getArrayItems();
+		if (arr !== null) {
+			// For array-backed collections, null key means push
+			if (key === null) {
+				arr.push(value);
+			} else {
+				arr[Number(key)] = value;
+			}
+			return this;
+		}
+
 		const items = this.getItems();
-		items[String(key)] = value;
+		if (key === null) {
+			// Find next numeric key
+			const numKeys = Object.keys(items)
+				.map(Number)
+				.filter((n) => !Number.isNaN(n));
+			const nextKey = numKeys.length > 0 ? Math.max(...numKeys) + 1 : 0;
+			items[String(nextKey)] = value;
+		} else {
+			items[String(key)] = value;
+		}
 		return this;
 	},
 };

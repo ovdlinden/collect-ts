@@ -23,13 +23,22 @@ export const concatMethod: MethodDefinition<'concat'> = {
 	chainable: true,
 	fn<T, CK extends CollectionKind>(
 		this: CoreCollection<T, CK>,
-		other: T[] | CoreCollection<T, CollectionKind>,
+		other: T[] | CoreCollection<T, CollectionKind> | Iterable<T>,
 	): CoreCollection<T, CK> {
 		const arr = this.getArrayItems();
 		const items = arr ?? Object.values(this.getItems());
 
-		const otherItems =
-			other instanceof CoreCollection ? (other.all() as T[]) : Array.isArray(other) ? other : Object.values(other);
+		// Handle array, collection, or any iterable (including Set)
+		let otherItems: T[];
+		if (Array.isArray(other)) {
+			otherItems = other;
+		} else if (other instanceof CoreCollection) {
+			otherItems = other.toArray() as T[];
+		} else if (Symbol.iterator in other) {
+			otherItems = Array.from(other as Iterable<T>);
+		} else {
+			otherItems = Object.values(other);
+		}
 
 		return this.newInstance([...items, ...otherItems]) as CoreCollection<T, CK>;
 	},

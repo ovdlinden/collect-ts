@@ -33,6 +33,34 @@ export const whereMethod: MethodDefinition<'where'> = {
 		value?: unknown,
 	): CoreCollection<T, CK> {
 		const arr = this.getArrayItems();
+
+		// Fast path: simple key on array-backed collection - use deferred execution
+		if (arr && typeof key === 'string' && !key.includes('.')) {
+			// where(key, value) - equality check
+			if (value === undefined && operatorOrValue !== undefined) {
+				return (this as unknown as { _extend: (op: unknown) => CoreCollection<T, CK> })._extend({
+					type: 'filter',
+					key,
+					value: operatorOrValue,
+					operator: '==',
+					compilable: true,
+				});
+			}
+			// where(key, operator, value)
+			if (value !== undefined) {
+				const op = (operatorOrValue as string) || '==';
+				return (this as unknown as { _extend: (op: unknown) => CoreCollection<T, CK> })._extend({
+					type: 'filter',
+					key,
+					value,
+					operator: op,
+					compilable: true,
+				});
+			}
+			// where(key) with no value - fall through to filter
+		}
+
+		// Fallback: immediate execution
 		const items = arr ?? Object.values(this.getItems());
 		const predicate = operatorForWhere<T>(key, operatorOrValue, value);
 

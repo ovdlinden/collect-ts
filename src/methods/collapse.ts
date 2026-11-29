@@ -35,6 +35,15 @@ export const collapseMethod: MethodDefinition<'collapse'> = {
 				for (let j = 0; j < item.length; j++) {
 					result.push(item[j]);
 				}
+			} else if (item !== null && typeof item === 'object' && 'all' in item && typeof item.all === 'function') {
+				// Handle Collection instances
+				const collectionItems = item.all();
+				const values = Array.isArray(collectionItems)
+					? collectionItems
+					: Object.values(collectionItems as Record<string, unknown>);
+				for (let j = 0; j < values.length; j++) {
+					result.push(values[j]);
+				}
 			}
 		}
 		return this.newInstance(result) as CoreCollection<unknown, CK>;

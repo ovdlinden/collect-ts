@@ -29,15 +29,19 @@ export const allMethod: MethodDefinition<'all'> = {
 		if (arr !== null) {
 			return arr;
 		}
-		return this.getItems();
+		const items = this.getItems();
+		// If not associative, return values as array (even if stored as object)
+		return this.isAssociative ? items : Object.values(items);
 	},
 };
 
 /**
- * The `toArray` method converts the collection into a plain array. For
- * associative collections, only the values are returned:
+ * The `toArray` method converts the collection into a plain array or object.
+ * - For sequential arrays, returns a plain array
+ * - For associative collections, preserves keys as an object
+ * - Recursively converts nested Collections
  *
- * @returns Plain array of values
+ * @returns Plain array or object of values
  *
  * @example
  * collect([1, 2, 3])
@@ -47,19 +51,63 @@ export const allMethod: MethodDefinition<'all'> = {
  * @example
  * collect({ a: 1, b: 2, c: 3 })
  *     .toArray()
- * // → [1, 2, 3]
+ * // → { a: 1, b: 2, c: 3 }
  *
  * @category Finding
  */
 export const toArrayMethod: MethodDefinition<'toArray'> = {
 	name: 'toArray',
 	chainable: false,
-	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>): T[] {
+	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>): T[] | Record<string, T> {
 		const arr = this.getArrayItems();
+
 		if (arr !== null) {
-			return arr;
+			const result: unknown[] = [];
+			for (const val of arr) {
+				// Recursively convert nested collections
+				if (val !== null && typeof val === 'object' && 'toArray' in val && typeof val.toArray === 'function') {
+					result.push((val as { toArray: () => unknown }).toArray());
+				} else {
+					result.push(val);
+				}
+			}
+			return result as T[];
 		}
-		return Object.values(this.getItems());
+
+		const items = this.getItems();
+		const keys = Object.keys(items);
+
+		if (keys.length === 0) {
+			return [];
+		}
+
+		// Check if keys are sequential (0, 1, 2, ...)
+		const isSequentialArray = keys.every((k, i) => k === String(i));
+
+		if (isSequentialArray) {
+			const result: unknown[] = [];
+			for (const key of keys) {
+				const val = items[key];
+				if (val !== null && typeof val === 'object' && 'toArray' in val && typeof val.toArray === 'function') {
+					result.push((val as { toArray: () => unknown }).toArray());
+				} else {
+					result.push(val);
+				}
+			}
+			return result as T[];
+		}
+
+		// Non-sequential keys - return as object
+		const result: Record<string, unknown> = {};
+		for (const key of keys) {
+			const val = items[key];
+			if (val !== null && typeof val === 'object' && 'toArray' in val && typeof val.toArray === 'function') {
+				result[key] = (val as { toArray: () => unknown }).toArray();
+			} else {
+				result[key] = val;
+			}
+		}
+		return result as Record<string, T>;
 	},
 };
 

@@ -46,7 +46,8 @@ export const searchMethod: MethodDefinition<'search'> = {
 	): string | number | false {
 		const arr = this.getArrayItems();
 		const items = arr ?? Object.values(this.getItems());
-		const keys = arr ? items.map((_, i) => i) : Object.keys(this.getItems());
+		// Keys are always strings in Laravel
+		const keys: string[] = arr ? items.map((_, i) => String(i)) : Object.keys(this.getItems());
 
 		for (let i = 0; i < items.length; i++) {
 			if (typeof value === 'function') {
@@ -96,12 +97,15 @@ export const valueMethod: MethodDefinition<'value'> = {
 		const arr = this.getArrayItems();
 		const items = arr ?? Object.values(this.getItems());
 
+		const resolveDefault = () =>
+			typeof defaultValue === 'function' ? (defaultValue as () => unknown)() : defaultValue;
+
 		if (items.length === 0) {
-			return defaultValue;
+			return resolveDefault();
 		}
 
 		const value = dataGet(items[0], key);
-		return value !== undefined ? value : defaultValue;
+		return value !== undefined ? value : resolveDefault();
 	},
 };
 
