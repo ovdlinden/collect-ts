@@ -15,6 +15,7 @@
  */
 
 import * as acorn from 'acorn';
+import { CHAINABLE_METHODS, CORE_METHODS, METHOD_MODULES } from './methodModules.ts';
 
 export interface TransformOptions {
 	/** Package name to transform (default: 'collect-ts') */
@@ -29,67 +30,6 @@ export interface TransformResult {
 	/** Methods that were detected and will be tree-shaken */
 	usedMethods: string[];
 }
-
-/** All known Collection methods that can be tree-shaken */
-const KNOWN_METHODS = new Set([
-	'avg',
-	'average',
-	'chunk',
-	'collapse',
-	'concat',
-	'contains',
-	'count',
-	'countBy',
-	'each',
-	'every',
-	'except',
-	'filter',
-	'first',
-	'flatMap',
-	'flatten',
-	'flip',
-	'groupBy',
-	'implode',
-	'join',
-	'keyBy',
-	'keys',
-	'last',
-	'map',
-	'max',
-	'merge',
-	'min',
-	'only',
-	'partition',
-	'pluck',
-	'reduce',
-	'reject',
-	'reverse',
-	'shuffle',
-	'skip',
-	'slice',
-	'some',
-	'sortBy',
-	'sortByDesc',
-	'sum',
-	'take',
-	'tap',
-	'unique',
-	'values',
-	'where',
-	'whereStrict',
-	'whereIn',
-	'whereNotIn',
-]);
-
-/** Methods that share a module file */
-const METHOD_TO_MODULE: Record<string, string> = {
-	average: 'avg',
-	sortByDesc: 'sortBy',
-	whereStrict: 'where',
-	whereNotIn: 'whereIn',
-	implode: 'join',
-	countBy: 'count',
-};
 
 type AcornNode = acorn.Node & {
 	type: string;
@@ -131,9 +71,15 @@ export function transform(code: string, options: TransformOptions = {}): Transfo
 		return null;
 	}
 
+	// Only transform when every collection is consumed inside its own chain: a
+	// tree-shaken collection has just the methods this file calls on it.
+	if (collectionEscapes(ast, collectIdentifier)) {
+		return null;
+	}
+
 	// Find all method calls on collect() results
-	const usedMethods = findUsedMethods(ast, collectIdentifier);
-	if (usedMethods.size === 0) {
+	const { methods: usedMethods, unknown } = findUsedMethods(ast, collectIdentifier);
+	if (usedMethods.size === 0 || unknown.size > 0) {
 		return null;
 	}
 
@@ -171,8 +117,9 @@ function findCollectImport(ast: AcornNode, packageName: string): string | null {
  * Find all Collection methods used on collect() call chains.
  * Detects methods both on direct chains and within callback arguments.
  */
-function findUsedMethods(ast: AcornNode, collectIdentifier: string): Set<string> {
+function findUsedMethods(ast: AcornNode, collectIdentifier: string): { methods: Set<string>; unknown: Set<string> } {
 	const methods = new Set<string>();
+	const unknownMethods = new Set<string>();
 
 	function isCollectCall(node: AcornNode): boolean {
 		return (
@@ -200,8 +147,11 @@ function findUsedMethods(ast: AcornNode, collectIdentifier: string): Set<string>
 			const isOnCollectChain = chainLeadsToCollect(callee.object);
 
 			if (isOnCollectChain || inCollectContext) {
-				if (KNOWN_METHODS.has(methodName)) {
+				if (Object.hasOwn(METHOD_MODULES, methodName)) {
 					methods.add(methodName);
+				} else if (isOnCollectChain && !CORE_METHODS.has(methodName)) {
+					// A macro or unknown method: a tree-shaken collection would not have it
+					unknownMethods.add(methodName);
 				}
 			}
 
@@ -261,7 +211,54 @@ function findUsedMethods(ast: AcornNode, collectIdentifier: string): Set<string>
 	}
 
 	visit(ast);
-	return methods;
+	return { methods, unknown: unknownMethods };
+}
+
+/**
+ * Whether a collection from collect() can outlive its chain: stored, returned or
+ * passed on while still a collection, so methods could be called on it elsewhere.
+ * A chain is safe when it is a discarded statement or ends in a method that
+ * returns a plain value.
+ */
+function collectionEscapes(ast: AcornNode, collectIdentifier: string): boolean {
+	const parents = new Map<AcornNode, AcornNode>();
+	const calls: AcornNode[] = [];
+
+	function index(node: AcornNode): void {
+		if (
+			node.type === 'CallExpression' &&
+			node.callee?.type === 'Identifier' &&
+			node.callee.name === collectIdentifier
+		) {
+			calls.push(node);
+		}
+		for (const key in node) {
+			const child = (node as unknown as Record<string, unknown>)[key];
+			for (const item of Array.isArray(child) ? child : [child]) {
+				if (item && typeof item === 'object' && 'type' in item) {
+					parents.set(item as AcornNode, node);
+					index(item as AcornNode);
+				}
+			}
+		}
+	}
+	index(ast);
+
+	return calls.some((call) => {
+		let node = call;
+		let returnsCollection = true;
+		for (;;) {
+			const member = parents.get(node);
+			const outer = member && parents.get(member);
+			if (member?.type !== 'MemberExpression' || member.object !== node) break;
+			// Property access without a call (higher-order proxy, length, ...): can't follow it
+			if (outer?.type !== 'CallExpression' || outer.callee !== member) return true;
+			const name = member.property?.name ?? '';
+			returnsCollection = CHAINABLE_METHODS.has(name);
+			node = outer;
+		}
+		return returnsCollection && parents.get(node)?.type !== 'ExpressionStatement';
+	});
 }
 
 /**
@@ -274,20 +271,19 @@ function rewriteImports(code: string, packageName: string, usedMethods: Set<stri
 
 	// One named import per module (e.g. sortBy and sortByDesc share a module)
 	const byModule = new Map<string, string[]>();
-	for (const method of usedMethods) {
-		const moduleName = METHOD_TO_MODULE[method] ?? method;
+	const sorted = [...usedMethods].sort();
+	for (const method of sorted) {
+		const moduleName = METHOD_MODULES[method];
 		const names = byModule.get(moduleName) ?? [];
 		names.push(`${method}Method`);
 		byModule.set(moduleName, names);
 	}
-	for (const [moduleName, names] of byModule) {
+	for (const [moduleName, names] of [...byModule].sort(([a], [b]) => a.localeCompare(b))) {
 		imports.push(`import { ${names.join(', ')} } from '${packageName}/methods/${moduleName}';`);
 	}
 
 	// Build the createCollection call
-	const methodList = Array.from(usedMethods)
-		.map((m) => `${m}Method`)
-		.join(', ');
+	const methodList = sorted.map((m) => `${m}Method`).join(', ');
 	const collectDecl = `const collect = createCollection([${methodList}]);`;
 
 	// Replace the original import

@@ -15,8 +15,8 @@
  *
  * @example Webpack
  * ```js
- * const { webpack: collectionPlugin } = require('collect-ts/plugin');
- * module.exports = { plugins: [collectionPlugin()] };
+ * import { webpack as collectionPlugin } from 'collect-ts/plugin';
+ * export default { plugins: [collectionPlugin()] };
  * ```
  *
  * @example Rollup
@@ -26,6 +26,7 @@
  * ```
  */
 
+import { fileURLToPath } from 'node:url';
 import { shouldTransform, type TransformOptions, transform } from './transform.ts';
 
 export interface PluginOptions extends TransformOptions {
@@ -38,6 +39,14 @@ export interface PluginOptions extends TransformOptions {
 }
 
 type TransformHookResult = { code: string; map?: unknown } | null;
+
+type Pattern = RegExp | string | (RegExp | string)[];
+
+function matches(id: string, pattern: Pattern): boolean {
+	return (Array.isArray(pattern) ? pattern : [pattern]).some((p) =>
+		typeof p === 'string' ? id.includes(p) : p.test(id),
+	);
+}
 
 /** Bundler-agnostic plugin returned by {@link createPlugin}. */
 export interface CollectTsPlugin {
@@ -79,12 +88,14 @@ export interface EsbuildPlugin {
  * Uses the unplugin pattern for cross-bundler compatibility.
  */
 export function createPlugin(options: PluginOptions = {}): CollectTsPlugin {
-	const { debug = false, ...transformOptions } = options;
+	const { debug = false, include, exclude, ...transformOptions } = options;
 
 	return {
 		name: 'collect-ts-treeshake',
 
 		transformInclude(id: string): boolean {
+			if (exclude && matches(id, exclude)) return false;
+			if (include) return matches(id, include);
 			return shouldTransform(id);
 		},
 
@@ -125,10 +136,13 @@ export function rollup(options: PluginOptions = {}): TransformPlugin {
 	};
 }
 
+/** The options the webpack loader needs: plain data, no functions. */
+function transformOptionsOf({ packageName, sourcemap }: PluginOptions): TransformOptions {
+	return { packageName, sourcemap };
+}
+
 // Webpack plugin (loader-based)
 export function webpack(options: PluginOptions = {}): WebpackPlugin {
-	const plugin = createPlugin(options);
-
 	return {
 		apply(compiler: WebpackCompilerLike) {
 			compiler.options.module.rules.push({
@@ -136,8 +150,8 @@ export function webpack(options: PluginOptions = {}): WebpackPlugin {
 				exclude: /node_modules/,
 				use: [
 					{
-						loader: require.resolve('./webpack-loader.js'),
-						options: { plugin, ...options },
+						loader: fileURLToPath(new URL('./webpack-loader.js', import.meta.url)),
+						options: transformOptionsOf(options),
 					},
 				],
 			});

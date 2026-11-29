@@ -1,7 +1,13 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { render } from '../scripts/generate-plugin-methods.ts';
 import { shouldTransform, transform } from '../src/plugin/transform.ts';
 
 describe('Plugin Transform', () => {
+	it('knows every method module (run `bun run generate:plugin` when this fails)', () => {
+		expect(readFileSync('src/plugin/methodModules.ts', 'utf-8')).toBe(render());
+	});
+
 	describe('shouldTransform', () => {
 		it('includes JS/TS files', () => {
 			expect(shouldTransform('app.js')).toBe(true);
@@ -45,7 +51,7 @@ describe('Plugin Transform', () => {
 		it('transforms simple method chain', () => {
 			const code = `
 import { collect } from 'collect-ts';
-const result = collect(users).filter(u => u.active).map(u => u.name);
+const result = collect(users).filter(u => u.active).map(u => u.name).all();
 			`;
 			const result = transform(code);
 			expect(result).not.toBeNull();
@@ -62,8 +68,8 @@ const result = collect(users).filter(u => u.active).map(u => u.name);
 		it('imports each method by name from a shared module', () => {
 			const code = `
 import { collect } from 'collect-ts';
-const a = collect(users).countBy('role');
-const b = collect(users).sortByDesc('age');
+const a = collect(users).countBy('role').all();
+const b = collect(users).sortByDesc('age').all();
 			`;
 			const result = transform(code);
 			expect(result!.code).toContain("import { countByMethod } from 'collect-ts/methods/count'");
@@ -76,7 +82,8 @@ import { collect } from 'collect-ts';
 const result = collect(users)
   .filter(u => u.active)
   .groupBy('role')
-  .map(group => group.first());
+  .map(group => group.first())
+  .all();
 			`;
 			const result = transform(code);
 			expect(result).not.toBeNull();
@@ -84,6 +91,23 @@ const result = collect(users)
 			expect(result!.usedMethods).toContain('groupBy');
 			expect(result!.usedMethods).toContain('map');
 			expect(result!.usedMethods).toContain('first');
+		});
+
+		it('leaves files alone when a collection outlives its chain', () => {
+			const code = `
+import { collect } from 'collect-ts';
+const users = collect(rows).filter(u => u.active);
+export const names = users.pluck('name');
+			`;
+			expect(transform(code)).toBeNull();
+		});
+
+		it('leaves files alone when a chain calls a method it cannot import', () => {
+			const code = `
+import { collect } from 'collect-ts';
+const total = collect(rows).myMacro().sum();
+			`;
+			expect(transform(code)).toBeNull();
 		});
 
 		it('handles where methods', () => {
@@ -134,7 +158,7 @@ collect(items).sortBy('name').sortByDesc('date');
 			const code = `
 import { collect } from 'collect-ts';
 const arr = [1, 2, 3].filter(x => x > 1);
-const result = collect(users).map(u => u.name);
+const result = collect(users).map(u => u.name).all();
 			`;
 			const result = transform(code);
 			expect(result).not.toBeNull();
@@ -147,7 +171,7 @@ const result = collect(users).map(u => u.name);
 			const code = `
 import { collect } from 'collect-ts';
 // Use .filter() to narrow down results
-const result = collect(users).map(u => u.name);
+const result = collect(users).map(u => u.name).all();
 			`;
 			const result = transform(code);
 			expect(result).not.toBeNull();
@@ -159,7 +183,7 @@ const result = collect(users).map(u => u.name);
 			const code = `
 import { collect } from 'collect-ts';
 const msg = "Use .filter() to narrow down";
-const result = collect(users).map(u => u.name);
+const result = collect(users).map(u => u.name).all();
 			`;
 			const result = transform(code);
 			expect(result).not.toBeNull();
@@ -183,7 +207,7 @@ c(users).filter(u => u.active).map(u => u.name);
 import { collect } from 'collect-ts';
 import { someLib } from 'other-lib';
 const a = someLib.filter(x => x);
-const b = collect(users).map(u => u.name);
+const b = collect(users).map(u => u.name).all();
 			`;
 			const result = transform(code);
 			expect(result).not.toBeNull();

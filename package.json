@@ -54,6 +54,7 @@
 		"prepare": "lefthook install",
 		"build": "tsdown && bun run build:sizes",
 		"build:sizes": "bun scripts/calculate-bundle-sizes.ts",
+		"generate:plugin": "bun scripts/generate-plugin-methods.ts",
 		"dev": "tsdown --watch",
 		"test": "vitest run",
 		"test:watch": "vitest",
