@@ -66,19 +66,19 @@ const group = computed(() => theme.value.sidebar.find((g) => g.items.some((item)
 
 			<div v-else class="ct-container ct-doc-grid">
 				<div class="ct-sidebar hidden lg:block">
-					<div class="sticky top-[var(--ct-header)] max-h-[calc(100vh-var(--ct-header))] overflow-y-auto overscroll-contain py-10 pr-4 [view-transition-name:ct-sidebar]">
+					<div class="sticky top-[var(--ct-header)] max-h-[calc(100vh-var(--ct-header))] overflow-y-auto overscroll-contain py-10 pr-4">
 						<SidebarNav />
 					</div>
 				</div>
 
-				<div class="min-w-0 pt-10 lg:pt-14 pb-8">
-					<p v-if="group" data-ct-group class="[view-transition-name:ct-group] mb-3 supports-[text-box:trim-both_cap_alphabetic]:mb-5 text-[0.9375rem] font-semibold text-accent-ink">{{ group }}</p>
+				<div class="ct-page-column min-w-0 pt-10 lg:pt-14 pb-8">
+					<p v-if="group" data-ct-group class="mb-3 supports-[text-box:trim-both_cap_alphabetic]:mb-5 text-[0.9375rem] font-semibold text-accent-ink">{{ group }}</p>
 					<Content class="ct-prose" />
 					<DocFooter />
 				</div>
 
 				<div class="ct-toc hidden xl:block">
-					<div class="sticky top-[var(--ct-header)] max-h-[calc(100vh-var(--ct-header))] overflow-y-auto py-14 flex flex-col gap-8 [view-transition-name:ct-toc]">
+					<div class="sticky top-[var(--ct-header)] max-h-[calc(100vh-var(--ct-header))] overflow-y-auto py-14 flex flex-col gap-8">
 						<PageToc />
 						<div class="pt-6 border-t border-line">
 							<CopyAsMarkdown />
@@ -150,8 +150,6 @@ const group = computed(() => theme.value.sidebar.find((g) => g.items.some((item)
 }
 .ct-prose > h1,
 .ct-prose > div > h1 {
-	/* The title morphs from page to page (composables/pageMotion.ts). */
-	view-transition-name: ct-title;
 	view-timeline: --ct-title block;
 	view-timeline-inset: var(--ct-header) 0;
 }

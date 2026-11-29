@@ -1,5 +1,5 @@
-import { useRoute } from 'vitepress';
-import { type InjectionKey, inject, nextTick, onBeforeUnmount, onMounted, provide, type Ref, ref, watch } from 'vue';
+import { onContentUpdated } from 'vitepress';
+import { type InjectionKey, inject, onBeforeUnmount, provide, type Ref, ref } from 'vue';
 
 /**
  * The page's h2 and h3 headings and the one you are reading, shared by the
@@ -42,7 +42,6 @@ function textOf(h: HTMLElement): string {
 const ABOVE = 1e6;
 
 export function provideHeadings(): Headings {
-	const route = useRoute();
 	const state: Headings = { entries: ref([]), active: ref(''), title: ref(''), collapsed: ref(false) };
 
 	/*
@@ -133,15 +132,8 @@ export function provideHeadings(): Headings {
 		}
 	}
 
-	onMounted(collect);
-	watch(
-		() => route.path,
-		async () => {
-			await nextTick();
-			collect();
-		},
-		{ flush: 'post' },
-	);
+	// Runs as the page's content is put in place, in the same render, so the contents never show the last page's headings.
+	onContentUpdated(collect);
 	onBeforeUnmount(disconnect);
 
 	provide(KEY, state);

@@ -2,26 +2,26 @@ import type { Router } from 'vitepress';
 import { nextTick, watch } from 'vue';
 
 /**
- * Page changes as same-document view transitions that morph what the two
- * pages share.
+ * Motion for page changes, played on the new page once it is in place.
  *
- * Going to another page is something you do tens of times a session, so it
- * has to feel instant:
+ * Going to another page is something you do tens of times a session, so the
+ * page swaps at once: nothing waits, nothing freezes, and the old and new text
+ * never overlap. What the two pages share then moves, with the Web Animations
+ * API on `opacity` and `translate` only, so it runs on the compositor and
+ * never blocks a click or a scroll:
  *
- * - The transition starts only once the next page's script has loaded
- *   (`onAfterPageLoad`), so the old page never freezes while it downloads.
- *   The swap itself is quick because page content is static HTML.
- * - The page crossfades quickly (`quick`). What both pages have morphs into
- *   place instead of fading: the page title, the group label above it and the
- *   filled stop on the sidebar's rail, which slides to the page you opened
- *   (`snappy`). The header, the sidebar and the contents hold still.
- * - The next and previous links under a page push it a little the way you
+ * - the filled stop on the sidebar's rail slides from the page you left to the
+ *   page you opened (`snappy`);
+ * - the new title, and the group label above it when the group changes, rise
+ *   into place (`smooth`);
+ * - the next and previous links under a page push it in a little the way you
  *   went (`travel`).
- * - A click during the transition ends it and lands on the new page
- *   (`passClicksThrough`), so it never stands in your way.
  *
- * Reduce Motion keeps the crossfade and drops the movement. Browsers without
- * view transitions change pages instantly.
+ * Reduce Motion keeps the fades and drops the movement.
+ *
+ * View transitions are not used for this: on a long page the browser takes a
+ * few frames to capture the new state, and the old title stood frozen over the
+ * new page until it had.
  */
 
 export type Direction = 'forward' | 'back';
@@ -37,112 +37,71 @@ export function travel(to: Direction): void {
 	direction = { to, at: performance.now() };
 }
 
-/** The page change playing now, if any. */
-let active: ViewTransition | undefined;
-
-/** Starts a view transition, with transition types where the browser has them. */
-function start(update: () => Promise<void>, types: string[]): ViewTransition {
-	const transition =
-		types.length > 0 && typeof ViewTransition !== 'undefined' && 'types' in ViewTransition.prototype
-			? document.startViewTransition({ update, types })
-			: document.startViewTransition(update);
-	active = transition;
-	transition.finished.finally(() => {
-		if (active === transition) active = undefined;
-	});
-	return transition;
+/** A spring from the motion tokens, as the custom properties `plugins/tokens-css.ts` writes. */
+function spring(name: 'smooth' | 'snappy'): KeyframeAnimationOptions {
+	const style = getComputedStyle(document.documentElement);
+	const duration = Number.parseFloat(style.getPropertyValue(`--ct-dur-${name}`)) * 1000;
+	const easing = style.getPropertyValue(`--ct-ease-${name}`).trim();
+	return { duration: Number.isFinite(duration) ? duration : 0, easing: easing || 'ease-out' };
 }
 
-/**
- * While a transition plays, the browser sends every click to the document
- * itself. A press then ends the transition at once, and the click that follows
- * goes to what is under the pointer on the new page, so a quick second click
- * is never lost.
- */
-function passClicksThrough(): void {
-	let skipped = false;
-	addEventListener(
-		'pointerdown',
-		() => {
-			if (!active) return;
-			active.skipTransition();
-			skipped = true;
-		},
-		{ capture: true },
+/** The filled stop of the sidebar you can see; the menu sheet's copy is hidden while it is closed. */
+const currentStop = () =>
+	Array.from(document.querySelectorAll<HTMLElement>('.ct-rail-stop[aria-current="page"] .ct-rail-dot')).find((el) =>
+		el.checkVisibility(),
 	);
-	addEventListener(
-		'click',
-		(event) => {
-			if (!skipped) return;
-			skipped = false;
-			if (event.target !== document.documentElement) return;
-			const under = document.elementFromPoint(event.clientX, event.clientY);
-			if (!(under instanceof HTMLElement) || under === document.documentElement) return;
-			event.stopImmediatePropagation();
-			event.preventDefault();
-			under.click();
-		},
-		{ capture: true },
-	);
-}
+
+const groupText = () => document.querySelector('[data-ct-group]')?.textContent?.trim() ?? '';
 
 export function pageMotion(router: Router): void {
 	if (typeof document === 'undefined') return;
 	settleAnchors(router);
-	if (!('startViewTransition' in document)) return;
-	passClicksThrough();
+	if (!('animate' in Element.prototype)) return;
 
-	// The first page load is the router loading the page the browser already shows: nothing to transition.
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+	// What the old page looked like, read just before the next one loads.
+	let before: { stop?: DOMRect; group: string } | undefined;
+	// The first page load is the router loading the page the browser already shows: nothing to animate.
 	let first = true;
-	let finish: (() => void) | undefined;
-	let timer: ReturnType<typeof setTimeout> | undefined;
-	const done = () => {
-		clearTimeout(timer);
-		finish?.();
-		finish = undefined;
-	};
 
-	// The next page's module has loaded; the router puts it in place as soon as this returns.
-	const after = router.onAfterPageLoad;
-	router.onAfterPageLoad = async (href) => {
-		await after?.(href);
+	const previous = router.onBeforePageLoad;
+	router.onBeforePageLoad = async (href) => {
+		if ((await previous?.(href)) === false) return false;
 		if (first) {
 			first = false;
 			return;
 		}
-		// A direction set by a click that did not lead here (a link opened in a new tab) has gone stale.
-		const types = direction && performance.now() - direction.at < 1000 ? [direction.to] : [];
-		direction = undefined;
-		if (new URL(href, location.href).pathname === router.route.path) return;
-
-		done();
-		// A title you have scrolled past would drop in from above: it fades in with the page instead.
-		const header = document.querySelector<HTMLElement>('.ct-header')?.offsetHeight ?? 0;
-		for (const el of document.querySelectorAll<HTMLElement>('.ct-prose > h1, .ct-prose > div > h1, [data-ct-group]')) {
-			if (el.getBoundingClientRect().bottom <= header) el.style.viewTransitionName = 'none';
-		}
-		// Wait until the browser has the old page, then let the router change it.
-		await new Promise<void>((captured) => {
-			start(() => {
-				captured();
-				return new Promise<void>((resolve) => {
-					finish = resolve;
-					// A page that never renders must not hold the transition.
-					timer = setTimeout(done, 500);
-				});
-			}, types).ready.catch(() => captured());
-		});
+		before = { stop: currentStop()?.getBoundingClientRect(), group: groupText() };
 	};
 
-	// The new page is in the DOM once the route's render has flushed.
+	// The new page is in the DOM once the route's render has flushed; this runs before it is painted.
 	watch(
 		() => router.route.path,
 		async () => {
+			const old = before;
+			before = undefined;
+			if (!old) return;
 			await nextTick();
-			// The group label stays from page to page; it morphs again next time.
-			for (const el of document.querySelectorAll<HTMLElement>('[data-ct-group]'))
-				el.style.removeProperty('view-transition-name');
-			done();
+			// A direction set by a click that did not lead here (a link opened in a new tab) has gone stale.
+			const to = direction && performance.now() - direction.at < 1000 ? direction.to : undefined;
+			direction = undefined;
+			const still = reduced.matches;
+
+			const rise = still ? { opacity: [0, 1] } : { opacity: [0, 1], translate: ['0 0.375rem', '0 0'] };
+			const title = document.querySelector<HTMLElement>('.ct-prose > h1, .ct-prose > div > h1');
+			title?.animate(rise, spring('smooth'));
+			const group = document.querySelector<HTMLElement>('[data-ct-group]');
+			if (group && groupText() !== old.group) group.animate(rise, spring('smooth'));
+
+			if (to && !still) {
+				const column = document.querySelector<HTMLElement>('.ct-page-column');
+				column?.animate({ translate: [to === 'forward' ? '1rem 0' : '-1rem 0', '0 0'] }, spring('smooth'));
+			}
+
+			const stop = currentStop();
+			if (still || !old.stop || !stop) return;
+			const dy = old.stop.top - stop.getBoundingClientRect().top;
+			if (Math.abs(dy) >= 1) stop.animate({ translate: [`0 ${dy}px`, '0 0'] }, spring('snappy'));
 		},
 		{ flush: 'post' },
 	);

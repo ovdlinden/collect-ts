@@ -266,122 +266,15 @@
 
 
 /*
- * View transitions (composables/pageMotion.ts). A page change crossfades
- * quickly: the old page leaves faster than the new one arrives. What both
- * pages share morphs instead: the title and the group label above it keep
- * their own size and glide to their new place while the words crossfade, and
- * the filled stop on the sidebar rail slides to the page you opened. The
- * header, the sidebar and the contents are layers of their own, so they hold
- * still. Next and previous move the page a little the way you went, as a push
- * and a pop. The theme switch fades the new colours in over the old.
- *
- * A click during a transition ends it (composables/pageMotion.ts).
- * Reduce Motion keeps the fades and drops the movement.
+ * The theme switch is a view transition (composables/pageMotion.ts): the new
+ * colours fade in over the old. Page changes don't use one; they swap at once
+ * and animate what they share with the Web Animations API.
  */
-::view-transition-group(*) {
-	animation-duration: var(--ct-dur-smooth);
-	animation-timing-function: var(--ct-ease-smooth);
-}
-::view-transition-old(root) {
-	animation: 100ms var(--ct-ease-quick) both ct-fade-out;
-}
-::view-transition-new(root) {
-	animation: var(--ct-motion-quick) both ct-fade-in;
-}
-::view-transition-group(ct-rail-current) {
-	animation-duration: var(--ct-dur-snappy);
-	animation-timing-function: var(--ct-ease-snappy);
-}
-/* Words keep their size while they move: the old and new titles are drawn at their own width, from the left. */
-::view-transition-old(ct-title),
-::view-transition-new(ct-title),
-::view-transition-old(ct-group),
-::view-transition-new(ct-group) {
-	inline-size: auto;
-	block-size: auto;
-	object-fit: none;
-	object-position: left top;
-}
-::view-transition-old(ct-title),
-::view-transition-old(ct-group) {
-	animation: 100ms var(--ct-ease-quick) both ct-fade-out;
-}
-::view-transition-new(ct-title),
-::view-transition-new(ct-group) {
-	animation: var(--ct-motion-quick) both ct-fade-in;
-}
-:root:active-view-transition-type(forward)::view-transition-old(root) {
-	animation: 100ms var(--ct-ease-quick) both ct-leave-forward;
-}
-:root:active-view-transition-type(forward)::view-transition-new(root) {
-	animation: var(--ct-motion-smooth) both ct-enter-forward;
-}
-:root:active-view-transition-type(back)::view-transition-old(root) {
-	animation: 100ms var(--ct-ease-quick) both ct-leave-back;
-}
-:root:active-view-transition-type(back)::view-transition-new(root) {
-	animation: var(--ct-motion-smooth) both ct-enter-back;
-}
 :root[data-transition='theme']::view-transition-old(root) {
 	animation: none;
 }
 :root[data-transition='theme']::view-transition-new(root) {
 	animation: var(--ct-motion-smooth) both ct-fade-in;
-}
-@keyframes ct-fade-out {
-	to {
-		opacity: 0;
-	}
-}
-@keyframes ct-enter-forward {
-	from {
-		opacity: 0;
-		translate: 0.75rem 0;
-	}
-}
-@keyframes ct-leave-forward {
-	to {
-		opacity: 0;
-		translate: -0.375rem 0;
-	}
-}
-@keyframes ct-enter-back {
-	from {
-		opacity: 0;
-		translate: -0.75rem 0;
-	}
-}
-@keyframes ct-leave-back {
-	to {
-		opacity: 0;
-		translate: 0.375rem 0;
-	}
-}
-@media (prefers-reduced-motion: reduce) {
-	/* Shared parts appear in their new place instead of moving there. */
-	::view-transition-group(*) {
-		animation-duration: 0s;
-	}
-	@keyframes ct-enter-forward {
-		from {
-			opacity: 0;
-		}
-	}
-	@keyframes ct-leave-forward {
-		to {
-			opacity: 0;
-		}
-	}
-	@keyframes ct-enter-back {
-		from {
-			opacity: 0;
-		}
-	}
-	@keyframes ct-leave-back {
-		to {
-			opacity: 0;
-		}
-	}
 }
 @keyframes ct-fade-in {
 	from {

@@ -71,7 +71,6 @@ const { isActive } = useActive();
 .ct-rail-stop[aria-current='page'] .ct-rail-dot {
 	background: var(--ct-accent);
 	box-shadow: 0 0 0 3px var(--ct-accent-soft);
-	view-transition-name: ct-rail-current;
 }
 /* Forced colours: the stops keep their shape in the system's colours. */
 @media (forced-colors: active) {

@@ -37,7 +37,7 @@ function open(id: string) {
 
 <template>
 	<header
-		class="ct-header sticky top-0 z-50 [view-transition-name:ct-header] h-[var(--ct-header)]"
+		class="ct-header sticky top-0 z-50 h-[var(--ct-header)]"
 		:class="{ 'is-collapsed': collapsed }"
 	>
 		<div class="ct-container h-full flex items-center gap-3 md:gap-6">
