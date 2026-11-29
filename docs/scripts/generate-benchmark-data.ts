@@ -3,12 +3,14 @@
  *
  * Run: bun run bench:docs
  *
- * Parses vitest bench terminal output (JSON reporter doesn't work for benchmarks)
- * and generates JSON that Benchmarks.vue imports.
+ * Runs the benchmarks with Vitest's JSON reporter, which in Vitest 5 carries
+ * each test's benchmark results, and generates the JSON that Benchmarks.vue,
+ * BenchmarkSpeedup.vue and HomepageLazyDemo.vue import.
  */
 
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -33,11 +35,6 @@ function calculateSpeedup(collectOps: number, nativeOps: number): string {
 	return `${ratio.toFixed(1)}x`;
 }
 
-function stripAnsi(str: string): string {
-	// biome-ignore lint/suspicious/noControlCharactersInRegex: ANSI escape sequences require control chars
-	return str.replace(/\x1B\[[0-9;]*[a-zA-Z]/g, '');
-}
-
 interface ParsedBench {
 	name: string;
 	hz: number;
@@ -49,67 +46,49 @@ interface ParsedGroup {
 	benches: ParsedBench[];
 }
 
-function parseVitestOutput(output: string, allowNoSize = false): ParsedGroup[] {
-	const lines = stripAnsi(output).split('\n');
+/** The parts of Vitest 5's JSON report (`--reporter=json`) this script reads. */
+interface VitestJsonReport {
+	testResults: {
+		name: string;
+		assertionResults: {
+			title: string;
+			status: string;
+			benchmarks?: { name: string; tasks: { name: string; latency: { mean: number } }[] }[];
+		}[];
+	}[];
+}
+
+/**
+ * Operations per second, computed the way Vitest 4 computed `hz`: 1000 divided
+ * by the mean latency in milliseconds. Vitest 5 prints `throughput.mean` (the
+ * mean of per-sample ops/s) in its table instead, which runs a little lower.
+ */
+function opsPerSecond(meanLatencyMs: number): number {
+	return meanLatencyMs > 0 ? 1000 / meanLatencyMs : 0;
+}
+
+/**
+ * Turn the JSON report into one group per benchmark test. Each test in
+ * benchmarks/*.bench.ts runs one `bench.compare()`, named like the describe
+ * block it replaced: "sum @ 10K", "Early termination: ...".
+ */
+function parseVitestReport(report: VitestJsonReport): ParsedGroup[] {
 	const groups: ParsedGroup[] = [];
 
-	let currentGroup: ParsedGroup | null = null;
+	for (const file of report.testResults) {
+		for (const test of file.assertionResults) {
+			const benches = (test.benchmarks ?? []).flatMap((benchmark) =>
+				benchmark.tasks.map((task) => ({ name: task.name, hz: opsPerSecond(task.latency.mean) })),
+			);
+			if (benches.length === 0) continue;
 
-	for (const line of lines) {
-		// Match describe block header with size: "✓ benchmarks/... > sum @ 10K"
-		const groupMatchWithSize = line.match(/[✓✗]\s+benchmarks\/[^\s>]+\s+>\s+(.+?)\s+@\s+(\d+K?M?)/i);
-		if (groupMatchWithSize) {
-			if (currentGroup) {
-				groups.push(currentGroup);
-			}
-			currentGroup = {
-				operation: groupMatchWithSize[1].trim(),
-				size: groupMatchWithSize[2].toUpperCase(),
-				benches: [],
-			};
-			continue;
+			const sized = test.title.match(/^(.+?)\s+@\s+(\d+K?M?)$/i);
+			groups.push({
+				operation: (sized ? sized[1] : test.title).trim(),
+				size: sized ? sized[2].toUpperCase() : 'N/A',
+				benches,
+			});
 		}
-
-		// Match describe block header without size (for lazy.bench.ts): "✓ benchmarks/... > Early termination: ..."
-		if (allowNoSize) {
-			const groupMatchNoSize = line.match(/[✓✗]\s+benchmarks\/[^\s>]+\s+>\s+(.+?)(?:\s+\d+ms)?$/i);
-			if (groupMatchNoSize && !line.includes('@')) {
-				if (currentGroup) {
-					groups.push(currentGroup);
-				}
-				currentGroup = {
-					operation: groupMatchNoSize[1].trim(),
-					size: 'N/A',
-					benches: [],
-				};
-				continue;
-			}
-		}
-
-		// Match benchmark row: "· name  hz  min  max  mean  ..."
-		// The row starts with · and contains benchmark name and hz value
-		if (currentGroup && line.includes('·')) {
-			// Parse the benchmark line - format varies but hz is always the first number after name
-			// Example: "   · native: items.reduce((a,x) => a + x.value, 0)  1,886.22  0.4518 ..."
-			const benchLine = line.replace(/^\s*·\s*/, '').trim();
-
-			// Split by multiple spaces to separate name from values
-			const parts = benchLine.split(/\s{2,}/);
-			if (parts.length >= 2) {
-				const name = parts[0];
-				// Hz is the first numeric value (may have commas like "1,886.22")
-				const hzStr = parts[1]?.replace(/,/g, '');
-				const hz = Number.parseFloat(hzStr);
-
-				if (name && !Number.isNaN(hz)) {
-					currentGroup.benches.push({ name, hz });
-				}
-			}
-		}
-	}
-
-	if (currentGroup) {
-		groups.push(currentGroup);
 	}
 
 	return groups;
@@ -248,51 +227,61 @@ function extractBenchmarkData(groups: ParsedGroup[]): Record<string, BenchmarkOp
 	return result;
 }
 
-function runBenchmark(...benchFiles: string[]): Promise<string> {
-	return new Promise((resolve, reject) => {
-		const child = spawn('bunx', ['vitest', 'bench', '--run', ...benchFiles], {
-			cwd: join(__dirname, '../..'),
-			stdio: ['inherit', 'pipe', 'inherit'],
-		});
+/**
+ * Run the given bench files through `bun run bench` (node with --expose-gc)
+ * and return Vitest's JSON report. The default reporter streams progress.
+ */
+function runBenchmark(...benchFiles: string[]): Promise<VitestJsonReport> {
+	const reportDir = mkdtempSync(join(tmpdir(), 'collect-ts-bench-'));
+	const reportPath = join(reportDir, 'report.json');
 
-		let stdout = '';
-		child.stdout.on('data', (data: Buffer) => {
-			const text = data.toString();
-			stdout += text;
-			// Show progress: print lines containing benchmark results
-			for (const line of text.split('\n')) {
-				if (line.includes('✓') || line.includes('·')) {
-					process.stdout.write(`  ${line.trim()}\n`);
-				}
-			}
-		});
+	return new Promise<VitestJsonReport>((resolve, reject) => {
+		const child = spawn(
+			'bun',
+			[
+				'run',
+				'bench',
+				'--run',
+				'--reporter=default',
+				'--reporter=json',
+				`--outputFile.json=${reportPath}`,
+				...benchFiles,
+			],
+			{ cwd: join(__dirname, '../..'), stdio: 'inherit' },
+		);
 
 		child.on('close', (code) => {
-			if (code === 0 || stdout.includes('✓')) {
-				resolve(stdout);
-			} else {
-				reject(new Error(`Benchmark failed with code ${code}`));
+			if (!existsSync(reportPath)) {
+				reject(new Error(`Benchmark failed with code ${code} and wrote no report`));
+				return;
 			}
+			const report = JSON.parse(readFileSync(reportPath, 'utf-8')) as VitestJsonReport;
+			const failed = report.testResults.flatMap((file) =>
+				file.assertionResults.filter((test) => test.status === 'failed').map((test) => test.title),
+			);
+			if (failed.length > 0) {
+				// Keep partial results, as before: the extractors skip missing groups.
+				console.warn(`\nBenchmarks failed: ${failed.join(', ')}`);
+			}
+			resolve(report);
 		});
 
 		child.on('error', reject);
-	});
+	}).finally(() => rmSync(reportDir, { recursive: true, force: true }));
 }
 
 async function main() {
-	console.log('Running benchmarks in parallel... (this may take a few minutes)\n');
+	console.log('Running benchmarks... (this may take a few minutes)\n');
 
 	try {
-		// Run both benchmark suites in a single vitest invocation (parallel)
-		const output = await runBenchmark('benchmarks/collect-vs-native.bench.ts', 'benchmarks/lazy.bench.ts');
+		const report = await runBenchmark('benchmarks/collect-vs-native.bench.ts', 'benchmarks/lazy.bench.ts');
+		const groups = parseVitestReport(report);
 
-		// Parse eager benchmarks
-		const eagerGroups = parseVitestOutput(output);
+		const eagerGroups = groups.filter((g) => g.size !== 'N/A');
 		console.log(`\nParsed ${eagerGroups.length} eager benchmark groups`);
 		const eagerData = extractBenchmarkData(eagerGroups);
 
-		// Parse lazy benchmarks (may have partial results if tinybench crashed)
-		const lazyGroups = parseVitestOutput(output, true);
+		const lazyGroups = groups.filter((g) => g.size === 'N/A');
 		console.log(`Parsed ${lazyGroups.length} lazy benchmark groups`);
 		const lazyData = extractLazyBenchmarkData(lazyGroups);
 

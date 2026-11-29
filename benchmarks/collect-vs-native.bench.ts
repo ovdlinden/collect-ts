@@ -6,8 +6,8 @@
  * - collect-ts: collect(items).sum(), collect(items).where(), etc.
  */
 
-import { bench, describe } from 'vitest';
-import { collect } from '../src/index.ts';
+import { test } from 'vitest';
+import { collect } from '../dist/index.js';
 import { STABLE_BENCH } from './bench-options.ts';
 
 const generate = (n: number) =>
@@ -31,100 +31,69 @@ for (const size of sizes) {
 	const data = datasets[size];
 	const midId = data.length / 2;
 
-	describe(`sum @ ${size}`, () => {
-		bench(
-			'native: items.reduce((a,x) => a + x.value, 0)',
-			() => {
+	test(`sum @ ${size}`, async ({ bench }) => {
+		await bench.compare(
+			bench('native: items.reduce((a,x) => a + x.value, 0)', () => {
 				data.reduce((a, x) => a + x.value, 0);
-			},
-			STABLE_BENCH,
-		);
-
-		bench(
-			'collect-ts: collect(items).sum("value")',
-			() => {
+			}),
+			bench('collect-ts: collect(items).sum("value")', () => {
 				collect(data).sum('value');
-			},
+			}),
 			STABLE_BENCH,
 		);
 	});
 
-	describe(`avg @ ${size}`, () => {
-		bench(
-			'native: items.reduce() / items.length',
-			() => {
+	test(`avg @ ${size}`, async ({ bench }) => {
+		await bench.compare(
+			bench('native: items.reduce() / items.length', () => {
 				data.reduce((a, x) => a + x.value, 0) / data.length;
-			},
-			STABLE_BENCH,
-		);
-
-		bench(
-			'collect-ts: collect(items).avg("value")',
-			() => {
+			}),
+			bench('collect-ts: collect(items).avg("value")', () => {
 				collect(data).avg('value');
-			},
+			}),
 			STABLE_BENCH,
 		);
 	});
 
-	describe(`filter @ ${size}`, () => {
-		bench(
-			'native: items.filter(x => x.active)',
-			() => {
+	test(`filter @ ${size}`, async ({ bench }) => {
+		await bench.compare(
+			bench('native: items.filter(x => x.active)', () => {
 				data.filter((x) => x.active);
-			},
-			STABLE_BENCH,
-		);
-
-		bench(
-			'collect-ts: collect(items).where("active", true)',
-			() => {
+			}),
+			bench('collect-ts: collect(items).where("active", true)', () => {
 				collect(data).where('active', true).all();
-			},
+			}),
 			STABLE_BENCH,
 		);
 	});
 
-	describe(`pluck @ ${size}`, () => {
-		bench(
-			'native: items.map(x => x.value)',
-			() => {
+	test(`pluck @ ${size}`, async ({ bench }) => {
+		await bench.compare(
+			bench('native: items.map(x => x.value)', () => {
 				data.map((x) => x.value);
-			},
-			STABLE_BENCH,
-		);
-
-		bench(
-			'collect-ts: collect(items).pluck("value")',
-			() => {
+			}),
+			bench('collect-ts: collect(items).pluck("value")', () => {
 				collect(data).pluck('value').all();
-			},
+			}),
 			STABLE_BENCH,
 		);
 	});
 
-	describe(`unique @ ${size}`, () => {
-		bench(
-			'native: [...new Set(items.map(x => x.category))]',
-			() => {
+	test(`unique @ ${size}`, async ({ bench }) => {
+		await bench.compare(
+			bench('native: [...new Set(items.map(x => x.category))]', () => {
 				[...new Set(data.map((x) => x.category))];
-			},
-			STABLE_BENCH,
-		);
-
-		bench(
-			'collect-ts: collect(items).unique("category")',
-			() => {
+			}),
+			bench('collect-ts: collect(items).unique("category")', () => {
 				collect(data).unique('category').all();
-			},
+			}),
 			STABLE_BENCH,
 		);
 	});
 
-	describe(`groupBy @ ${size}`, () => {
-		bench(
-			'native: items.reduce((acc, x) => ...)',
-			() => {
+	test(`groupBy @ ${size}`, async ({ bench }) => {
+		await bench.compare(
+			bench('native: items.reduce((acc, x) => ...)', () => {
 				data.reduce(
 					(acc, x) => {
 						// biome-ignore lint/suspicious/noAssignInExpressions: idiomatic groupBy
@@ -133,54 +102,37 @@ for (const size of sizes) {
 					},
 					{} as Record<string, typeof data>,
 				);
-			},
-			STABLE_BENCH,
-		);
-
-		bench(
-			'collect-ts: collect(items).groupBy("category")',
-			() => {
+			}),
+			bench('collect-ts: collect(items).groupBy("category")', () => {
 				collect(data).groupBy('category').all();
-			},
+			}),
 			STABLE_BENCH,
 		);
 	});
 
-	describe(`find @ ${size}`, () => {
-		bench(
-			`native: items.find(x => x.id === ${midId})`,
-			() => {
+	test(`find @ ${size}`, async ({ bench }) => {
+		await bench.compare(
+			bench(`native: items.find(x => x.id === ${midId})`, () => {
 				data.find((x) => x.id === midId);
-			},
-			STABLE_BENCH,
-		);
-
-		bench(
-			`collect-ts: collect(items).firstWhere("id", ${midId})`,
-			() => {
+			}),
+			bench(`collect-ts: collect(items).firstWhere("id", ${midId})`, () => {
 				collect(data).firstWhere('id', midId);
-			},
+			}),
 			STABLE_BENCH,
 		);
 	});
 
-	describe(`chained: filter → pluck → sum @ ${size}`, () => {
-		bench(
-			'native: items.filter().map().reduce()',
-			() => {
+	test(`chained: filter → pluck → sum @ ${size}`, async ({ bench }) => {
+		await bench.compare(
+			bench('native: items.filter().map().reduce()', () => {
 				data
 					.filter((x) => x.active)
 					.map((x) => x.value)
 					.reduce((a, b) => a + b, 0);
-			},
-			STABLE_BENCH,
-		);
-
-		bench(
-			'collect-ts: collect(items).where().pluck().sum()',
-			() => {
+			}),
+			bench('collect-ts: collect(items).where().pluck().sum()', () => {
 				collect(data).where('active', true).pluck('value').sum();
-			},
+			}),
 			STABLE_BENCH,
 		);
 	});

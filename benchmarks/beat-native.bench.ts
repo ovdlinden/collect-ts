@@ -31,8 +31,8 @@
  * - Input isn't an array of objects
  */
 
-import { bench, describe } from 'vitest';
-import { collect } from '../src/index.ts';
+import { test } from 'vitest';
+import { collect } from '../dist/index.js';
 import { STABLE_BENCH } from './bench-options.ts';
 
 const generate = (n: number) =>
@@ -49,29 +49,17 @@ const data10K = generate(10_000);
 // ALREADY WINNING: sum/avg with string key (no callback)
 // ============================================================================
 
-describe('sum: callback-free path', () => {
-	bench(
-		'native: reduce with callback',
-		() => {
+test('sum: callback-free path', async ({ bench }) => {
+	await bench.compare(
+		bench('native: reduce with callback', () => {
 			data10K.reduce((a, x) => a + x.value, 0);
-		},
-		STABLE_BENCH,
-	);
-
-	bench(
-		'collect: sum("value") - no callback',
-		() => {
+		}),
+		bench('collect: sum("value") - no callback', () => {
 			collect(data10K).sum('value');
-		},
-		STABLE_BENCH,
-	);
-
-	// For comparison: what if we had to use a callback?
-	bench(
-		'collect: sum(x => x.value) - with callback',
-		() => {
+		}),
+		bench('collect: sum(x => x.value) - with callback', () => {
 			collect(data10K).sum((x) => x.value);
-		},
+		}),
 		STABLE_BENCH,
 	);
 });
@@ -80,28 +68,17 @@ describe('sum: callback-free path', () => {
 // ALREADY WINNING: firstWhere with simple key (optimized path)
 // ============================================================================
 
-describe('find: callback-free path', () => {
-	bench(
-		'native: find with callback',
-		() => {
+test('find: callback-free path', async ({ bench }) => {
+	await bench.compare(
+		bench('native: find with callback', () => {
 			data10K.find((x) => x.id === 5000);
-		},
-		STABLE_BENCH,
-	);
-
-	bench(
-		'collect: firstWhere("id", 5000) - no callback',
-		() => {
+		}),
+		bench('collect: firstWhere("id", 5000) - no callback', () => {
 			collect(data10K).firstWhere('id', 5000);
-		},
-		STABLE_BENCH,
-	);
-
-	bench(
-		'collect: first(x => x.id === 5000) - with callback',
-		() => {
+		}),
+		bench('collect: first(x => x.id === 5000) - with callback', () => {
 			collect(data10K).first((x) => x.id === 5000);
-		},
+		}),
 		STABLE_BENCH,
 	);
 });
@@ -110,10 +87,9 @@ describe('find: callback-free path', () => {
 // ALREADY WINNING: groupBy with string key
 // ============================================================================
 
-describe('groupBy: callback-free path', () => {
-	bench(
-		'native: reduce with callback',
-		() => {
+test('groupBy: callback-free path', async ({ bench }) => {
+	await bench.compare(
+		bench('native: reduce with callback', () => {
 			data10K.reduce(
 				(acc, x) => {
 					// biome-ignore lint/suspicious/noAssignInExpressions: idiomatic groupBy pattern
@@ -122,15 +98,10 @@ describe('groupBy: callback-free path', () => {
 				},
 				{} as Record<string, typeof data10K>,
 			);
-		},
-		STABLE_BENCH,
-	);
-
-	bench(
-		'collect: groupBy("category") - no callback',
-		() => {
+		}),
+		bench('collect: groupBy("category") - no callback', () => {
 			collect(data10K).groupBy('category').all();
-		},
+		}),
 		STABLE_BENCH,
 	);
 });
@@ -139,30 +110,19 @@ describe('groupBy: callback-free path', () => {
 // OPPORTUNITY: where with simple equality (has fast path, needs verification)
 // ============================================================================
 
-describe('where: optimized equality check', () => {
-	bench(
-		'native: filter with callback',
-		() => {
+test('where: optimized equality check', async ({ bench }) => {
+	await bench.compare(
+		bench('native: filter with callback', () => {
 			data10K.filter((x) => x.active === true);
-		},
-		STABLE_BENCH,
-	);
-
-	bench(
-		'collect: where("active", true) - fast path',
-		() => {
+		}),
+		bench('collect: where("active", true) - fast path', () => {
 			collect(data10K).where('active', true).toArray();
-		},
-		STABLE_BENCH,
-	);
-
-	bench(
-		'collect: filter callback',
-		() => {
+		}),
+		bench('collect: filter callback', () => {
 			collect(data10K)
 				.filter((x) => x.active === true)
 				.toArray();
-		},
+		}),
 		STABLE_BENCH,
 	);
 });
@@ -171,20 +131,14 @@ describe('where: optimized equality check', () => {
 // OPPORTUNITY: pluck with simple key
 // ============================================================================
 
-describe('pluck: direct property access', () => {
-	bench(
-		'native: map with callback',
-		() => {
+test('pluck: direct property access', async ({ bench }) => {
+	await bench.compare(
+		bench('native: map with callback', () => {
 			data10K.map((x) => x.value);
-		},
-		STABLE_BENCH,
-	);
-
-	bench(
-		'collect: pluck("value") - direct access',
-		() => {
+		}),
+		bench('collect: pluck("value") - direct access', () => {
 			collect(data10K).pluck('value').toArray();
-		},
+		}),
 		STABLE_BENCH,
 	);
 });
@@ -193,25 +147,19 @@ describe('pluck: direct property access', () => {
 // OPPORTUNITY: unique with string key
 // ============================================================================
 
-describe('unique: callback-free dedup', () => {
-	bench(
-		'native: filter + Set with callbacks',
-		() => {
+test('unique: callback-free dedup', async ({ bench }) => {
+	await bench.compare(
+		bench('native: filter + Set with callbacks', () => {
 			const seen = new Set<string>();
 			data10K.filter((x) => {
 				if (seen.has(x.category)) return false;
 				seen.add(x.category);
 				return true;
 			});
-		},
-		STABLE_BENCH,
-	);
-
-	bench(
-		'collect: unique("category") - no callback',
-		() => {
+		}),
+		bench('collect: unique("category") - no callback', () => {
 			collect(data10K).unique('category').toArray();
-		},
+		}),
 		STABLE_BENCH,
 	);
 });
@@ -220,36 +168,20 @@ describe('unique: callback-free dedup', () => {
 // OPPORTUNITY: min/max with string key
 // ============================================================================
 
-describe('min/max: callback-free path', () => {
-	bench(
-		'native: reduce with callback (min)',
-		() => {
+test('min/max: callback-free path', async ({ bench }) => {
+	await bench.compare(
+		bench('native: reduce with callback (min)', () => {
 			data10K.reduce((min, x) => (x.value < min ? x.value : min), Number.POSITIVE_INFINITY);
-		},
-		STABLE_BENCH,
-	);
-
-	bench(
-		'collect: min("value")',
-		() => {
+		}),
+		bench('collect: min("value")', () => {
 			collect(data10K).min('value');
-		},
-		STABLE_BENCH,
-	);
-
-	bench(
-		'native: reduce with callback (max)',
-		() => {
+		}),
+		bench('native: reduce with callback (max)', () => {
 			data10K.reduce((max, x) => (x.value > max ? x.value : max), Number.NEGATIVE_INFINITY);
-		},
-		STABLE_BENCH,
-	);
-
-	bench(
-		'collect: max("value")',
-		() => {
+		}),
+		bench('collect: max("value")', () => {
 			collect(data10K).max('value');
-		},
+		}),
 		STABLE_BENCH,
 	);
 });
@@ -258,28 +190,21 @@ describe('min/max: callback-free path', () => {
 // CHAINED: The real test - multiple operations
 // ============================================================================
 
-describe('chained: where → sum', () => {
-	bench(
-		'native: filter + reduce',
-		() => {
+test('chained: where → sum', async ({ bench }) => {
+	await bench.compare(
+		bench('native: filter + reduce', () => {
 			data10K.filter((x) => x.active).reduce((a, x) => a + x.value, 0);
-		},
-		STABLE_BENCH,
-	);
-
-	bench(
-		'collect: where → sum',
-		() => {
+		}),
+		bench('collect: where → sum', () => {
 			collect(data10K).where('active', true).sum('value');
-		},
+		}),
 		STABLE_BENCH,
 	);
 });
 
-describe('chained: groupBy → map → sum', () => {
-	bench(
-		'native: reduce + Object.entries + map',
-		() => {
+test('chained: groupBy → map → sum', async ({ bench }) => {
+	await bench.compare(
+		bench('native: reduce + Object.entries + map', () => {
 			const grouped = data10K.reduce(
 				(acc, x) => {
 					// biome-ignore lint/suspicious/noAssignInExpressions: idiomatic groupBy pattern
@@ -292,13 +217,8 @@ describe('chained: groupBy → map → sum', () => {
 				category: k,
 				total: items.reduce((a, x) => a + x.value, 0),
 			}));
-		},
-		STABLE_BENCH,
-	);
-
-	bench(
-		'collect: groupBy → map → sum',
-		() => {
+		}),
+		bench('collect: groupBy → map → sum', () => {
 			collect(data10K)
 				.groupBy('category')
 				.map((items, k) => ({
@@ -306,7 +226,7 @@ describe('chained: groupBy → map → sum', () => {
 					total: items.sum('value'),
 				}))
 				.all();
-		},
+		}),
 		STABLE_BENCH,
 	);
 });
