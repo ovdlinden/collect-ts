@@ -4,6 +4,7 @@
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 import { dataGet } from '#core/utils.ts';
+import { filterKeepingKeys } from './where.ts';
 
 /**
  * The `whereBetween` method filters the collection by determining if a specified
@@ -53,18 +54,10 @@ export const whereBetweenMethod: MethodDefinition<'whereBetween'> = {
 		key: string,
 		values: [number, number],
 	): CoreCollection<T, CK> {
-		const arr = this.getArrayItems();
-		const items = arr ?? Object.values(this.getItems());
 		const [min, max] = values;
-
-		const result: T[] = [];
-		for (let i = 0; i < items.length; i++) {
-			const value = dataGet(items[i], key) as number;
-			if (value >= min && value <= max) {
-				result.push(items[i]);
-			}
-		}
-
-		return this.newInstance(result) as CoreCollection<T, CK>;
+		return filterKeepingKeys(this, (item) => {
+			const value = dataGet(item, key) as number;
+			return value >= min && value <= max;
+		});
 	},
 };

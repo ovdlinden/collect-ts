@@ -3,6 +3,8 @@
  */
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { filterKeepingKeys } from './where.ts';
+import { filterWhereIn } from './whereIn.ts';
 
 /**
  * The `whereInstanceOf` method filters the collection by a given class type,
@@ -30,11 +32,7 @@ export const whereInstanceOfMethod: MethodDefinition<'whereInstanceOf'> = {
 		this: CoreCollection<T, CK>,
 		type: new (...args: unknown[]) => U,
 	): CoreCollection<U, CK> {
-		const arr = this.getArrayItems();
-		const items = arr ?? Object.values(this.getItems());
-
-		const result = items.filter((item) => item instanceof type) as unknown as U[];
-		return this.newInstance(result) as unknown as CoreCollection<U, CK>;
+		return filterKeepingKeys(this, (item) => item instanceof type) as unknown as CoreCollection<U, CK>;
 	},
 };
 
@@ -63,9 +61,7 @@ export const whereInStrictMethod: MethodDefinition<'whereInStrict'> = {
 	name: 'whereInStrict',
 	chainable: true,
 	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>, key: string, values: unknown[]): CoreCollection<T, CK> {
-		const whereIn = (this as unknown as { whereIn: (k: string, v: unknown[], s: boolean) => CoreCollection<T, CK> })
-			.whereIn;
-		return whereIn.call(this, key, values, true);
+		return filterWhereIn(this, key, values, true, true);
 	},
 };
 
@@ -94,9 +90,6 @@ export const whereNotInStrictMethod: MethodDefinition<'whereNotInStrict'> = {
 	name: 'whereNotInStrict',
 	chainable: true,
 	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>, key: string, values: unknown[]): CoreCollection<T, CK> {
-		const whereNotIn = (
-			this as unknown as { whereNotIn: (k: string, v: unknown[], s: boolean) => CoreCollection<T, CK> }
-		).whereNotIn;
-		return whereNotIn.call(this, key, values, true);
+		return filterWhereIn(this, key, values, true, false);
 	},
 };

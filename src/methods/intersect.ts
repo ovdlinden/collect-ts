@@ -3,6 +3,7 @@
  */
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { filterKeepingKeys } from './where.ts';
 
 /**
  * The `intersect` method removes any values from the original collection that are not
@@ -35,9 +36,6 @@ export const intersectMethod: MethodDefinition<'intersect'> = {
 		this: CoreCollection<T, CK>,
 		values: T[] | CoreCollection<T, CollectionKind> | Iterable<T>,
 	): CoreCollection<T, CK> {
-		const arr = this.getArrayItems();
-		const items = arr ?? Object.values(this.getItems());
-
 		// Handle array, collection, or any iterable (including Set)
 		let compareValues: T[];
 		if (Array.isArray(values)) {
@@ -50,14 +48,8 @@ export const intersectMethod: MethodDefinition<'intersect'> = {
 			compareValues = [];
 		}
 
-		const result: T[] = [];
-		for (const item of items) {
-			if (compareValues.includes(item)) {
-				result.push(item);
-			}
-		}
-
-		return this.newInstance(result) as CoreCollection<T, CK>;
+		const compareSet = new Set(compareValues);
+		return filterKeepingKeys(this, (item) => compareSet.has(item));
 	},
 };
 
@@ -162,17 +154,7 @@ export const intersectUsingMethod: MethodDefinition<'intersectUsing'> = {
 		callback: (a: T, b: T) => number,
 	): CoreCollection<T, CK> {
 		const otherValues = arrayableToArray(items);
-		const arr = this.getArrayItems();
-		const selfItems = arr ?? Object.values(this.getItems());
-
-		const result: T[] = [];
-		for (const item of selfItems) {
-			if (otherValues.some((other) => callback(item, other) === 0)) {
-				result.push(item);
-			}
-		}
-
-		return this.newInstance(result) as CoreCollection<T, CK>;
+		return filterKeepingKeys(this, (item) => otherValues.some((other) => callback(item, other) === 0));
 	},
 };
 

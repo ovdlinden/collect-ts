@@ -95,8 +95,8 @@ export const unionMethod: MethodDefinition<'union'> = {
  * The `zip` method merges together the values of the given array with the values
  * of the original collection at their corresponding index.
  *
- * @param values - Values to zip with
- * @returns New collection of tuples
+ * @param arrays - Arrays or collections to zip with
+ * @returns New collection of tuples, as long as the longest input
  *
  * @example
  * collect(['a', 'b', 'c'])
@@ -104,11 +104,11 @@ export const unionMethod: MethodDefinition<'union'> = {
  *     .all()
  * // → [['a', 1], ['b', 2], ['c', 3]]
  *
- * @example With different lengths:
+ * @example With different lengths, missing values are undefined:
  * collect(['a', 'b'])
  *     .zip([1, 2, 3])
  *     .all()
- * // → [['a', 1], ['b', 2]]
+ * // → [['a', 1], ['b', 2], [undefined, 3]]
  *
  * @see {@link combine} - Use values as keys/values
  *
@@ -119,17 +119,17 @@ export const zipMethod: MethodDefinition<'zip'> = {
 	chainable: true,
 	fn<T, V, CK extends CollectionKind>(
 		this: CoreCollection<T, CK>,
-		values: V[] | CoreCollection<V, CollectionKind>,
+		...arrays: (V[] | CoreCollection<V, CollectionKind>)[]
 	): CoreCollection<CoreCollection<T | V, 'array'>, 'array'> {
-		const arr = this.getArrayItems();
-		const items = arr ?? Object.values(this.getItems());
-		const zipValues = Array.isArray(values) ? values : values.toArray();
+		const items = this.getArrayItems() ?? Object.values(this.getItems());
+		const others = arrays.map((values) => (Array.isArray(values) ? values : values.toArray()));
 
+		// Like Laravel, the result is as long as the longest input; gaps are undefined
+		const length = Math.max(items.length, ...others.map((values) => values.length));
 		const result: CoreCollection<T | V, 'array'>[] = [];
-		const len = Math.min(items.length, zipValues.length);
-		for (let i = 0; i < len; i++) {
-			// Each element is a Collection containing the pair
-			result.push(this.newInstance([items[i] as T, zipValues[i]]) as unknown as CoreCollection<T | V, 'array'>);
+		for (let i = 0; i < length; i++) {
+			const tuple: (T | V)[] = [items[i] as T, ...others.map((values) => values[i] as V)];
+			result.push(this.newInstance(tuple) as unknown as CoreCollection<T | V, 'array'>);
 		}
 
 		return this.newInstance(result) as unknown as CoreCollection<CoreCollection<T | V, 'array'>, 'array'>;

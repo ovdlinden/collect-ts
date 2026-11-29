@@ -1,8 +1,8 @@
 /**
- * mapToDictionary/mapToGroups/mapWithKey methods.
+ * mapToDictionary/mapToGroups methods.
  */
 
-import type { CollectionKey, CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
 /**
  * The `mapToDictionary` method runs the given callback over each item and groups
@@ -113,36 +113,5 @@ export const mapToGroupsMethod: MethodDefinition<'mapToGroups'> = {
 		}
 
 		return this.newInstance(groups, true) as unknown as CoreCollection<CoreCollection<V, 'array'>, 'assoc'>;
-	},
-};
-
-/**
- * The `mapWithKey` method iterates through the collection with access to a related
- * collection, allowing transformation based on related data.
- *
- * @param fn - Function receiving (item, key, relatedCollection) and returning new value
- * @returns Transformed collection
- *
- * @see {@link map} - Simple transformation
- * @see {@link mapWithKeys} - Transform and change keys
- *
- * @category Transforming
- */
-export const mapWithKeyMethod: MethodDefinition<'mapWithKey'> = {
-	name: 'mapWithKey',
-	chainable: true,
-	fn<T, R, U, CK extends CollectionKind>(
-		this: CoreCollection<T, CK>,
-		fn: (item: T, key: CollectionKey<CK>, related: CoreCollection<U, CollectionKind>) => R,
-	): CoreCollection<R, CK> {
-		const arr = this.getArrayItems();
-		const items = arr ?? Object.values(this.getItems());
-
-		const result = items.map((item, i) => {
-			const key = arr ? i : Object.keys(this.getItems())[i];
-			return fn(item, key as CollectionKey<CK>, this as unknown as CoreCollection<U, CollectionKind>);
-		});
-
-		return this.newInstance(result) as unknown as CoreCollection<R, CK>;
 	},
 };

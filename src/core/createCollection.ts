@@ -100,7 +100,10 @@ export function createCollection<M extends readonly MethodDefinition[]>(
 		items: U[] | Record<string, U>,
 		isAssociative?: boolean,
 	): CoreCollection<U, CollectionKind> {
-		const instance = new CoreCollection<U, CollectionKind>(items, isAssociative ?? this.isAssociative);
+		const instance = CoreCollection.prototype.newInstance.call(this, items, isAssociative) as CoreCollection<
+			U,
+			CollectionKind
+		>;
 		Object.setPrototypeOf(instance, proto);
 		return instance;
 	};

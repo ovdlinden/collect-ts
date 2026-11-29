@@ -4,6 +4,7 @@
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 import { dataGet } from '#core/utils.ts';
+import { putItem } from './put.ts';
 
 /**
  * The `getOrPut` method retrieves the value for the given key. If the key does not
@@ -39,12 +40,13 @@ export const getOrPutMethod: MethodDefinition<'getOrPut'> = {
 		const k = key === null ? '' : String(key);
 		const items = this.getItems();
 
-		if (k in items) {
+		if (Object.hasOwn(items, k)) {
 			return items[k];
 		}
 
+		// Stored through put so a list changes shape the same way; a null key is kept under ""
 		const resolvedValue = (typeof value === 'function' ? (value as () => T)() : value) as T;
-		items[k] = resolvedValue;
+		putItem.call(this, k, resolvedValue);
 		return resolvedValue;
 	},
 };
@@ -84,21 +86,28 @@ export const selectMethod: MethodDefinition<'select'> = {
 			return this as unknown as CoreCollection<Partial<T>, CK>;
 		}
 
-		const keysArray = Array.isArray(keys) ? keys : keys.toArray();
-		const arr = this.getArrayItems();
-		const items = arr ?? Object.values(this.getItems());
-
-		const result = items.map((item) => {
+		const keysArray = (Array.isArray(keys) ? keys : Object.values(keys.all())).map(String);
+		const pick = (item: T): Partial<T> => {
 			const selected: Partial<T> = {};
 			for (const key of keysArray) {
-				const value = dataGet(item, String(key));
+				const value = dataGet(item, key);
 				if (value !== undefined) {
-					(selected as Record<string, unknown>)[String(key)] = value;
+					(selected as Record<string, unknown>)[key] = value;
 				}
 			}
 			return selected;
-		});
+		};
 
-		return this.newInstance(result) as unknown as CoreCollection<Partial<T>, CK>;
+		const arr = this.getArrayItems();
+		if (arr) {
+			return this.newInstance(arr.map(pick)) as unknown as CoreCollection<Partial<T>, CK>;
+		}
+		const result: Record<string, Partial<T>> = {};
+		for (const [key, item] of Object.entries(this.getItems())) {
+			result[key] = pick(item);
+		}
+		return (this.isAssociative
+			? this.newInstance(result, true)
+			: this.newInstance(Object.values(result))) as unknown as CoreCollection<Partial<T>, CK>;
 	},
 };

@@ -103,23 +103,27 @@ export const spliceMethod: MethodDefinition<'splice'> = {
 		deleteCount?: number,
 		replacement?: T | T[],
 	): CoreCollection<T, CK> {
-		const arr = this.getArrayItems();
-		if (arr === null) {
-			throw new Error('splice() only works on array collections');
-		}
-
 		// Convert single replacement to array
 		const replacementArray: T[] =
 			replacement !== undefined ? (Array.isArray(replacement) ? replacement : [replacement]) : [];
 
-		const args: [number, number, ...T[]] =
-			deleteCount !== undefined
-				? replacementArray.length > 0
-					? [start, deleteCount, ...replacementArray]
-					: [start, deleteCount]
-				: [start, arr.length - start];
+		const splice = (values: T[]): T[] =>
+			deleteCount === undefined ? values.splice(start) : values.splice(start, deleteCount, ...replacementArray);
 
-		const removed = arr.splice(...args);
+		const arr = this.getArrayItems();
+		if (arr !== null) {
+			return this.newInstance(splice(arr)) as CoreCollection<T, CK>;
+		}
+
+		// Keyed storage: splice the values, then renumber the remaining keys in place
+		const items = this.getItems() as Record<string, T>;
+		const values = Object.values(items);
+		const removed = splice(values);
+		for (const key of Object.keys(items)) delete items[key];
+		values.forEach((value, index) => {
+			items[String(index)] = value;
+		});
+
 		return this.newInstance(removed) as CoreCollection<T, CK>;
 	},
 };

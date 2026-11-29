@@ -190,8 +190,12 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	// === Instance Creation ===
 
 	/** Create a new collection instance with the same kind settings */
+	/**
+	 * Create a collection of the same kind. An array result is a list unless
+	 * `isAssociative` says otherwise; an object result keeps this collection's kind.
+	 */
 	newInstance<U>(items: U[] | Record<string, U>, isAssociative?: boolean): CoreCollection<U, CK> {
-		return new CoreCollection<U, CK>(items, isAssociative ?? this._isAssociative);
+		return new CoreCollection<U, CK>(items, isAssociative ?? (Array.isArray(items) ? false : this._isAssociative));
 	}
 
 	// === Macro System ===

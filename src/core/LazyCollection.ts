@@ -413,6 +413,11 @@ export class LazyCollection<T> implements Iterable<T> {
 	}
 
 	// Static factories
+	/** Create a lazy collection from an iterable or a generator function. */
+	static make<U>(source: Iterable<U> | (() => Generator<U>)): ProxiedLazyCollection<U> {
+		return lazy(source);
+	}
+
 	static range(from: number, to: number): ProxiedLazyCollection<number> {
 		const step = from <= to ? 1 : -1;
 		const lc = new LazyCollection<number>(function* () {
@@ -838,10 +843,12 @@ export function asyncLazy<T>(
 }
 
 export const lazyStatics: {
+	make: typeof LazyCollection.make;
 	range: typeof LazyCollection.range;
 	times: typeof LazyCollection.times;
 	empty: typeof LazyCollection.empty;
 } = {
+	make: LazyCollection.make,
 	range: LazyCollection.range,
 	times: LazyCollection.times,
 	empty: LazyCollection.empty,

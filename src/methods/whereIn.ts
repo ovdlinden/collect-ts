@@ -5,6 +5,7 @@
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 import { dataGet } from '#core/utils.ts';
+import { filterKeepingKeys } from './where.ts';
 
 /**
  * Standalone whereIn function.
@@ -30,6 +31,25 @@ export function whereNotIn<T>(items: readonly T[], key: string, values: readonly
 	return result;
 }
 
+/**
+ * Keep (`include`) or drop the items whose `key` value is in `values`, with
+ * loose or strict comparison. Keys survive on an associative collection.
+ */
+export function filterWhereIn<T, CK extends CollectionKind>(
+	collection: CoreCollection<T, CK>,
+	key: string,
+	values: readonly unknown[],
+	strict: boolean,
+	include: boolean,
+): CoreCollection<T, CK> {
+	// biome-ignore lint/suspicious/noDoubleEquals: Laravel uses loose comparison
+	const matches = (a: unknown, b: unknown) => (strict ? a === b : a == b);
+	return filterKeepingKeys(collection, (item) => {
+		const retrieved = dataGet(item, key);
+		return values.some((v) => matches(v, retrieved)) === include;
+	});
+}
+
 export const whereInMethod: MethodDefinition<'whereIn'> = {
 	name: 'whereIn',
 	chainable: true,
@@ -39,22 +59,7 @@ export const whereInMethod: MethodDefinition<'whereIn'> = {
 		values: readonly unknown[],
 		strict = false,
 	): CoreCollection<T, CK> {
-		const arr = this.getArrayItems();
-		const items = arr ?? Object.values(this.getItems());
-
-		const hasValue = (val: unknown): boolean => {
-			if (strict) {
-				return values.some((v) => v === val);
-			}
-			// biome-ignore lint/suspicious/noDoubleEquals: Laravel uses loose comparison
-			return values.some((v) => v == val);
-		};
-
-		const result: T[] = [];
-		for (let i = 0; i < items.length; i++) {
-			if (hasValue(dataGet(items[i], key))) result.push(items[i]);
-		}
-		return this.newInstance(result) as CoreCollection<T, CK>;
+		return filterWhereIn(this, key, values, strict, true);
 	},
 };
 
@@ -67,21 +72,6 @@ export const whereNotInMethod: MethodDefinition<'whereNotIn'> = {
 		values: readonly unknown[],
 		strict = false,
 	): CoreCollection<T, CK> {
-		const arr = this.getArrayItems();
-		const items = arr ?? Object.values(this.getItems());
-
-		const hasValue = (val: unknown): boolean => {
-			if (strict) {
-				return values.some((v) => v === val);
-			}
-			// biome-ignore lint/suspicious/noDoubleEquals: Laravel uses loose comparison
-			return values.some((v) => v == val);
-		};
-
-		const result: T[] = [];
-		for (let i = 0; i < items.length; i++) {
-			if (!hasValue(dataGet(items[i], key))) result.push(items[i]);
-		}
-		return this.newInstance(result) as CoreCollection<T, CK>;
+		return filterWhereIn(this, key, values, strict, false);
 	},
 };

@@ -4,6 +4,7 @@
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 import { dataGet } from '#core/utils.ts';
+import { filterKeepingKeys } from './where.ts';
 
 /**
  * The `whereNull` method filters the collection by determining if a specified
@@ -40,18 +41,10 @@ export const whereNullMethod: MethodDefinition<'whereNull'> = {
 	name: 'whereNull',
 	chainable: true,
 	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>, key?: string): CoreCollection<T, CK> {
-		const arr = this.getArrayItems();
-		const items = arr ?? Object.values(this.getItems());
-
-		const result: T[] = [];
-		for (let i = 0; i < items.length; i++) {
-			const value = key ? dataGet(items[i], key) : items[i];
-			if (value === null || value === undefined) {
-				result.push(items[i]);
-			}
-		}
-
-		return this.newInstance(result) as CoreCollection<T, CK>;
+		return filterKeepingKeys(this, (item) => {
+			const value = key ? dataGet(item, key) : item;
+			return value === null || value === undefined;
+		});
 	},
 };
 
@@ -87,17 +80,9 @@ export const whereNotNullMethod: MethodDefinition<'whereNotNull'> = {
 	name: 'whereNotNull',
 	chainable: true,
 	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>, key?: string): CoreCollection<T, CK> {
-		const arr = this.getArrayItems();
-		const items = arr ?? Object.values(this.getItems());
-
-		const result: T[] = [];
-		for (let i = 0; i < items.length; i++) {
-			const value = key ? dataGet(items[i], key) : items[i];
-			if (value !== null && value !== undefined) {
-				result.push(items[i]);
-			}
-		}
-
-		return this.newInstance(result) as CoreCollection<T, CK>;
+		return filterKeepingKeys(this, (item) => {
+			const value = key ? dataGet(item, key) : item;
+			return value !== null && value !== undefined;
+		});
 	},
 };

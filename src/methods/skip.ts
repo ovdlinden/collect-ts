@@ -24,8 +24,12 @@ export const skipMethod: MethodDefinition<'skip'> = {
 				for (const item of source) if (index++ >= count) yield item;
 			},
 	)(function skip<T, CK extends CollectionKind>(this: CoreCollection<T, CK>, count: number): CoreCollection<T, CK> {
-		const arr = this.getArrayItems();
-		const items = arr ?? Object.values(this.getItems());
+		// Associative collections keep their keys, like Laravel
+		if (this.isAssociative) {
+			const entries = Object.entries(this.getItems()).slice(count);
+			return this.newInstance(Object.fromEntries(entries), true) as CoreCollection<T, CK>;
+		}
+		const items = this.getArrayItems() ?? Object.values(this.getItems());
 		return this.newInstance(items.slice(count)) as CoreCollection<T, CK>;
 	}),
 };

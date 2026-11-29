@@ -18,6 +18,36 @@ export function chunk<T>(items: readonly T[], size: number): T[][] {
 	return result;
 }
 
+/**
+ * Split a collection into chunks of `size`, shared by `chunk` and `splitIn`.
+ *
+ * Associative collections keep their keys inside each chunk unless
+ * `preserveKeys` is `false`; lists re-index unless it is `true`.
+ */
+export function chunkCollection<T, CK extends CollectionKind>(
+	collection: CoreCollection<T, CK>,
+	size: number,
+	preserveKeys: boolean = collection.isAssociative,
+): CoreCollection<CoreCollection<T, CK>, 'array'> {
+	const result: CoreCollection<T, CK>[] = [];
+	if (size <= 0) return collection.newInstance(result) as unknown as CoreCollection<CoreCollection<T, CK>, 'array'>;
+
+	const arr = collection.getArrayItems();
+	if (!preserveKeys) {
+		const values = arr ?? Object.values(collection.getItems());
+		for (let i = 0; i < values.length; i += size) {
+			result.push(collection.newInstance(values.slice(i, i + size)) as CoreCollection<T, CK>);
+		}
+	} else {
+		const entries = Object.entries(collection.getItems());
+		for (let i = 0; i < entries.length; i += size) {
+			const chunkEntries = Object.fromEntries(entries.slice(i, i + size));
+			result.push(collection.newInstance(chunkEntries, collection.isAssociative) as CoreCollection<T, CK>);
+		}
+	}
+	return collection.newInstance(result) as unknown as CoreCollection<CoreCollection<T, CK>, 'array'>;
+}
+
 export const chunkMethod: MethodDefinition<'chunk'> = {
 	name: 'chunk',
 	chainable: true,
@@ -39,40 +69,8 @@ export const chunkMethod: MethodDefinition<'chunk'> = {
 	)(function chunk<T, CK extends CollectionKind>(
 		this: CoreCollection<T, CK>,
 		size: number,
-		preserveKeys = false,
+		preserveKeys?: boolean,
 	): CoreCollection<CoreCollection<T, CK>, CK> {
-		if (size <= 0) return this.newInstance([]) as CoreCollection<CoreCollection<T, CK>, CK>;
-
-		const arr = this.getArrayItems();
-
-		// Fast path for arrays (never preserve keys for arrays - match Laravel)
-		if (arr) {
-			const result: CoreCollection<T, CK>[] = [];
-			for (let i = 0; i < arr.length; i += size) {
-				result.push(this.newInstance(arr.slice(i, i + size)) as CoreCollection<T, CK>);
-			}
-			return this.newInstance(result) as CoreCollection<CoreCollection<T, CK>, CK>;
-		}
-
-		// Object/associative collections
-		const entries = Object.entries(this.getItems());
-		const result: CoreCollection<T, CK>[] = [];
-
-		for (let i = 0; i < entries.length; i += size) {
-			const chunkEntries = entries.slice(i, i + size);
-			if (preserveKeys) {
-				// Preserve original keys for associative collections
-				result.push(this.newInstance(Object.fromEntries(chunkEntries), true) as CoreCollection<T, CK>);
-			} else {
-				// Don't preserve keys - create array collection
-				result.push(
-					this.newInstance(
-						chunkEntries.map(([, v]) => v),
-						false,
-					) as CoreCollection<T, CK>,
-				);
-			}
-		}
-		return this.newInstance(result) as CoreCollection<CoreCollection<T, CK>, CK>;
+		return chunkCollection(this, size, preserveKeys) as CoreCollection<CoreCollection<T, CK>, CK>;
 	}),
 };

@@ -968,6 +968,37 @@ describe('Static Methods', () => {
 });
 
 describe('ChunkWhile', () => {
+	describe('chunkBy()', () => {
+		it('chunks adjacent equal values, keeping non-adjacent ones apart', () => {
+			const chunks = collect([1, 1, 2, 2, 1]).chunkBy((value) => value);
+			expect(chunks.map((chunk) => chunk.all()).all()).toEqual([[1, 1], [2, 2], [1]]);
+		});
+
+		it('chunks by a key', () => {
+			const products = collect([
+				{ name: 'Desk', parent: 'office' },
+				{ name: 'Chair', parent: 'office' },
+				{ name: 'Lamp', parent: 'home' },
+				{ name: 'Pen', parent: 'office' },
+			]);
+			const names = products.chunkBy('parent').map((chunk) => chunk.pluck('name').all());
+			expect(names.all()).toEqual([['Desk', 'Chair'], ['Lamp'], ['Pen']]);
+		});
+
+		it('preserves keys when asked', () => {
+			const chunks = collect({ a: 1, b: 1, c: 2 }).chunkBy((value) => value, true);
+			expect(chunks.map((chunk) => chunk.all()).all()).toEqual([{ a: 1, b: 1 }, { c: 2 }]);
+		});
+
+		it('returns an empty collection when empty', () => {
+			expect(
+				collect([])
+					.chunkBy((value) => value)
+					.count(),
+			).toBe(0);
+		});
+	});
+
 	describe('chunkWhile()', () => {
 		it('chunks on equal elements', () => {
 			// Collection preserves keys - use directly

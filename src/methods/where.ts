@@ -60,18 +60,36 @@ export const whereMethod: MethodDefinition<'where'> = {
 			// where(key) with no value - fall through to filter
 		}
 
-		// Fallback: immediate execution
-		const items = arr ?? Object.values(this.getItems());
-		const predicate = operatorForWhere<T>(key, operatorOrValue, value);
-
-		const result: T[] = [];
-		for (let i = 0; i < items.length; i++) {
-			const k = arr ? i : Object.keys(this.getItems())[i];
-			if (predicate(items[i], k)) result.push(items[i]);
-		}
-		return this.newInstance(result) as CoreCollection<T, CK>;
+		return filterKeepingKeys(this, operatorForWhere<T>(key, operatorOrValue, value));
 	},
 };
+
+/**
+ * Keep the items that pass the predicate. An associative collection keeps its
+ * keys; a list is re-indexed. Shared by the where-style filters.
+ */
+export function filterKeepingKeys<T, CK extends CollectionKind>(
+	collection: CoreCollection<T, CK>,
+	predicate: (value: T, key: number | string) => boolean,
+): CoreCollection<T, CK> {
+	const arr = collection.getArrayItems();
+	if (arr) {
+		const result: T[] = [];
+		for (let i = 0; i < arr.length; i++) {
+			if (predicate(arr[i], i)) result.push(arr[i]);
+		}
+		return collection.newInstance(result) as CoreCollection<T, CK>;
+	}
+
+	const associative = collection.isAssociative;
+	const result: Record<string, T> = {};
+	for (const [key, value] of Object.entries(collection.getItems())) {
+		if (predicate(value, associative ? key : Number(key))) result[key] = value;
+	}
+	return (
+		associative ? collection.newInstance(result, true) : collection.newInstance(Object.values(result))
+	) as CoreCollection<T, CK>;
+}
 
 /**
  * The `whereStrict` method filters the collection by a given key/value pair using strict
@@ -111,13 +129,6 @@ export const whereStrictMethod: MethodDefinition<'whereStrict'> = {
 	name: 'whereStrict',
 	chainable: true,
 	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>, key: string, value: unknown): CoreCollection<T, CK> {
-		const arr = this.getArrayItems();
-		const items = arr ?? Object.values(this.getItems());
-
-		const result: T[] = [];
-		for (let i = 0; i < items.length; i++) {
-			if (dataGet(items[i], key) === value) result.push(items[i]);
-		}
-		return this.newInstance(result) as CoreCollection<T, CK>;
+		return filterKeepingKeys(this, (item) => dataGet(item, key) === value);
 	},
 };

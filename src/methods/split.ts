@@ -3,6 +3,7 @@
  */
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { chunkCollection } from './chunk.ts';
 
 /**
  * The `split` method breaks a collection into the given number of groups,
@@ -85,20 +86,11 @@ export const splitInMethod: MethodDefinition<'splitIn'> = {
 		this: CoreCollection<T, CK>,
 		numberOfGroups: number,
 	): CoreCollection<CoreCollection<T, CK>, 'array'> {
-		const arr = this.getArrayItems();
-		const items = arr ?? Object.values(this.getItems());
-
-		if (numberOfGroups < 1 || items.length === 0) {
+		if (numberOfGroups < 1) {
 			return this.newInstance([]) as unknown as CoreCollection<CoreCollection<T, CK>, 'array'>;
 		}
 
-		const groupSize = Math.ceil(items.length / numberOfGroups);
-		const result: CoreCollection<T, CK>[] = [];
-
-		for (let i = 0; i < items.length; i += groupSize) {
-			result.push(this.newInstance(items.slice(i, i + groupSize)) as CoreCollection<T, CK>);
-		}
-
-		return this.newInstance(result) as unknown as CoreCollection<CoreCollection<T, CK>, 'array'>;
+		// Full groups first, like chunk(): associative input keeps its keys
+		return chunkCollection(this, Math.ceil(this.count() / numberOfGroups));
 	},
 };

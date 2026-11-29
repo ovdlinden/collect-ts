@@ -4,6 +4,8 @@
  */
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { isCollection } from '#core/types.ts';
+import { filterKeepingKeys } from './where.ts';
 
 /**
  * Standalone except function.
@@ -19,16 +21,17 @@ export function except<T, K extends keyof T>(items: T, keys: K[]): Omit<T, K> {
 export const exceptMethod: MethodDefinition<'except'> = {
 	name: 'except',
 	chainable: true,
-	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>, keys: string[]): CoreCollection<T, CK> {
-		const items = this.getItems();
-		const keySet = new Set(keys);
-		const result: Record<string, T> = {};
-
-		for (const [key, value] of Object.entries(items)) {
-			if (!keySet.has(key)) {
-				result[key] = value;
-			}
+	fn<T, CK extends CollectionKind>(
+		this: CoreCollection<T, CK>,
+		keys: string | number | (string | number)[] | CoreCollection<string | number, CollectionKind> | null,
+	): CoreCollection<T, CK> {
+		// null means every item
+		if (keys === null) {
+			return filterKeepingKeys(this, () => true);
 		}
-		return this.newInstance(result, true) as CoreCollection<T, CK>;
+
+		const keyArray = Array.isArray(keys) ? keys : isCollection(keys) ? Object.values(keys.all()) : [keys];
+		const keySet = new Set(keyArray.map(String));
+		return filterKeepingKeys(this, (_value, key) => !keySet.has(String(key)));
 	},
 };

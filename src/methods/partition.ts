@@ -32,10 +32,6 @@ export const partitionMethod: MethodDefinition<'partition'> = {
 		operatorOrValue?: unknown,
 		value?: unknown,
 	): [CoreCollection<T, CK>, CoreCollection<T, CK>] {
-		const arr = this.getArrayItems();
-		const items = arr ?? Object.values(this.getItems());
-		const keys = arr ? items.map((_, i) => i) : Object.keys(this.getItems());
-
 		// Determine the callback
 		let callback: (item: T, key: number | string) => boolean;
 
@@ -57,16 +53,25 @@ export const partitionMethod: MethodDefinition<'partition'> = {
 			callback = keyOrCallback as (item: T, key: number | string) => boolean;
 		}
 
-		const pass: T[] = [];
-		const fail: T[] = [];
-		for (let i = 0; i < items.length; i++) {
-			const item = items[i];
-			if (callback(item, keys[i])) {
-				pass.push(item);
-			} else {
-				fail.push(item);
+		const arr = this.getArrayItems();
+		if (arr) {
+			const pass: T[] = [];
+			const fail: T[] = [];
+			for (let i = 0; i < arr.length; i++) {
+				(callback(arr[i], i) ? pass : fail).push(arr[i]);
 			}
+			return [this.newInstance(pass) as CoreCollection<T, CK>, this.newInstance(fail) as CoreCollection<T, CK>];
 		}
-		return [this.newInstance(pass) as CoreCollection<T, CK>, this.newInstance(fail) as CoreCollection<T, CK>];
+
+		// An associative collection keeps its keys on both sides; a list is re-indexed.
+		const associative = this.isAssociative;
+		const pass: Record<string, T> = {};
+		const fail: Record<string, T> = {};
+		for (const [key, item] of Object.entries(this.getItems())) {
+			(callback(item, associative ? key : Number(key)) ? pass : fail)[key] = item;
+		}
+		const wrap = (items: Record<string, T>) =>
+			(associative ? this.newInstance(items, true) : this.newInstance(Object.values(items))) as CoreCollection<T, CK>;
+		return [wrap(pass), wrap(fail)];
 	},
 };

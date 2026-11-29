@@ -4,6 +4,7 @@
 
 import type { CollectionKind, CoreCollection, MethodDefinition, ValueRetriever } from '#core';
 import { valueRetriever } from '#core/utils.ts';
+import { filterKeepingKeys } from './where.ts';
 
 /**
  * The `uniqueStrict` method has the same signature as the `unique` method
@@ -36,33 +37,13 @@ export const uniqueStrictMethod: MethodDefinition<'uniqueStrict'> = {
 		this: CoreCollection<T, CK>,
 		keyOrCallback?: ValueRetriever<T, unknown>,
 	): CoreCollection<T, CK> {
-		const arr = this.getArrayItems();
-		const items = arr ?? Object.values(this.getItems());
-
-		if (keyOrCallback === undefined) {
-			const seen = new Set<T>();
-			const result: T[] = [];
-			for (const item of items) {
-				if (!seen.has(item)) {
-					seen.add(item);
-					result.push(item);
-				}
-			}
-			return this.newInstance(result) as CoreCollection<T, CK>;
-		}
-
 		const getValue = valueRetriever<T, unknown>(keyOrCallback);
 		const seen = new Set<unknown>();
-		const result: T[] = [];
-
-		for (let i = 0; i < items.length; i++) {
-			const value = getValue(items[i], i);
-			if (!seen.has(value)) {
-				seen.add(value);
-				result.push(items[i]);
-			}
-		}
-
-		return this.newInstance(result) as CoreCollection<T, CK>;
+		return filterKeepingKeys(this, (item, k) => {
+			const id = getValue(item, k);
+			if (seen.has(id)) return false;
+			seen.add(id);
+			return true;
+		});
 	},
 };

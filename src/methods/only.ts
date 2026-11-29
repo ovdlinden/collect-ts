@@ -4,6 +4,8 @@
  */
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { isCollection } from '#core/types.ts';
+import { filterKeepingKeys } from './where.ts';
 
 /**
  * Standalone only function.
@@ -21,22 +23,17 @@ export function only<T, K extends keyof T>(items: T, keys: K[]): Pick<T, K> {
 export const onlyMethod: MethodDefinition<'only'> = {
 	name: 'only',
 	chainable: true,
-	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>, keys: string | string[] | null): CoreCollection<T, CK> {
-		// null means return all items
+	fn<T, CK extends CollectionKind>(
+		this: CoreCollection<T, CK>,
+		keys: string | number | (string | number)[] | CoreCollection<string | number, CollectionKind> | null,
+	): CoreCollection<T, CK> {
+		// null means every item
 		if (keys === null) {
-			return this;
+			return filterKeepingKeys(this, () => true);
 		}
 
-		const items = this.getItems();
-		const keyArray = Array.isArray(keys) ? keys : [keys];
-		const keySet = new Set(keyArray);
-		const result: Record<string, T> = {};
-
-		for (const [key, value] of Object.entries(items)) {
-			if (keySet.has(key)) {
-				result[key] = value;
-			}
-		}
-		return this.newInstance(result, true) as CoreCollection<T, CK>;
+		const keyArray = Array.isArray(keys) ? keys : isCollection(keys) ? Object.values(keys.all()) : [keys];
+		const keySet = new Set(keyArray.map(String));
+		return filterKeepingKeys(this, (_value, key) => keySet.has(String(key)));
 	},
 };

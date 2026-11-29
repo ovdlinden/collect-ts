@@ -13,7 +13,7 @@ export { allMethod, toArrayMethod } from './all.ts';
 // Category A: Standalone + Method
 export { averageMethod, avg, avgMethod } from './avg.ts';
 export { chunk, chunkMethod } from './chunk.ts';
-export { chunkWhileMethod, collapseWithKeysMethod } from './chunkWhile.ts';
+export { chunkByMethod, chunkWhileMethod, collapseWithKeysMethod } from './chunkWhile.ts';
 export { collapse, collapseMethod } from './collapse.ts';
 export { collectMethod, toBaseMethod } from './collectMethod.ts';
 export { combineMethod, unionMethod, zipMethod } from './combine.ts';
@@ -66,7 +66,7 @@ export { last, lastMethod } from './last.ts';
 export { lazyFirstMethod, lazyMethod } from './lazy.ts';
 export { map, mapMethod } from './map.ts';
 export { mapIntoMethod, mapSpreadMethod, mapWithKeysMethod } from './mapInto.ts';
-export { mapToDictionaryMethod, mapToGroupsMethod, mapWithKeyMethod } from './mapVariants.ts';
+export { mapToDictionaryMethod, mapToGroupsMethod } from './mapVariants.ts';
 export { max, maxMethod } from './max.ts';
 export { medianMethod, modeMethod } from './median.ts';
 export { merge, mergeMethod } from './merge.ts';
@@ -131,7 +131,7 @@ import { allMethod, toArrayMethod } from './all.ts';
 // All method definitions for full builds
 import { averageMethod, avgMethod } from './avg.ts';
 import { chunkMethod } from './chunk.ts';
-import { chunkWhileMethod, collapseWithKeysMethod } from './chunkWhile.ts';
+import { chunkByMethod, chunkWhileMethod, collapseWithKeysMethod } from './chunkWhile.ts';
 import { collapseMethod } from './collapse.ts';
 import { collectMethod, toBaseMethod } from './collectMethod.ts';
 import { combineMethod, unionMethod, zipMethod } from './combine.ts';
@@ -183,7 +183,7 @@ import { lastMethod } from './last.ts';
 import { lazyFirstMethod, lazyMethod } from './lazy.ts';
 import { mapMethod } from './map.ts';
 import { mapIntoMethod, mapSpreadMethod, mapWithKeysMethod } from './mapInto.ts';
-import { mapToDictionaryMethod, mapToGroupsMethod, mapWithKeyMethod } from './mapVariants.ts';
+import { mapToDictionaryMethod, mapToGroupsMethod } from './mapVariants.ts';
 import { maxMethod } from './max.ts';
 import { medianMethod, modeMethod } from './median.ts';
 import { mergeMethod } from './merge.ts';
@@ -377,6 +377,7 @@ export const allMethods: readonly MethodDefinition[] = [
 	forPageMethod,
 	crossJoinMethod,
 	multiplyMethod,
+	chunkByMethod,
 	chunkWhileMethod,
 	collapseWithKeysMethod,
 	splitMethod,
@@ -394,7 +395,6 @@ export const allMethods: readonly MethodDefinition[] = [
 	hasSoleMethod,
 	mapToDictionaryMethod,
 	mapToGroupsMethod,
-	mapWithKeyMethod,
 	reduceIntoMethod,
 	reduceSpreadMethod,
 	reduceWithKeysMethod,

@@ -301,6 +301,157 @@ export interface CollectFunction {
 	 */
 }
 
+/** Constructor and static helpers of {@link Collection}. */
+export interface CollectionConstructor {
+	new <T, CK extends CollectionKind = 'array'>(
+		items?: CollectInput<T> | CoreCollection<T, CollectionKind>,
+		isAssociative?: boolean,
+	): Collection<T, CK>;
+	readonly prototype: Collection<unknown, CollectionKind>;
+	macro(name: string, fn: (...args: never[]) => unknown): void;
+	hasMacro(name: string): boolean;
+	flushMacros(): void;
+	getMacro(name: string): ((...args: unknown[]) => unknown) | undefined;
+	/**
+	 * The `make` method creates a new collection instance from the given items.
+	 * You may pass an array, an object, or an existing collection:
+	 *
+	 * @param items - Array, object, or existing collection
+	 * @returns New collection
+	 *
+	 * @example
+	 * Collection.make([1, 2, 3])
+	 * // → Collection [1, 2, 3]
+	 *
+	 * @example
+	 * Collection.make({ name: 'Taylor', role: 'admin' })
+	 * // → Collection { name: 'Taylor', role: 'admin' }
+	 *
+	 * @category Creating
+	 */
+	make<U>(items?: Items<U> | CollectionParam<U>): Collection<U>;
+	/**
+	 * The `wrap` method will wrap the given value in a collection. If the given
+	 * value is already a collection, it will be returned unchanged:
+	 *
+	 * @param value - Value to wrap
+	 * @returns Collection containing the value
+	 *
+	 * @example
+	 * Collection.wrap([1, 2, 3])
+	 * // → Collection [1, 2, 3]
+	 *
+	 * @example If the given value is a single item, it becomes a one-element collection:
+	 * Collection.wrap('hello')
+	 * // → Collection ['hello']
+	 *
+	 * @example If the value is already a collection, it is returned unchanged:
+	 * Collection.wrap(collect([1, 2]))
+	 * // → Collection [1, 2]
+	 *
+	 * @category Creating
+	 */
+	wrap<U>(value: Iterable<U> | U): Collection<U>;
+	/**
+	 * The `unwrap` method returns the underlying items from the given value.
+	 * If the value is a collection, the underlying array is returned. If the
+	 * value is already an array, it is returned unchanged:
+	 *
+	 * @param value - Collection or array to unwrap
+	 * @returns Plain array
+	 *
+	 * @example
+	 * Collection.unwrap(collect([1, 2, 3]))
+	 * // → [1, 2, 3]
+	 *
+	 * @example
+	 * Collection.unwrap([1, 2, 3])
+	 * // → [1, 2, 3]
+	 *
+	 * @category Creating
+	 */
+	unwrap<U>(value: U[] | CollectionParam<U>): U[];
+	/**
+	 * The `empty` method returns an empty collection. This is useful when you
+	 * need a typed empty collection as a starting point:
+	 *
+	 * @returns Empty collection
+	 *
+	 * @example
+	 * Collection.empty()
+	 * // → Collection []
+	 *
+	 * @example You may specify a type parameter for type safety:
+	 * Collection.empty<User>()
+	 * // → Collection<User> []
+	 *
+	 * @category Creating
+	 */
+	empty<U>(): Collection<U>;
+	/**
+	 * The `range` method creates a collection containing numbers within a specified range.
+	 *
+	 * Works in both directions: ascending when `from < to`, descending otherwise.
+	 *
+	 * @param from - Start of range (inclusive)
+	 * @param to - End of range (inclusive)
+	 * @returns Collection of integers
+	 *
+	 * @example In ascending order:
+	 * Collection.range(1, 5)
+	 * // → Collection [1, 2, 3, 4, 5]
+	 *
+	 * @example In descending order:
+	 * Collection.range(5, 1)
+	 * // → Collection [5, 4, 3, 2, 1]
+	 *
+	 * @see {@link times} - Generate by calling a function N times
+	 *
+	 * @category Transforming
+	 */
+	range(from: number, to: number): Collection<number>;
+	/**
+	 * The `times` method creates a new collection by invoking the given closure a specified number of times.
+	 *
+	 * The callback receives 1-based indices (1, 2, 3...). Without a callback,
+	 * returns a collection of numbers 1 through N.
+	 *
+	 * @param number - How many times to call the callback
+	 * @param callback - Function receiving the 1-based index
+	 * @returns Collection of callback results
+	 *
+	 * @example You may also pass a callback:
+	 * Collection.times(3, i => i * 2)
+	 * // → Collection [2, 4, 6]
+	 *
+	 * @example Without a callback, it returns numbers 1 through N:
+	 * Collection.times(3)
+	 * // → Collection [1, 2, 3]
+	 *
+	 * @see {@link range} - Generate a range between two numbers
+	 *
+	 * @category Transforming
+	 */
+	times<U>(number: number, callback?: (index: number) => U): Collection<U | number>;
+	/**
+	 * The `fromJson` method creates a collection from a JSON string:
+	 *
+	 * @param json - Valid JSON array or object string
+	 * @returns Collection from parsed JSON
+	 *
+	 * @example
+	 * Collection.fromJson('[1, 2, 3]')
+	 * // → Collection [1, 2, 3]
+	 *
+	 * @example
+	 * Collection.fromJson('{"a": 1, "b": 2}')
+	 * // → Collection {a: 1, b: 2}
+	 *
+	 * @category Creating
+	 */
+	fromJson<U>(json: string): Collection<U>;
+}
+
 /** Every Collection method beyond the minimal CoreCollection. */
 export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	/**
@@ -793,6 +944,34 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @category Grouping
 	 */
 	chunk(size: number, preserveKeys?: boolean): Collection<Collection<T>>;
+	/**
+	 * The `chunkBy` method breaks the collection into multiple, smaller collections
+	 * by grouping adjacent items that have the same value for a given key or callback.
+	 * Unlike `groupBy`, items with the same value that are not adjacent are placed in
+	 * separate chunks.
+	 *
+	 * @example To chunk adjacent equal values:
+	 * collect([1, 1, 2, 2, 1])
+	 *     .chunkBy(value => value)
+	 *     .toArray()
+	 * // → [[1, 1], [2, 2], [1]]
+	 *
+	 * @example To chunk by a key:
+	 * collect([
+	 *     { name: 'Desk', parent: 'office' },
+	 *     { name: 'Chair', parent: 'office' },
+	 *     { name: 'Lamp', parent: 'home' },
+	 * ]).chunkBy('parent')
+	 *     .map(chunk => chunk.pluck('name').all())
+	 *     .all()
+	 * // → [['Desk', 'Chair'], ['Lamp']]
+	 *
+	 * @see {@link chunkWhile} - Chunk with a custom condition
+	 * @see {@link groupBy} - Group all equal values, adjacent or not
+	 *
+	 * @category Grouping
+	 */
+	chunkBy(keyOrCallback: ValueRetriever<T, unknown>, preserveKeys?: boolean): Collection<Collection<T>>;
 	/**
 	 * The `chunkWhile` method breaks the collection into multiple, smaller collections
 	 * based on the evaluation of the given callback. The callback receives the current
@@ -4115,157 +4294,6 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 export interface Collection<T, CK extends CollectionKind = 'array'>
 	extends CoreCollection<T, CK>,
 		CollectionMethods<T, CK> {}
-
-/** Constructor and static helpers of {@link Collection}. */
-export interface CollectionConstructor {
-	new <T, CK extends CollectionKind = 'array'>(
-		items?: CollectInput<T> | CoreCollection<T, CollectionKind>,
-		isAssociative?: boolean,
-	): Collection<T, CK>;
-	readonly prototype: Collection<unknown, CollectionKind>;
-	macro(name: string, fn: (...args: never[]) => unknown): void;
-	hasMacro(name: string): boolean;
-	flushMacros(): void;
-	getMacro(name: string): ((...args: unknown[]) => unknown) | undefined;
-	/**
-	 * The `make` method creates a new collection instance from the given items.
-	 * You may pass an array, an object, or an existing collection:
-	 *
-	 * @param items - Array, object, or existing collection
-	 * @returns New collection
-	 *
-	 * @example
-	 * Collection.make([1, 2, 3])
-	 * // → Collection [1, 2, 3]
-	 *
-	 * @example
-	 * Collection.make({ name: 'Taylor', role: 'admin' })
-	 * // → Collection { name: 'Taylor', role: 'admin' }
-	 *
-	 * @category Creating
-	 */
-	make<U>(items?: Items<U> | CollectionParam<U>): Collection<U>;
-	/**
-	 * The `wrap` method will wrap the given value in a collection. If the given
-	 * value is already a collection, it will be returned unchanged:
-	 *
-	 * @param value - Value to wrap
-	 * @returns Collection containing the value
-	 *
-	 * @example
-	 * Collection.wrap([1, 2, 3])
-	 * // → Collection [1, 2, 3]
-	 *
-	 * @example If the given value is a single item, it becomes a one-element collection:
-	 * Collection.wrap('hello')
-	 * // → Collection ['hello']
-	 *
-	 * @example If the value is already a collection, it is returned unchanged:
-	 * Collection.wrap(collect([1, 2]))
-	 * // → Collection [1, 2]
-	 *
-	 * @category Creating
-	 */
-	wrap<U>(value: Iterable<U> | U): Collection<U>;
-	/**
-	 * The `unwrap` method returns the underlying items from the given value.
-	 * If the value is a collection, the underlying array is returned. If the
-	 * value is already an array, it is returned unchanged:
-	 *
-	 * @param value - Collection or array to unwrap
-	 * @returns Plain array
-	 *
-	 * @example
-	 * Collection.unwrap(collect([1, 2, 3]))
-	 * // → [1, 2, 3]
-	 *
-	 * @example
-	 * Collection.unwrap([1, 2, 3])
-	 * // → [1, 2, 3]
-	 *
-	 * @category Creating
-	 */
-	unwrap<U>(value: U[] | CollectionParam<U>): U[];
-	/**
-	 * The `empty` method returns an empty collection. This is useful when you
-	 * need a typed empty collection as a starting point:
-	 *
-	 * @returns Empty collection
-	 *
-	 * @example
-	 * Collection.empty()
-	 * // → Collection []
-	 *
-	 * @example You may specify a type parameter for type safety:
-	 * Collection.empty<User>()
-	 * // → Collection<User> []
-	 *
-	 * @category Creating
-	 */
-	empty<U>(): Collection<U>;
-	/**
-	 * The `range` method creates a collection containing numbers within a specified range.
-	 *
-	 * Works in both directions: ascending when `from < to`, descending otherwise.
-	 *
-	 * @param from - Start of range (inclusive)
-	 * @param to - End of range (inclusive)
-	 * @returns Collection of integers
-	 *
-	 * @example In ascending order:
-	 * Collection.range(1, 5)
-	 * // → Collection [1, 2, 3, 4, 5]
-	 *
-	 * @example In descending order:
-	 * Collection.range(5, 1)
-	 * // → Collection [5, 4, 3, 2, 1]
-	 *
-	 * @see {@link times} - Generate by calling a function N times
-	 *
-	 * @category Transforming
-	 */
-	range(from: number, to: number): Collection<number>;
-	/**
-	 * The `times` method creates a new collection by invoking the given closure a specified number of times.
-	 *
-	 * The callback receives 1-based indices (1, 2, 3...). Without a callback,
-	 * returns a collection of numbers 1 through N.
-	 *
-	 * @param number - How many times to call the callback
-	 * @param callback - Function receiving the 1-based index
-	 * @returns Collection of callback results
-	 *
-	 * @example You may also pass a callback:
-	 * Collection.times(3, i => i * 2)
-	 * // → Collection [2, 4, 6]
-	 *
-	 * @example Without a callback, it returns numbers 1 through N:
-	 * Collection.times(3)
-	 * // → Collection [1, 2, 3]
-	 *
-	 * @see {@link range} - Generate a range between two numbers
-	 *
-	 * @category Transforming
-	 */
-	times<U>(number: number, callback?: (index: number) => U): Collection<U | number>;
-	/**
-	 * The `fromJson` method creates a collection from a JSON string:
-	 *
-	 * @param json - Valid JSON array or object string
-	 * @returns Collection from parsed JSON
-	 *
-	 * @example
-	 * Collection.fromJson('[1, 2, 3]')
-	 * // → Collection [1, 2, 3]
-	 *
-	 * @example
-	 * Collection.fromJson('{"a": 1, "b": 2}')
-	 * // → Collection {a: 1, b: 2}
-	 *
-	 * @category Creating
-	 */
-	fromJson<U>(json: string): Collection<U>;
-}
 
 /**
  * The Collection constructor. At runtime this is CoreCollection; once

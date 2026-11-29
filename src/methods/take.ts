@@ -49,6 +49,13 @@ const takeFn = /* @__PURE__ */ lazy(
 		});
 	}
 
+	// Associative collections keep their keys, like Laravel
+	if (this.isAssociative) {
+		const entries = Object.entries(this.getItems());
+		const kept = count < 0 ? entries.slice(count) : entries.slice(0, count);
+		return this.newInstance(Object.fromEntries(kept), true) as CoreCollection<T, CK>;
+	}
+
 	// Fallback: immediate execution
 	const items = arr ?? Object.values(this.getItems());
 	if (count < 0) {

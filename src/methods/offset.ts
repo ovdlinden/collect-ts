@@ -139,7 +139,7 @@ export const offsetSetMethod: MethodDefinition<'offsetSet'> = {
  * The `offsetUnset` method removes the value at a given offset.
  *
  * Part of the ArrayAccess interface for bracket-style deletion. This method modifies
- * the collection in place. For arrays, this does not re-index the remaining items.
+ * the collection in place, like {@link forget}.
  *
  * @param key - The key to remove
  *
@@ -153,7 +153,7 @@ export const offsetSetMethod: MethodDefinition<'offsetSet'> = {
  * const collection = collect(['x', 'y', 'z'])
  * collection.offsetUnset(1)
  * collection.all()
- * // → { '0': 'x', '2': 'z' }  // Note: does not re-index
+ * // → ['x', 'z']
  *
  * @see {@link forget} - Primary method for removing items
  * @see {@link pull} - Remove and return a value
@@ -167,5 +167,8 @@ export const offsetUnsetMethod: MethodDefinition<'offsetUnset'> = {
 	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>, key: string | number): void {
 		const items = this.getItems();
 		delete items[String(key)];
+		// Same bookkeeping as forget(): drop the cached array view
+		this.invalidateArrayItems?.();
+		this.invalidateNextNumericKey?.();
 	},
 };

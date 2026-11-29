@@ -25,21 +25,34 @@ export const concatMethod: MethodDefinition<'concat'> = {
 		this: CoreCollection<T, CK>,
 		other: T[] | CoreCollection<T, CollectionKind> | Iterable<T>,
 	): CoreCollection<T, CK> {
-		const arr = this.getArrayItems();
-		const items = arr ?? Object.values(this.getItems());
-
 		// Handle array, collection, or any iterable (including Set)
 		let otherItems: T[];
 		if (Array.isArray(other)) {
 			otherItems = other;
 		} else if (other instanceof CoreCollection) {
-			otherItems = other.toArray() as T[];
+			const all = other.all() as T[] | Record<string, T>;
+			otherItems = Array.isArray(all) ? all : Object.values(all);
 		} else if (Symbol.iterator in other) {
 			otherItems = Array.from(other as Iterable<T>);
 		} else {
 			otherItems = Object.values(other);
 		}
 
+		// Laravel pushes each value, so an associative collection keeps its keys and
+		// the new values take the next integer keys.
+		if (this.isAssociative) {
+			const result: Record<string, T> = { ...this.getItems() };
+			const intKeys = Object.keys(result)
+				.filter((k) => /^(0|[1-9]\d*)$/.test(k))
+				.map(Number);
+			let nextKey = intKeys.length > 0 ? Math.max(...intKeys) + 1 : 0;
+			for (const item of otherItems) {
+				result[String(nextKey++)] = item;
+			}
+			return this.newInstance(result, true) as CoreCollection<T, CK>;
+		}
+
+		const items = this.getArrayItems() ?? Object.values(this.getItems());
 		return this.newInstance([...items, ...otherItems]) as CoreCollection<T, CK>;
 	},
 };

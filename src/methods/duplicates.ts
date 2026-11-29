@@ -4,6 +4,7 @@
 
 import type { CollectionKind, CoreCollection, MethodDefinition, ValueRetriever } from '#core';
 import { valueRetriever } from '#core/utils.ts';
+import { looseSet } from './unique.ts';
 
 /**
  * The `duplicates` method retrieves and returns duplicate values from the collection.
@@ -45,38 +46,13 @@ export const duplicatesMethod: MethodDefinition<'duplicates'> = {
 		const retriever = valueRetriever(callback);
 		const result: Record<string, T> = {};
 
-		if (strict) {
-			const seen = new Map<unknown, boolean>();
-			for (const [key, value] of Object.entries(items)) {
-				const id = retriever(value, key);
-				if (seen.has(id)) {
-					result[key] = value;
-				} else {
-					seen.set(id, true);
-				}
-			}
-		} else {
-			const seenValues: unknown[] = [];
-			const seenKeys: string[] = [];
-
-			const looseFind = (arr: unknown[], val: unknown): number => {
-				for (let i = 0; i < arr.length; i++) {
-					// biome-ignore lint/suspicious/noDoubleEquals: loose comparison by design
-					if (arr[i] == val) return i;
-				}
-				return -1;
-			};
-
-			for (const [key, value] of Object.entries(items)) {
-				const id = retriever(value, key);
-				const foundIdx = looseFind(seenValues, id);
-
-				if (foundIdx !== -1) {
-					result[key] = value;
-				} else {
-					seenValues.push(id);
-					seenKeys.push(key);
-				}
+		const seen = strict ? new Set<unknown>() : looseSet();
+		for (const [key, value] of Object.entries(items)) {
+			const id = retriever(value, key);
+			if (seen.has(id)) {
+				result[key] = value;
+			} else {
+				seen.add(id);
 			}
 		}
 

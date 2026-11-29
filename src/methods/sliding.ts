@@ -103,9 +103,14 @@ export const forPageMethod: MethodDefinition<'forPage'> = {
 	chainable: true,
 	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>, page: number, perPage: number): CoreCollection<T, CK> {
 		const offset = Math.max(0, (page - 1) * perPage);
-		const arr = this.getArrayItems();
-		const items = arr ?? Object.values(this.getItems());
 
+		// Associative collections keep their keys, like Laravel
+		if (this.isAssociative) {
+			const entries = Object.entries(this.getItems()).slice(offset, offset + perPage);
+			return this.newInstance(Object.fromEntries(entries), true) as CoreCollection<T, CK>;
+		}
+
+		const items = this.getArrayItems() ?? Object.values(this.getItems());
 		return this.newInstance(items.slice(offset, offset + perPage)) as CoreCollection<T, CK>;
 	},
 };
