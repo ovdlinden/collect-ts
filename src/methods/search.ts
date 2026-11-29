@@ -6,36 +6,29 @@ import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 import { dataGet } from '#core/utils.ts';
 
 /**
- * The `search` method searches the collection for the given value and returns
- * its key if found. If the item is not found, `false` is returned.
- *
- * @param value - Value to search for, or predicate function
- * @param strict - Use strict comparison
- * @returns The key of the found item, or false
- *
- * @example
- * collect([2, 4, 6, 8])
- *     .search(4)
- * // → 1
- *
- * @example Not found:
- * collect([2, 4, 6, 8])
- *     .search(5)
- * // → false
- *
- * @example With callback:
- * collect([
- *   { name: 'Taylor', age: 25 },
- *   { name: 'Abigail', age: 28 },
- * ])
- *   .search(user => user.name === 'Abigail')
- * // → 1
- *
- * @see {@link contains} - Check if value exists
- * @see {@link firstWhere} - Get first matching item
- *
- * @category Finding
+ * Position of the first item matching a value (loose or strict) or a callback, or -1.
+ * Callbacks get numeric keys on lists and string keys on associative collections.
  */
+export function searchPosition<T>(
+	collection: CoreCollection<T, CollectionKind>,
+	value: T | ((item: T, key: number | string) => boolean),
+	strict = false,
+): { position: number; keys: (string | number)[]; items: T[] } {
+	const arr = collection.getArrayItems();
+	const items = arr ?? Object.values(collection.getItems());
+	const keys: (string | number)[] = arr ? items.map((_, i) => i) : Object.keys(collection.getItems());
+
+	for (let i = 0; i < items.length; i++) {
+		if (typeof value === 'function') {
+			if ((value as (item: T, key: number | string) => boolean)(items[i], keys[i])) return { position: i, keys, items };
+		} else {
+			// biome-ignore lint/suspicious/noDoubleEquals: Laravel loose comparison
+			if (strict ? items[i] === value : items[i] == value) return { position: i, keys, items };
+		}
+	}
+	return { position: -1, keys, items };
+}
+
 export const searchMethod: MethodDefinition<'search'> = {
 	name: 'search',
 	chainable: false,
@@ -44,52 +37,11 @@ export const searchMethod: MethodDefinition<'search'> = {
 		value: T | ((item: T, key: number | string) => boolean),
 		strict = false,
 	): string | number | false {
-		const arr = this.getArrayItems();
-		const items = arr ?? Object.values(this.getItems());
-		// Keys are always strings in Laravel
-		const keys: string[] = arr ? items.map((_, i) => String(i)) : Object.keys(this.getItems());
-
-		for (let i = 0; i < items.length; i++) {
-			if (typeof value === 'function') {
-				if ((value as (item: T, key: number | string) => boolean)(items[i] as T, keys[i])) {
-					return keys[i];
-				}
-			} else {
-				// biome-ignore lint/suspicious/noDoubleEquals: Laravel loose comparison
-				const match = strict ? items[i] === value : items[i] == value;
-				if (match) return keys[i];
-			}
-		}
-
-		return false;
+		const { position, keys } = searchPosition(this, value, strict);
+		return position === -1 ? false : keys[position];
 	},
 };
 
-/**
- * The `value` method retrieves a given value from the first element of the collection.
- *
- * @param key - Property key to retrieve
- * @param defaultValue - Default value if not found
- * @returns The value at the key from the first item
- *
- * @example
- * collect([
- *   { name: 'Taylor', role: 'Developer' },
- *   { name: 'Abigail', role: 'Designer' },
- * ])
- *   .value('name')
- * // → 'Taylor'
- *
- * @example With default:
- * collect([])
- *     .value('name', 'Unknown')
- * // → 'Unknown'
- *
- * @see {@link pluck} - Get values from all items
- * @see {@link first} - Get first item
- *
- * @category Finding
- */
 export const valueMethod: MethodDefinition<'value'> = {
 	name: 'value',
 	chainable: false,

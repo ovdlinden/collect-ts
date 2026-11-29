@@ -11,32 +11,6 @@ function collectableToRecord<T>(items: Record<string, T> | CoreCollection<T, Col
 	return items as Record<string, T>;
 }
 
-/**
- * The `mergeRecursive` method merges the given array or collection recursively with
- * the original collection. If a string key in the given items matches a string key
- * in the original collection, then the values for these keys are merged together
- * into an array, and this is done recursively.
- *
- * @param items - Object or collection to merge recursively
- * @returns New collection with deeply merged values
- *
- * @example Deep merge of settings:
- * collect({ user: { name: 'Alice', settings: { theme: 'dark' } } })
- *     .mergeRecursive({ user: { settings: { language: 'en' } } })
- *     .all()
- * // → { user: { name: 'Alice', settings: { theme: 'dark', language: 'en' } } }
- *
- * @example Merging nested objects:
- * collect({ a: { b: 1 } })
- *     .mergeRecursive({ a: { c: 2 } })
- *     .all()
- * // → { a: { b: 1, c: 2 } }
- *
- * @see {@link merge} - Shallow merge (overwrites nested objects)
- * @see {@link replaceRecursive} - Similar but overwrites instead of merging arrays
- *
- * @category Combining
- */
 export const mergeRecursiveMethod: MethodDefinition<'mergeRecursive'> = {
 	name: 'mergeRecursive',
 	chainable: true,

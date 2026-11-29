@@ -11,33 +11,6 @@ function arrayableToArray<T>(value: Arrayable<T>): T[] {
 	return value.toArray() as T[];
 }
 
-/**
- * The `crossJoin` method cross joins the collection's values among the given
- * arrays or collections, returning a Cartesian product with all possible permutations.
- *
- * @param lists - Arrays or collections to cross join with
- * @returns Collection of arrays representing all combinations
- *
- * @example Two-way cross join:
- * collect(['S', 'M', 'L'])
- *     .crossJoin(['red', 'blue'])
- *     .all()
- * // → [
- * //   ['S', 'red'], ['S', 'blue'],
- * //   ['M', 'red'], ['M', 'blue'],
- * //   ['L', 'red'], ['L', 'blue']
- * // ]
- *
- * @example Three-way cross join:
- * collect([1, 2])
- *     .crossJoin(['a', 'b'], [true, false])
- *     .all()
- * // → [[1, 'a', true], [1, 'a', false], [1, 'b', true], ...]
- *
- * @see {@link zip} - Pair by index instead of creating all combinations
- *
- * @category Combining
- */
 export const crossJoinMethod: MethodDefinition<'crossJoin'> = {
 	name: 'crossJoin',
 	chainable: true,
@@ -66,22 +39,6 @@ export const crossJoinMethod: MethodDefinition<'crossJoin'> = {
 	},
 };
 
-/**
- * The `multiply` method creates multiple copies of all items in the collection.
- *
- * @param multiplier - Number of times to repeat
- * @returns New collection with repeated items
- *
- * @example
- * collect([1, 2])
- *     .multiply(3)
- *     .all()
- * // → [1, 2, 1, 2, 1, 2]
- *
- * @see {@link pad} - Pad to a specific size
- *
- * @category Transforming
- */
 export const multiplyMethod: MethodDefinition<'multiply'> = {
 	name: 'multiply',
 	chainable: true,

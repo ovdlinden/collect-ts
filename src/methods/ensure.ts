@@ -5,40 +5,6 @@
 import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 import { UnexpectedValueException } from '#exceptions';
 
-/**
- * The `ensure` method may be used to verify that all elements of a collection
- * are of a given type or list of types. Otherwise, an exception will be thrown.
- *
- * @param types - Type or array of types to check against
- * @returns The collection (for chaining)
- * @throws UnexpectedValueException if any item doesn't match
- *
- * @example With primitive type:
- * collect([1, 2, 3])
- *     .ensure('number')
- *     .all()
- * // → [1, 2, 3]
- *
- * @example With class:
- * class User {}
- * collect([new User(), new User()])
- *     .ensure(User)
- *     .all()
- * // → [User, User]
- *
- * @example Multiple types:
- * collect([1, 'hello', 2])
- *     .ensure(['number', 'string'])
- *     .all()
- * // → [1, 'hello', 2]
- *
- * @example Throws on mismatch:
- * collect([1, 'hello'])
- *     .ensure('number')
- * // throws UnexpectedValueException
- *
- * @category Checking
- */
 export const ensureMethod: MethodDefinition<'ensure'> = {
 	name: 'ensure',
 	chainable: true,

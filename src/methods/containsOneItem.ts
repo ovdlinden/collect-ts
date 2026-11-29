@@ -5,31 +5,6 @@
 import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 import { dataGet } from '#core/utils.ts';
 
-/**
- * The `containsOneItem` method returns `true` if the collection contains exactly one item.
- *
- * @returns True if collection has exactly one item
- *
- * @example
- * collect([1])
- *     .containsOneItem()
- * // → true
- *
- * @example Multiple items:
- * collect([1, 2])
- *     .containsOneItem()
- * // → false
- *
- * @example Empty:
- * collect([])
- *     .containsOneItem()
- * // → false
- *
- * @see {@link count} - Get number of items
- * @see {@link isEmpty} - Check if empty
- *
- * @category Checking
- */
 export const containsOneItemMethod: MethodDefinition<'containsOneItem'> = {
 	name: 'containsOneItem',
 	chainable: false,
@@ -58,34 +33,6 @@ export const containsOneItemMethod: MethodDefinition<'containsOneItem'> = {
 	},
 };
 
-/**
- * The `containsStrict` method determines if the collection contains a given item
- * using strict comparison (`===`).
- *
- * @param key - Key to check, or value if only one argument
- * @param value - Value to check for
- * @returns True if the item exists with strict equality
- *
- * @example
- * collect([1, 2, 3])
- *     .containsStrict(2)
- * // → true
- *
- * @example Strict comparison:
- * collect([1, 2, 3])
- *     .containsStrict('2')
- * // → false (strict: 2 !== '2')
- *
- * @example With key/value:
- * collect([{ id: 1 }, { id: 2 }])
- *     .containsStrict('id', 1)
- * // → true
- *
- * @see {@link contains} - Loose equality
- * @see {@link doesntContain} - Negation
- *
- * @category Checking
- */
 export const containsStrictMethod: MethodDefinition<'containsStrict'> = {
 	name: 'containsStrict',
 	chainable: false,
@@ -158,34 +105,6 @@ export const containsStrictMethod: MethodDefinition<'containsStrict'> = {
 	},
 };
 
-/**
- * The `doesntContain` method determines if the collection does not contain a given item.
- * This is the inverse of {@link contains}.
- *
- * @param key - Key to check, or value/callback
- * @param value - Value to check for
- * @returns True if the item does NOT exist
- *
- * @example
- * collect([1, 2, 3])
- *     .doesntContain(4)
- * // → true
- *
- * @example Item exists:
- * collect([1, 2, 3])
- *     .doesntContain(2)
- * // → false
- *
- * @example With key/value:
- * collect([{ id: 1 }, { id: 2 }])
- *     .doesntContain('id', 3)
- * // → true
- *
- * @see {@link contains} - Check if item exists
- * @see {@link containsStrict} - Strict equality check
- *
- * @category Checking
- */
 export const doesntContainMethod: MethodDefinition<'doesntContain'> = {
 	name: 'doesntContain',
 	chainable: false,

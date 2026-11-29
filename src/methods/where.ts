@@ -91,40 +91,6 @@ export function filterKeepingKeys<T, CK extends CollectionKind>(
 	) as CoreCollection<T, CK>;
 }
 
-/**
- * The `whereStrict` method filters the collection by a given key/value pair using strict
- * comparison (`===`). Unlike `where`, this method distinguishes between values like `1` and `'1'`.
- *
- * @param key - Property key to check
- * @param value - Value to match with strict equality
- * @returns New collection with matching items
- *
- * @example
- * collect([
- *   { name: 'Jim', age: 27 },
- *   { name: 'Anna', age: '27' },
- *   { name: 'Mark', age: 27 },
- * ])
- *   .whereStrict('age', 27)
- *   .pluck('name')
- *   .all()
- * // → ['Jim', 'Mark']
- *
- * @example Distinguish between null and undefined:
- * collect([
- *   { id: 1, value: null },
- *   { id: 2, value: undefined },
- *   { id: 3, value: 0 },
- * ])
- *   .whereStrict('value', null)
- *   .all()
- * // → [{ id: 1, value: null }]
- *
- * @see {@link where} - Loose equality comparison
- * @see {@link whereIn} - Match against array of values
- *
- * @category Filtering
- */
 export const whereStrictMethod: MethodDefinition<'whereStrict'> = {
 	name: 'whereStrict',
 	chainable: true,

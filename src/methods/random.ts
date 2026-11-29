@@ -4,27 +4,6 @@
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
-/**
- * The `random` method returns a random item from the collection.
- *
- * @param count - Optional number of random items to return
- * @returns Random item(s), or undefined if empty
- *
- * @example
- * collect([1, 2, 3, 4, 5])
- *     .random()
- * // → 3 (random)
- *
- * @example Multiple random items:
- * collect([1, 2, 3, 4, 5])
- *     .random(2)
- * // → [2, 5] (random pair)
- *
- * @see {@link shuffle} - Randomize entire collection
- * @see {@link first} - Get first item
- *
- * @category Finding
- */
 export const randomMethod: MethodDefinition<'random'> = {
 	name: 'random',
 	chainable: false,
@@ -77,30 +56,6 @@ export const randomMethod: MethodDefinition<'random'> = {
 	},
 };
 
-/**
- * The `nth` method returns every n-th element of the collection.
- *
- * @param step - Take every nth item
- * @param offset - Starting offset
- * @returns New collection with every nth item
- *
- * @example
- * collect([1, 2, 3, 4, 5, 6])
- *     .nth(2)
- *     .all()
- * // → [1, 3, 5]
- *
- * @example With offset:
- * collect([1, 2, 3, 4, 5, 6])
- *     .nth(2, 1)
- *     .all()
- * // → [2, 4, 6]
- *
- * @see {@link filter} - Filter with custom callback
- * @see {@link take} - Take first n items
- *
- * @category Finding
- */
 export const nthMethod: MethodDefinition<'nth'> = {
 	name: 'nth',
 	chainable: true,

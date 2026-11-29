@@ -5,30 +5,6 @@
 import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 import { filterKeepingKeys } from './where.ts';
 
-/**
- * The `intersect` method removes any values from the original collection that are not
- * present in the given array or collection.
- *
- * @param values - Array or collection to intersect with
- * @returns New collection with only values present in both
- *
- * @example
- * collect([1, 2, 3, 4, 5])
- *     .intersect([2, 4, 6])
- *     .all()
- * // → [2, 4]
- *
- * @example With strings:
- * collect(['a', 'b', 'c'])
- *     .intersect(['b', 'c', 'd'])
- *     .all()
- * // → ['b', 'c']
- *
- * @see {@link intersectByKeys} - Intersect by keys
- * @see {@link diff} - Get values NOT in the other collection
- *
- * @category Combining
- */
 export const intersectMethod: MethodDefinition<'intersect'> = {
 	name: 'intersect',
 	chainable: true,
@@ -53,24 +29,6 @@ export const intersectMethod: MethodDefinition<'intersect'> = {
 	},
 };
 
-/**
- * The `intersectByKeys` method removes any keys from the original collection that are
- * not present in the given array or collection.
- *
- * @param values - Object or collection to intersect keys with
- * @returns New collection with only key/value pairs whose keys are in both
- *
- * @example
- * collect({ a: 1, b: 2, c: 3 })
- *     .intersectByKeys({ a: 10, c: 30, d: 40 })
- *     .all()
- * // → { a: 1, c: 3 }
- *
- * @see {@link intersect} - Intersect by values
- * @see {@link diffKeys} - Get keys NOT in the other collection
- *
- * @category Combining
- */
 export const intersectByKeysMethod: MethodDefinition<'intersectByKeys'> = {
 	name: 'intersectByKeys',
 	chainable: true,
@@ -124,27 +82,6 @@ function collectableToRecord<T>(
 	return items as Record<string, T>;
 }
 
-/**
- * The `intersectUsing` method removes values not present in the given array or collection,
- * using a callback for comparison. The callback should return 0 when two values are
- * considered equal.
- *
- * @param items - Array or collection to intersect with
- * @param callback - Comparison function returning 0 for equal values
- * @returns New collection containing only items that match via the callback
- *
- * @example Case-insensitive intersection:
- * collect(['Apple', 'Banana', 'Cherry'])
- *     .intersectUsing(['apple', 'cherry'], (a, b) =>
- *         a.toLowerCase().localeCompare(b.toLowerCase())
- *     )
- *     .all()
- * // → ['Apple', 'Cherry']
- *
- * @see {@link intersect} - Intersect using default equality
- *
- * @category Combining
- */
 export const intersectUsingMethod: MethodDefinition<'intersectUsing'> = {
 	name: 'intersectUsing',
 	chainable: true,
@@ -158,26 +95,6 @@ export const intersectUsingMethod: MethodDefinition<'intersectUsing'> = {
 	},
 };
 
-/**
- * The `intersectAssoc` method compares the collection against another array or collection,
- * returning key/value pairs that are present in both. Unlike `intersect`, this method
- * considers both keys and values when determining matches.
- *
- * @param items - Object or collection to intersect with
- * @returns New collection containing items with matching key/value pairs
- *
- * @example Find matching key-value pairs:
- * collect({ name: 'Alice', age: 30, city: 'NYC' })
- *     .intersectAssoc({ name: 'Alice', age: 25, city: 'NYC' })
- *     .all()
- * // → { name: 'Alice', city: 'NYC' }
- *
- * @see {@link intersect} - Intersect by values only
- * @see {@link intersectByKeys} - Intersect by keys only
- * @see {@link intersectAssocUsing} - Intersect with a custom key callback
- *
- * @category Combining
- */
 export const intersectAssocMethod: MethodDefinition<'intersectAssoc'> = {
 	name: 'intersectAssoc',
 	chainable: true,
@@ -198,27 +115,6 @@ export const intersectAssocMethod: MethodDefinition<'intersectAssoc'> = {
 	},
 };
 
-/**
- * The `intersectAssocUsing` method compares the collection against another array or collection
- * based on both keys and values, using a callback for key comparison. The callback should
- * return 0 when two keys are considered equal.
- *
- * @param items - Object or collection to intersect with
- * @param callback - Comparison function returning 0 for equal keys
- * @returns New collection containing items with matching key/value pairs via the callback
- *
- * @example Case-insensitive key matching:
- * collect({ Name: 'Alice', AGE: 30 })
- *     .intersectAssocUsing({ name: 'Alice', age: 30 }, (a, b) =>
- *         a.toLowerCase().localeCompare(b.toLowerCase())
- *     )
- *     .all()
- * // → { Name: 'Alice', AGE: 30 }
- *
- * @see {@link intersectAssoc} - Intersect using default key equality
- *
- * @category Combining
- */
 export const intersectAssocUsingMethod: MethodDefinition<'intersectAssocUsing'> = {
 	name: 'intersectAssocUsing',
 	chainable: true,

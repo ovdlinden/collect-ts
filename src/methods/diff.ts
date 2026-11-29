@@ -5,32 +5,6 @@
 import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 import { filterKeepingKeys } from './where.ts';
 
-/**
- * The `diff` method compares the collection against another array or collection
- * based on its values. This method returns the values in the original collection
- * that are not present in the given collection.
- *
- * @param values - Array or collection to compare against
- * @returns New collection with values not in the given collection
- *
- * @example
- * collect([1, 2, 3, 4, 5])
- *     .diff([2, 4, 6])
- *     .all()
- * // → [1, 3, 5]
- *
- * @example With strings:
- * collect(['a', 'b', 'c'])
- *     .diff(['b', 'd'])
- *     .all()
- * // → ['a', 'c']
- *
- * @see {@link diffKeys} - Compare by keys
- * @see {@link diffAssoc} - Compare by key and value
- * @see {@link intersect} - Get values present in both
- *
- * @category Combining
- */
 export const diffMethod: MethodDefinition<'diff'> = {
 	name: 'diff',
 	chainable: true,
@@ -55,25 +29,6 @@ export const diffMethod: MethodDefinition<'diff'> = {
 	},
 };
 
-/**
- * The `diffKeys` method compares the collection against another array or collection
- * based on its keys. This method returns the key/value pairs in the original collection
- * that are not present in the given collection.
- *
- * @param values - Object or collection to compare keys against
- * @returns New collection with key/value pairs whose keys are not in the given collection
- *
- * @example
- * collect({ a: 1, b: 2, c: 3 })
- *     .diffKeys({ a: 10, c: 30, d: 40 })
- *     .all()
- * // → { b: 2 }
- *
- * @see {@link diff} - Compare by values
- * @see {@link diffAssoc} - Compare by key and value
- *
- * @category Combining
- */
 export const diffKeysMethod: MethodDefinition<'diffKeys'> = {
 	name: 'diffKeys',
 	chainable: true,
@@ -99,25 +54,6 @@ export const diffKeysMethod: MethodDefinition<'diffKeys'> = {
 	},
 };
 
-/**
- * The `diffAssoc` method compares the collection against another array or collection
- * based on its keys and values. This method returns the key/value pairs in the original
- * collection that are not present in the given collection.
- *
- * @param values - Object or collection to compare against
- * @returns New collection with key/value pairs not in the given collection
- *
- * @example
- * collect({ a: 1, b: 2, c: 3 })
- *     .diffAssoc({ a: 1, b: 20, d: 4 })
- *     .all()
- * // → { b: 2, c: 3 }
- *
- * @see {@link diff} - Compare by values only
- * @see {@link diffKeys} - Compare by keys only
- *
- * @category Combining
- */
 export const diffAssocMethod: MethodDefinition<'diffAssoc'> = {
 	name: 'diffAssoc',
 	chainable: true,
@@ -159,27 +95,6 @@ function collectableToRecord<T>(items: Record<string, T> | CoreCollection<T, Col
 	return items as Record<string, T>;
 }
 
-/**
- * The `diffUsing` method compares the collection against another array or collection
- * using a callback for comparison. The callback should return 0 when two values are
- * considered equal.
- *
- * @param items - Array or collection to compare against
- * @param callback - Comparison function returning 0 for equal values
- * @returns New collection with values not matching via the callback
- *
- * @example Case-insensitive diff:
- * collect(['Apple', 'Banana', 'Cherry'])
- *     .diffUsing(['apple', 'cherry'], (a, b) =>
- *         a.toLowerCase().localeCompare(b.toLowerCase())
- *     )
- *     .all()
- * // → ['Banana']
- *
- * @see {@link diff} - Compare using default equality
- *
- * @category Combining
- */
 export const diffUsingMethod: MethodDefinition<'diffUsing'> = {
 	name: 'diffUsing',
 	chainable: true,
@@ -193,27 +108,6 @@ export const diffUsingMethod: MethodDefinition<'diffUsing'> = {
 	},
 };
 
-/**
- * The `diffKeysUsing` method compares the collection against another array or collection
- * based on its keys using a callback. The callback should return 0 when two keys are
- * considered equal.
- *
- * @param items - Object or collection to compare keys against
- * @param callback - Comparison function returning 0 for equal keys
- * @returns New collection containing items whose keys don't match via the callback
- *
- * @example Case-insensitive key comparison:
- * collect({ Name: 'Alice', AGE: 30 })
- *     .diffKeysUsing({ name: '', age: 0 }, (a, b) =>
- *         a.toLowerCase().localeCompare(b.toLowerCase())
- *     )
- *     .all()
- * // → {} (all keys match case-insensitively)
- *
- * @see {@link diffKeys} - Compare keys using default equality
- *
- * @category Combining
- */
 export const diffKeysUsingMethod: MethodDefinition<'diffKeysUsing'> = {
 	name: 'diffKeysUsing',
 	chainable: true,
@@ -239,28 +133,6 @@ export const diffKeysUsingMethod: MethodDefinition<'diffKeysUsing'> = {
 	},
 };
 
-/**
- * The `diffAssocUsing` method compares the collection against another array or collection
- * based on its keys and values, using a callback for key comparison. The callback should
- * return 0 when two keys are considered equal.
- *
- * @param items - Object or collection to compare against
- * @param callback - Comparison function returning 0 for equal keys
- * @returns New collection containing items whose key/value pairs don't match
- *
- * @example Case-insensitive key comparison:
- * collect({ Name: 'Alice', Age: 30 })
- *     .diffAssocUsing({ name: 'Alice', age: 25 }, (a, b) =>
- *         a.toLowerCase().localeCompare(b.toLowerCase())
- *     )
- *     .all()
- * // → { Age: 30 } (Name matches, Age differs in value)
- *
- * @see {@link diffAssoc} - Compare using default key equality
- * @see {@link diffUsing} - Compare values with a custom callback
- *
- * @category Combining
- */
 export const diffAssocUsingMethod: MethodDefinition<'diffAssocUsing'> = {
 	name: 'diffAssocUsing',
 	chainable: true,

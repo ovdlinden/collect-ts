@@ -28,21 +28,6 @@ export function countBy<T>(items: readonly T[], key: keyof T | ((item: T) => str
 	return result;
 }
 
-/**
- * The `count` method returns the total number of items in the collection.
- *
- * @returns Number of items
- *
- * @example
- * collect([1, 2, 3, 4, 5])
- *     .count()
- * // → 5
- *
- * @see {@link countBy} - Count grouped by key
- * @see {@link isEmpty} - Check if empty
- *
- * @category Aggregating
- */
 export const countMethod: MethodDefinition<'count'> = {
 	name: 'count',
 	chainable: false,

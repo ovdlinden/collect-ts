@@ -381,7 +381,21 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	// === Terminal Methods (always available) ===
 
 	/**
-	 * Return the underlying array or object represented by the collection.
+	 * The `all` method returns the underlying array or object represented by the collection:
+	 *
+	 * @returns The underlying items as an array or object
+	 *
+	 * @example
+	 * collect([1, 2, 3])
+	 *     .all()
+	 * // → [1, 2, 3]
+	 *
+	 * @example
+	 * collect({ name: 'Taylor', role: 'Developer' })
+	 *     .all()
+	 * // → { name: 'Taylor', role: 'Developer' }
+	 *
+	 * @category Finding
 	 */
 	all(): CK extends 'array' ? T[] : Record<string, T> {
 		if (this.#ops.length > 0 && this.#arrayItems) {
@@ -398,7 +412,24 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	}
 
 	/**
-	 * Return the collection as a plain array.
+	 * The `toArray` method converts the collection into a plain array or object.
+	 * - For sequential arrays, returns a plain array
+	 * - For associative collections, preserves keys as an object
+	 * - Recursively converts nested Collections
+	 *
+	 * @returns Plain array or object of values
+	 *
+	 * @example
+	 * collect([1, 2, 3])
+	 *     .toArray()
+	 * // → [1, 2, 3]
+	 *
+	 * @example
+	 * collect({ a: 1, b: 2, c: 3 })
+	 *     .toArray()
+	 * // → { a: 1, b: 2, c: 3 }
+	 *
+	 * @category Finding
 	 */
 	toArray(): T[] {
 		if (this.#ops.length > 0 && this.#arrayItems) {
@@ -412,7 +443,19 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	}
 
 	/**
-	 * Return the total number of items in the collection.
+	 * The `count` method returns the total number of items in the collection.
+	 *
+	 * @returns Number of items
+	 *
+	 * @example
+	 * collect([1, 2, 3, 4, 5])
+	 *     .count()
+	 * // → 5
+	 *
+	 * @see {@link countBy} - Count grouped by key
+	 * @see {@link isEmpty} - Check if empty
+	 *
+	 * @category Aggregating
 	 */
 	count(): number {
 		if (this.#ops.length > 0 && this.#arrayItems) {
@@ -426,14 +469,55 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	}
 
 	/**
-	 * Determine if the collection is empty.
+	 * The `isEmpty` method returns `true` if the collection is empty; otherwise, `false` is returned.
+	 *
+	 * @returns True if collection has no items
+	 *
+	 * @example
+	 * collect([])
+	 *     .isEmpty()
+	 * // → true
+	 *
+	 * @example Non-empty:
+	 * collect([1, 2, 3])
+	 *     .isEmpty()
+	 * // → false
+	 *
+	 * @example With objects:
+	 * collect({})
+	 *     .isEmpty()
+	 * // → true
+	 *
+	 * @see {@link isNotEmpty} - Inverse check
+	 * @see {@link count} - Get number of items
+	 * @see {@link whenEmpty} - Execute callback when empty
+	 *
+	 * @category Checking
 	 */
 	isEmpty(): boolean {
 		return this.count() === 0;
 	}
 
 	/**
-	 * Determine if the collection is not empty.
+	 * The `isNotEmpty` method returns `true` if the collection is not empty; otherwise, `false` is returned.
+	 *
+	 * @returns True if collection has items
+	 *
+	 * @example
+	 * collect([1, 2, 3])
+	 *     .isNotEmpty()
+	 * // → true
+	 *
+	 * @example Empty:
+	 * collect([])
+	 *     .isNotEmpty()
+	 * // → false
+	 *
+	 * @see {@link isEmpty} - Inverse check
+	 * @see {@link count} - Get number of items
+	 * @see {@link whenNotEmpty} - Execute callback when not empty
+	 *
+	 * @category Checking
 	 */
 	isNotEmpty(): boolean {
 		return this.count() > 0;
@@ -456,7 +540,24 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	}
 
 	/**
-	 * Convert to JSON string.
+	 * The `toJson` method converts the collection into a JSON serialized string.
+	 *
+	 * @returns JSON string representation
+	 *
+	 * @example
+	 * collect({ name: 'Taylor', age: 25 })
+	 *     .toJson()
+	 * // → '{"name":"Taylor","age":25}'
+	 *
+	 * @example With array:
+	 * collect([1, 2, 3])
+	 *     .toJson()
+	 * // → '[1,2,3]'
+	 *
+	 * @see {@link toPrettyJson} - Format with indentation
+	 * @see {@link all} - Get raw items
+	 *
+	 * @category Finding
 	 */
 	toJson(spaces?: number): string {
 		return JSON.stringify(this.all(), null, spaces);

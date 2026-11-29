@@ -6,25 +6,6 @@ import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 import { filterKeepingKeys } from './where.ts';
 import { filterWhereIn } from './whereIn.ts';
 
-/**
- * The `whereInstanceOf` method filters the collection by a given class type,
- * keeping only items that are instances of the specified class.
- *
- * @param type - Constructor class to check against
- * @returns New collection containing only instances of the given type
- *
- * @example
- * class User {}
- * class Admin extends User {}
- * collect([new User(), new Admin(), { name: 'plain' }])
- *     .whereInstanceOf(User)
- *     .count()
- * // → 2 (User and Admin)
- *
- * @see {@link filter} - Filter with a custom callback
- *
- * @category Filtering
- */
 export const whereInstanceOfMethod: MethodDefinition<'whereInstanceOf'> = {
 	name: 'whereInstanceOf',
 	chainable: true,
@@ -36,27 +17,6 @@ export const whereInstanceOfMethod: MethodDefinition<'whereInstanceOf'> = {
 	},
 };
 
-/**
- * The `whereInStrict` method filters the collection using strict comparison.
- *
- * @param key - Property key to check
- * @param values - Array of values to match
- * @returns New collection with matching items
- *
- * @example
- * collect([
- *   { id: 1, value: '1' },
- *   { id: 2, value: 1 },
- * ])
- *   .whereInStrict('value', [1])
- *   .all()
- * // → [{ id: 2, value: 1 }]
- *
- * @see {@link whereIn} - Loose comparison
- * @see {@link whereNotInStrict} - Inverse
- *
- * @category Filtering
- */
 export const whereInStrictMethod: MethodDefinition<'whereInStrict'> = {
 	name: 'whereInStrict',
 	chainable: true,
@@ -65,27 +25,6 @@ export const whereInStrictMethod: MethodDefinition<'whereInStrict'> = {
 	},
 };
 
-/**
- * The `whereNotInStrict` method filters the collection using strict comparison.
- *
- * @param key - Property key to check
- * @param values - Array of values to exclude
- * @returns New collection with non-matching items
- *
- * @example
- * collect([
- *   { id: 1, value: '1' },
- *   { id: 2, value: 1 },
- * ])
- *   .whereNotInStrict('value', [1])
- *   .all()
- * // → [{ id: 1, value: '1' }]
- *
- * @see {@link whereNotIn} - Loose comparison
- * @see {@link whereInStrict} - Inverse
- *
- * @category Filtering
- */
 export const whereNotInStrictMethod: MethodDefinition<'whereNotInStrict'> = {
 	name: 'whereNotInStrict',
 	chainable: true,

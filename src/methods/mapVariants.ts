@@ -4,28 +4,6 @@
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
-/**
- * The `mapToDictionary` method runs the given callback over each item and groups
- * the returned values by their keys.
- *
- * @param callback - Function returning a [groupKey, value] tuple for each item
- * @returns Collection of arrays grouped by the returned keys
- *
- * @example
- * collect([
- *   { name: 'John', department: 'Sales' },
- *   { name: 'Jane', department: 'Sales' },
- *   { name: 'Bob', department: 'Marketing' },
- * ])
- *   .mapToDictionary(emp => [emp.department, emp.name])
- *   .all()
- * // → { Sales: ['John', 'Jane'], Marketing: ['Bob'] }
- *
- * @see {@link mapToGroups} - Similar but returns nested Collections
- * @see {@link groupBy} - Group by key without value transformation
- *
- * @category Transforming
- */
 export const mapToDictionaryMethod: MethodDefinition<'mapToDictionary'> = {
 	name: 'mapToDictionary',
 	chainable: true,
@@ -58,27 +36,6 @@ export const mapToDictionaryMethod: MethodDefinition<'mapToDictionary'> = {
 	},
 };
 
-/**
- * The `mapToGroups` method groups the collection's items by the given callback.
- * The callback returns a [key, value] tuple that determines the grouping.
- *
- * @param callback - Function returning a [groupKey, value] tuple for each item
- * @returns Collection of Collections grouped by the returned keys
- *
- * @example
- * collect([
- *   { name: 'John', department: 'Sales' },
- *   { name: 'Jane', department: 'Sales' },
- *   { name: 'Bob', department: 'Marketing' },
- * ])
- *   .mapToGroups(emp => [emp.department, emp.name])
- * // → { Sales: Collection(['John', 'Jane']), Marketing: Collection(['Bob']) }
- *
- * @see {@link mapToDictionary} - Similar but returns plain arrays
- * @see {@link groupBy} - Group by key without value transformation
- *
- * @category Transforming
- */
 export const mapToGroupsMethod: MethodDefinition<'mapToGroups'> = {
 	name: 'mapToGroups',
 	chainable: true,

@@ -9,39 +9,6 @@ function useAsCallable<T>(value: unknown): value is (value: T, key: string | num
 	return typeof value === 'function';
 }
 
-/**
- * The `hasMany` method determines if multiple items exist in the collection
- * that match the given criteria.
- *
- * @param keyOrCallback - Property key or callback to filter items
- * @param operator - Comparison operator when using key/operator/value syntax
- * @param value - Value to compare against
- * @returns True if more than one item matches
- *
- * @example
- * collect([1, 2, 3, 4, 5])
- *     .hasMany()
- * // → true
- *
- * @example With callback:
- * collect([1, 2, 3, 4, 5])
- *     .hasMany(n => n > 3)
- * // → true (4 and 5)
- *
- * @example With key/value:
- * collect([
- *   { role: 'admin' },
- *   { role: 'user' },
- *   { role: 'user' },
- * ])
- *   .hasMany('role', 'user')
- * // → true
- *
- * @see {@link hasSole} - Check for exactly one
- * @see {@link count} - Get exact count
- *
- * @category Checking
- */
 export const hasManyMethod: MethodDefinition<'hasMany'> = {
 	name: 'hasMany',
 	chainable: false,
@@ -87,39 +54,6 @@ export const hasManyMethod: MethodDefinition<'hasMany'> = {
 	},
 };
 
-/**
- * The `hasSole` method determines if exactly one item exists in the collection
- * that matches the given criteria.
- *
- * @param keyOrCallback - Property key or callback to filter items
- * @param operator - Comparison operator when using key/operator/value syntax
- * @param value - Value to compare against
- * @returns True if exactly one item matches
- *
- * @example
- * collect([1])
- *     .hasSole()
- * // → true
- *
- * @example With callback:
- * collect([1, 2, 3, 4, 5])
- *     .hasSole(n => n > 4)
- * // → true (only 5)
- *
- * @example With key/value:
- * collect([
- *   { role: 'admin' },
- *   { role: 'user' },
- *   { role: 'user' },
- * ])
- *   .hasSole('role', 'admin')
- * // → true
- *
- * @see {@link sole} - Get the sole item (throws if not exactly one)
- * @see {@link hasMany} - Check for more than one
- *
- * @category Checking
- */
 export const hasSoleMethod: MethodDefinition<'hasSole'> = {
 	name: 'hasSole',
 	chainable: false,

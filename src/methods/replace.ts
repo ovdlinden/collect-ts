@@ -11,31 +11,6 @@ function collectableToRecord<T>(items: Record<string, T> | CoreCollection<T, Col
 	return items as Record<string, T>;
 }
 
-/**
- * The `replace` method replaces items in the collection by key. Existing keys will be
- * overwritten with the new values. This is useful for merging settings or configurations
- * where you want to ensure certain keys are updated.
- *
- * @param items - Object or collection with replacement values
- * @returns New collection with replaced values
- *
- * @example Replace by numeric index:
- * collect(['a', 'b', 'c'])
- *     .replace({ 1: 'B', 2: 'C' })
- *     .all()
- * // → ['a', 'B', 'C']
- *
- * @example Replace object properties:
- * collect({ name: 'Alice', age: 30 })
- *     .replace({ age: 31 })
- *     .all()
- * // → { name: 'Alice', age: 31 }
- *
- * @see {@link merge} - Merge without replacing by numeric key
- * @see {@link replaceRecursive} - Replace nested objects recursively
- *
- * @category Combining
- */
 export const replaceMethod: MethodDefinition<'replace'> = {
 	name: 'replace',
 	chainable: true,
@@ -61,26 +36,6 @@ export const replaceMethod: MethodDefinition<'replace'> = {
 	},
 };
 
-/**
- * The `replaceRecursive` method works like `replace`, but it will recurse into
- * nested objects and apply the same replacement process to the inner values.
- *
- * @param items - Object or collection with replacement values
- * @returns New collection with recursively replaced values
- *
- * @example Recursive replacement:
- * collect({
- *     user: { name: 'Alice', settings: { theme: 'dark', lang: 'en' } }
- * }).replaceRecursive({
- *     user: { settings: { theme: 'light' } }
- * }).all()
- * // → { user: { name: 'Alice', settings: { theme: 'light', lang: 'en' } } }
- *
- * @see {@link replace} - Shallow replacement
- * @see {@link mergeRecursive} - Similar but merges arrays instead of replacing
- *
- * @category Combining
- */
 export const replaceRecursiveMethod: MethodDefinition<'replaceRecursive'> = {
 	name: 'replaceRecursive',
 	chainable: true,

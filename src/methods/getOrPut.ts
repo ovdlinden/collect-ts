@@ -6,29 +6,6 @@ import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 import { dataGet } from '#core/utils.ts';
 import { putItem } from './put.ts';
 
-/**
- * The `getOrPut` method retrieves the value for the given key. If the key does not
- * exist, the default value is stored in the collection and returned.
- *
- * @param key - Key to retrieve or set
- * @param value - Default value or callback to generate it
- * @returns The existing or newly set value
- *
- * @example
- * const collection = collect({ name: 'Taylor' })
- * collection.getOrPut('age', 25)
- * // → 25 (and collection now contains { name: 'Taylor', age: 25 })
- *
- * @example With callback:
- * const collection = collect({ name: 'Taylor' })
- * collection.getOrPut('timestamp', () => Date.now())
- * // → current timestamp (computed only if key doesn't exist)
- *
- * @see {@link get} - Get without setting default
- * @see {@link put} - Set value by key
- *
- * @category Finding
- */
 export const getOrPutMethod: MethodDefinition<'getOrPut'> = {
 	name: 'getOrPut',
 	chainable: false,
@@ -51,30 +28,6 @@ export const getOrPutMethod: MethodDefinition<'getOrPut'> = {
 	},
 };
 
-/**
- * The `select` method selects the given keys from the collection, similar to
- * an SQL SELECT statement.
- *
- * @param keys - Keys to select from each item
- * @returns Collection of partial objects
- *
- * @example
- * collect([
- *   { id: 1, name: 'Alice', email: 'alice@example.com', role: 'admin' },
- *   { id: 2, name: 'Bob', email: 'bob@example.com', role: 'user' },
- * ])
- *   .select(['name', 'email'])
- *   .all()
- * // → [
- * //   { name: 'Alice', email: 'alice@example.com' },
- * //   { name: 'Bob', email: 'bob@example.com' },
- * // ]
- *
- * @see {@link only} - Select keys from the collection itself
- * @see {@link pluck} - Extract single key values
- *
- * @category Transforming
- */
 export const selectMethod: MethodDefinition<'select'> = {
 	name: 'select',
 	chainable: true,

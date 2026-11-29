@@ -4,23 +4,6 @@
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
-/**
- * The `all` method returns the underlying array or object represented by the collection:
- *
- * @returns The underlying items as an array or object
- *
- * @example
- * collect([1, 2, 3])
- *     .all()
- * // → [1, 2, 3]
- *
- * @example
- * collect({ name: 'Taylor', role: 'Developer' })
- *     .all()
- * // → { name: 'Taylor', role: 'Developer' }
- *
- * @category Finding
- */
 export const allMethod: MethodDefinition<'all'> = {
 	name: 'all',
 	chainable: false,
@@ -35,26 +18,6 @@ export const allMethod: MethodDefinition<'all'> = {
 	},
 };
 
-/**
- * The `toArray` method converts the collection into a plain array or object.
- * - For sequential arrays, returns a plain array
- * - For associative collections, preserves keys as an object
- * - Recursively converts nested Collections
- *
- * @returns Plain array or object of values
- *
- * @example
- * collect([1, 2, 3])
- *     .toArray()
- * // → [1, 2, 3]
- *
- * @example
- * collect({ a: 1, b: 2, c: 3 })
- *     .toArray()
- * // → { a: 1, b: 2, c: 3 }
- *
- * @category Finding
- */
 export const toArrayMethod: MethodDefinition<'toArray'> = {
 	name: 'toArray',
 	chainable: false,

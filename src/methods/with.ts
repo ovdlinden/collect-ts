@@ -90,27 +90,6 @@ export class WithCollection<T, U, CK extends CollectionKind = 'array'> {
 	}
 }
 
-/**
- * The `with` method pairs the collection with a related collection, creating a
- * WithCollection that allows ORM-style operations where each primary item can be
- * processed alongside filtered related items.
- *
- * @param related - Collection of related items
- * @returns WithCollection for chained operations
- *
- * @example Pair users with their orders:
- * const users = collect([{ id: 1, name: 'Alice' }]);
- * const orders = collect([{ userId: 1, total: 100 }]);
- * users.with(orders).map((user, related) => ({
- *   ...user,
- *   orderCount: related.count(),
- * }))
- *
- * @see {@link crossJoin} - Create cartesian product of two collections
- * @see {@link zip} - Pair items by index
- *
- * @category Combining
- */
 export const withMethod: MethodDefinition<'with'> = {
 	name: 'with',
 	chainable: false,

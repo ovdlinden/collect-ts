@@ -7,41 +7,6 @@ import { dataGet } from '#core/utils.ts';
 
 type ValueRetriever<T> = string | ((value: T, key: string | number) => number);
 
-/**
- * The `average` method returns the average value of a given key.
- * This is an alias for the {@link avg} method.
- *
- * @param keyOrCallback - Property key or callback returning number
- * @returns Average value, or null if collection is empty
- *
- * @example
- * collect([1, 2, 3, 4, 5])
- *     .average()
- * // → 3
- *
- * @example With a key:
- * collect([
- *   { name: 'Chair', price: 100 },
- *   { name: 'Desk', price: 200 },
- *   { name: 'Lamp', price: 50 },
- * ])
- *   .average('price')
- * // → 116.67 (rounded: 350 / 3)
- *
- * @example With a callback:
- * collect([
- *   { quantity: 2, price: 10 },
- *   { quantity: 3, price: 20 },
- * ])
- *   .average(item => item.quantity * item.price)
- * // → 40 ((20 + 60) / 2)
- *
- * @see {@link avg} - Primary method
- * @see {@link sum} - Sum all values
- * @see {@link median} - Get median value
- *
- * @category Aggregating
- */
 export const averageMethod: MethodDefinition<'average'> = {
 	name: 'average',
 	chainable: false,

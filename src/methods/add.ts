@@ -3,51 +3,17 @@
  */
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { pushMethod } from './put.ts';
 
-/**
- * The `add` method appends an item to the end of the collection.
- * This is an alias for {@link push}.
- *
- * @param item - Item to add
- * @returns This collection (mutated)
- *
- * @example
- * collect([1, 2, 3])
- *     .add(4)
- *     .all()
- * // → [1, 2, 3, 4]
- *
- * @see {@link push} - Add to end
- * @see {@link prepend} - Add to beginning
- * @see {@link put} - Set by key
- *
- * @category Transforming
- */
 export const addMethod: MethodDefinition<'add'> = {
 	name: 'add',
 	chainable: true,
 	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>, item: T): CoreCollection<T, CK> {
-		return (this as unknown as { push: (...items: T[]) => CoreCollection<T, CK> }).push(item);
+		// Call push's implementation directly, so add works without push attached
+		return pushMethod.fn.call(this, item) as CoreCollection<T, CK>;
 	},
 };
 
-/**
- * The `unshift` method adds one or more items to the beginning of the collection.
- *
- * @param values - Items to prepend
- * @returns This collection (mutated)
- *
- * @example
- * collect([3, 4, 5])
- *     .unshift(1, 2)
- *     .all()
- * // → [1, 2, 3, 4, 5]
- *
- * @see {@link prepend} - Add single item to beginning
- * @see {@link push} - Add to end
- *
- * @category Transforming
- */
 export const unshiftMethod: MethodDefinition<'unshift'> = {
 	name: 'unshift',
 	chainable: true,

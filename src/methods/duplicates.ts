@@ -4,36 +4,9 @@
 
 import type { CollectionKind, CoreCollection, MethodDefinition, ValueRetriever } from '#core';
 import { valueRetriever } from '#core/utils.ts';
+import { containsStrictMethod } from './containsOneItem.ts';
 import { looseSet } from './unique.ts';
 
-/**
- * The `duplicates` method retrieves and returns duplicate values from the collection.
- *
- * @param callback - Property key or callback to determine uniqueness
- * @param strict - Use strict comparison (default: false)
- * @returns Collection of duplicate items
- *
- * @example
- * collect(['a', 'b', 'a', 'c', 'b'])
- *     .duplicates()
- *     .all()
- * // → { '2': 'a', '4': 'b' }
- *
- * @example With key:
- * collect([
- *   { email: 'alice@example.com', name: 'Alice' },
- *   { email: 'bob@example.com', name: 'Bob' },
- *   { email: 'alice@example.com', name: 'Alice 2' },
- * ])
- *   .duplicates('email')
- *   .all()
- * // → { '2': { email: 'alice@example.com', name: 'Alice 2' } }
- *
- * @see {@link duplicatesStrict} - Strict comparison
- * @see {@link unique} - Get unique items
- *
- * @category Filtering
- */
 export const duplicatesMethod: MethodDefinition<'duplicates'> = {
 	name: 'duplicates',
 	chainable: true,
@@ -60,24 +33,6 @@ export const duplicatesMethod: MethodDefinition<'duplicates'> = {
 	},
 };
 
-/**
- * The `doesntContainStrict` method determines if the collection does not contain
- * a given item using strict comparison.
- *
- * @param keyOrValue - Value to find or property key
- * @param value - Value to compare when using key
- * @returns True if item is not found
- *
- * @example
- * collect([1, 2, 3])
- *     .doesntContainStrict('1')
- * // → true (strict comparison: '1' !== 1)
- *
- * @see {@link doesntContain} - Loose comparison
- * @see {@link containsStrict} - Inverse check
- *
- * @category Checking
- */
 export const doesntContainStrictMethod: MethodDefinition<'doesntContainStrict'> = {
 	name: 'doesntContainStrict',
 	chainable: false,
@@ -86,7 +41,7 @@ export const doesntContainStrictMethod: MethodDefinition<'doesntContainStrict'> 
 		keyOrValue: T | string | ((value: T, key: string) => boolean),
 		value?: T,
 	): boolean {
-		const containsStrict = (this as unknown as { containsStrict: (k: unknown, v?: T) => boolean }).containsStrict;
-		return !containsStrict.call(this, keyOrValue, value);
+		// Call containsStrict's implementation directly, so this works without it attached
+		return !containsStrictMethod.fn.call(this, keyOrValue, value);
 	},
 };

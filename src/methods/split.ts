@@ -5,30 +5,6 @@
 import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 import { chunkCollection } from './chunk.ts';
 
-/**
- * The `split` method breaks a collection into the given number of groups,
- * distributing extra items across earlier groups to balance sizes.
- *
- * @param numberOfGroups - Number of groups to create
- * @returns Collection of collections
- *
- * @example
- * collect([1, 2, 3, 4, 5])
- *     .split(3)
- *     .toArray()
- * // → [[1, 2], [3, 4], [5]]
- *
- * @example With even division:
- * collect([1, 2, 3, 4, 5, 6])
- *     .split(3)
- *     .toArray()
- * // → [[1, 2], [3, 4], [5, 6]]
- *
- * @see {@link splitIn} - Split with fewer groups allowed
- * @see {@link chunk} - Fixed-size chunks
- *
- * @category Grouping
- */
 export const splitMethod: MethodDefinition<'split'> = {
 	name: 'split',
 	chainable: true,
@@ -60,25 +36,6 @@ export const splitMethod: MethodDefinition<'split'> = {
 	},
 };
 
-/**
- * The `splitIn` method breaks a collection into the given number of groups,
- * filling non-terminal groups completely before allocating the remainder
- * to the final group.
- *
- * @param numberOfGroups - Number of groups to create
- * @returns Collection of collections
- *
- * @example
- * collect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
- *     .splitIn(3)
- *     .toArray()
- * // → [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10]]
- *
- * @see {@link split} - Balanced distribution
- * @see {@link chunk} - Fixed-size chunks
- *
- * @category Grouping
- */
 export const splitInMethod: MethodDefinition<'splitIn'> = {
 	name: 'splitIn',
 	chainable: true,

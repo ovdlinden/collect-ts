@@ -5,38 +5,6 @@
 import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 import { dataGet } from '#core/utils.ts';
 
-/**
- * The `median` method returns the median value of a given key.
- * The median is the middle value when all values are sorted in order.
- * For collections with an even number of items, it returns the average of the two middle values.
- *
- * @param key - Property key to extract values from (optional for numeric arrays)
- * @returns The median value, or null if the collection is empty
- *
- * @example
- * collect([1, 3, 3, 6, 7, 8, 9])
- *     .median()
- * // → 6
- *
- * @example With even count (average of middle two):
- * collect([1, 2, 3, 4])
- *     .median()
- * // → 2.5
- *
- * @example With a key:
- * collect([
- *   { score: 80 },
- *   { score: 90 },
- *   { score: 85 },
- * ])
- *   .median('score')
- * // → 85
- *
- * @see {@link avg} - Get the mean (average)
- * @see {@link mode} - Get most frequent value
- *
- * @category Aggregating
- */
 export const medianMethod: MethodDefinition<'median'> = {
 	name: 'median',
 	chainable: false,
@@ -67,39 +35,6 @@ export const medianMethod: MethodDefinition<'median'> = {
 	},
 };
 
-/**
- * The `mode` method returns the mode value of a given key.
- * The mode is the value that appears most often. If multiple values appear
- * with the same frequency, all of them are returned.
- *
- * @param key - Property key to extract values from (optional for numeric arrays)
- * @returns Array of mode values, or null if the collection is empty
- *
- * @example
- * collect([1, 2, 2, 3, 3, 3, 4])
- *     .mode()
- * // → [3]
- *
- * @example Multiple modes:
- * collect([1, 1, 2, 2, 3])
- *     .mode()
- * // → [1, 2]
- *
- * @example With a key:
- * collect([
- *   { size: 'S' },
- *   { size: 'M' },
- *   { size: 'M' },
- *   { size: 'L' },
- * ])
- *   .mode('size')
- * // → ['M']
- *
- * @see {@link median} - Get the middle value
- * @see {@link avg} - Get the mean (average)
- *
- * @category Aggregating
- */
 export const modeMethod: MethodDefinition<'mode'> = {
 	name: 'mode',
 	chainable: false,

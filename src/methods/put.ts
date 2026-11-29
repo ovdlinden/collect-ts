@@ -4,32 +4,6 @@
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
-/**
- * The `put` method sets the given key and value in the this.
- * This method modifies the collection in place.
- *
- * @param key - Key to set
- * @param value - Value to set
- * @returns The collection (for chaining)
- *
- * @example
- * collect({ name: 'Taylor' })
- *     .put('age', 25)
- *     .all()
- * // → { name: 'Taylor', age: 25 }
- *
- * @example Update existing key:
- * collect({ name: 'Taylor', age: 25 })
- *     .put('age', 26)
- *     .all()
- * // → { name: 'Taylor', age: 26 }
- *
- * @see {@link push} - Append to end of array
- * @see {@link prepend} - Add to beginning
- * @see {@link get} - Retrieve value by key
- *
- * @category Transforming
- */
 export const putMethod: MethodDefinition<'put'> = {
 	name: 'put',
 	chainable: true,
@@ -125,31 +99,6 @@ function listIndex(key: string | number): number | null {
 	return Number.isSafeInteger(index) && index >= 0 ? index : null;
 }
 
-/**
- * The `push` method appends an item to the end of the this.
- * This method modifies the collection in place.
- *
- * @param values - Values to append
- * @returns The collection (for chaining)
- *
- * @example
- * collect([1, 2, 3])
- *     .push(4)
- *     .all()
- * // → [1, 2, 3, 4]
- *
- * @example Multiple values:
- * collect([1, 2])
- *     .push(3, 4, 5)
- *     .all()
- * // → [1, 2, 3, 4, 5]
- *
- * @see {@link prepend} - Add to beginning
- * @see {@link put} - Set by key
- * @see {@link pop} - Remove from end
- *
- * @category Transforming
- */
 export const pushMethod: MethodDefinition<'push'> = {
 	name: 'push',
 	chainable: true,
@@ -159,31 +108,6 @@ export const pushMethod: MethodDefinition<'push'> = {
 	},
 };
 
-/**
- * The `prepend` method adds an item to the beginning of the this.
- * This method modifies the collection in place.
- *
- * @param value - Value to prepend
- * @param key - Optional key for the value (for associative collections)
- * @returns The collection (for chaining)
- *
- * @example
- * collect([2, 3, 4])
- *     .prepend(1)
- *     .all()
- * // → [1, 2, 3, 4]
- *
- * @example With key:
- * collect({ b: 2, c: 3 })
- *     .prepend(1, 'a')
- *     .all()
- * // → { a: 1, b: 2, c: 3 }
- *
- * @see {@link push} - Add to end
- * @see {@link shift} - Remove from beginning
- *
- * @category Transforming
- */
 export const prependMethod: MethodDefinition<'prepend'> = {
 	name: 'prepend',
 	chainable: true,

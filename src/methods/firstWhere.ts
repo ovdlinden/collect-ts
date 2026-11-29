@@ -6,37 +6,6 @@ import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 import { dataGet, operatorForWhere } from '#core/utils.ts';
 import { ItemNotFoundException, MultipleItemsFoundException } from '#exceptions';
 
-/**
- * The `firstWhere` method returns the first element in the collection with the
- * given key/value pair.
- *
- * @param key - Property key to check
- * @param operatorOrValue - Operator or value
- * @param value - Value (if operator provided)
- * @returns First matching item, or undefined
- *
- * @example
- * collect([
- *   { name: 'Taylor', age: 25 },
- *   { name: 'Abigail', age: 28 },
- *   { name: 'James', age: 25 },
- * ])
- *   .firstWhere('age', 25)
- * // → { name: 'Taylor', age: 25 }
- *
- * @example With operator:
- * collect([
- *   { name: 'Taylor', age: 25 },
- *   { name: 'Abigail', age: 28 },
- * ])
- *   .firstWhere('age', '>', 26)
- * // → { name: 'Abigail', age: 28 }
- *
- * @see {@link first} - Get first item with callback
- * @see {@link where} - Get all matching items
- *
- * @category Finding
- */
 export const firstWhereMethod: MethodDefinition<'firstWhere'> = {
 	name: 'firstWhere',
 	chainable: false,
@@ -109,34 +78,6 @@ export const firstWhereMethod: MethodDefinition<'firstWhere'> = {
 	},
 };
 
-/**
- * The `firstOrFail` method returns the first element in the collection, or throws
- * an exception if the collection is empty.
- *
- * @param callback - Optional predicate function
- * @returns First (matching) item
- * @throws ItemNotFoundException if no item found
- *
- * @example
- * collect([1, 2, 3])
- *     .firstOrFail()
- * // → 1
- *
- * @example With callback:
- * collect([1, 2, 3])
- *     .firstOrFail(n => n > 1)
- * // → 2
- *
- * @example Empty collection throws:
- * collect([])
- *     .firstOrFail()
- * // throws ItemNotFoundException
- *
- * @see {@link first} - Returns undefined instead of throwing
- * @see {@link sole} - Requires exactly one match
- *
- * @category Finding
- */
 export const firstOrFailMethod: MethodDefinition<'firstOrFail'> = {
 	name: 'firstOrFail',
 	chainable: false,
@@ -186,36 +127,6 @@ export const firstOrFailMethod: MethodDefinition<'firstOrFail'> = {
 	},
 };
 
-/**
- * The `sole` method returns the first element in the collection that passes
- * a given truth test, but only if exactly one element matches. If no elements
- * match or more than one element matches, an exception is thrown.
- *
- * @param callback - Optional predicate function
- * @returns The sole matching item
- * @throws ItemNotFoundException if no item found
- * @throws MultipleItemsFoundException if more than one found
- *
- * @example
- * collect([1, 2, 3])
- *     .sole(n => n === 2)
- * // → 2
- *
- * @example Throws on multiple matches:
- * collect([1, 2, 2, 3])
- *     .sole(n => n === 2)
- * // throws MultipleItemsFoundException
- *
- * @example With key/value:
- * collect([{ id: 1 }, { id: 2 }])
- *     .sole('id', 1)
- * // → { id: 1 }
- *
- * @see {@link first} - Get first without uniqueness check
- * @see {@link firstOrFail} - Get first, throw if empty
- *
- * @category Finding
- */
 export const soleMethod: MethodDefinition<'sole'> = {
 	name: 'sole',
 	chainable: false,

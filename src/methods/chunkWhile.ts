@@ -12,34 +12,6 @@ import {
 } from '#core';
 import { valueRetriever } from '#core/utils.ts';
 
-/**
- * The `chunkWhile` method breaks the collection into multiple, smaller collections
- * based on the evaluation of the given callback.
- *
- * @param callback - Function that returns true to continue the current chunk
- * @returns Collection of collections
- *
- * @example Group consecutive ascending numbers:
- * collect([1, 2, 3, 5, 6, 10])
- *     .chunkWhile((value, key, chunk) =>
- *         chunk.last() === value - 1
- *     )
- *     .toArray()
- * // → [[1, 2, 3], [5, 6], [10]]
- *
- * @example Group by first letter:
- * collect(['apple', 'apricot', 'banana', 'berry'])
- *     .chunkWhile((value, key, chunk) =>
- *         chunk.first()?.[0] === value[0]
- *     )
- *     .toArray()
- * // → [['apple', 'apricot'], ['banana', 'berry']]
- *
- * @see {@link chunk} - Fixed-size chunks
- * @see {@link groupBy} - Group by key/callback
- *
- * @category Grouping
- */
 export const chunkWhileMethod: MethodDefinition<'chunkWhile'> = {
 	name: 'chunkWhile',
 	chainable: true,
@@ -74,26 +46,6 @@ export const chunkWhileMethod: MethodDefinition<'chunkWhile'> = {
 	},
 };
 
-/**
- * The `collapseWithKeys` method collapses a collection of arrays into a single, flat
- * collection while preserving the original keys.
- *
- * @returns Flattened collection with preserved keys
- *
- * @example
- * collect({
- *   a: { x: 1 },
- *   b: { y: 2 },
- * })
- *   .collapseWithKeys()
- *   .all()
- * // → { x: 1, y: 2 }
- *
- * @see {@link collapse} - Collapse without preserving keys
- * @see {@link flatten} - Flatten nested structures
- *
- * @category Transforming
- */
 export const collapseWithKeysMethod: MethodDefinition<'collapseWithKeys'> = {
 	name: 'collapseWithKeys',
 	chainable: true,

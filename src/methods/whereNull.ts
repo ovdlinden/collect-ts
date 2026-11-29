@@ -6,37 +6,6 @@ import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 import { dataGet } from '#core/utils.ts';
 import { filterKeepingKeys } from './where.ts';
 
-/**
- * The `whereNull` method filters the collection by determining if a specified
- * item value is null or undefined.
- *
- * @param key - Property key to check (if omitted, checks item itself)
- * @returns New collection with null/undefined values
- *
- * @example
- * collect([
- *   { name: 'Taylor', email: 'taylor@example.com' },
- *   { name: 'James', email: null },
- *   { name: 'Victoria', email: undefined },
- * ])
- *   .whereNull('email')
- *   .all()
- * // → [
- * //     { name: 'James', email: null },
- * //     { name: 'Victoria', email: undefined },
- * //   ]
- *
- * @example Filter items that are null:
- * collect([1, null, 3, undefined, 5])
- *     .whereNull()
- *     .all()
- * // → [null, undefined]
- *
- * @see {@link whereNotNull} - Filter items that are not null
- * @see {@link where} - Filter by key/value comparison
- *
- * @category Filtering
- */
 export const whereNullMethod: MethodDefinition<'whereNull'> = {
 	name: 'whereNull',
 	chainable: true,
@@ -48,34 +17,6 @@ export const whereNullMethod: MethodDefinition<'whereNull'> = {
 	},
 };
 
-/**
- * The `whereNotNull` method filters the collection by determining if a specified
- * item value is not null and not undefined.
- *
- * @param key - Property key to check (if omitted, checks item itself)
- * @returns New collection with non-null values
- *
- * @example
- * collect([
- *   { name: 'Taylor', email: 'taylor@example.com' },
- *   { name: 'James', email: null },
- *   { name: 'Victoria', email: undefined },
- * ])
- *   .whereNotNull('email')
- *   .all()
- * // → [{ name: 'Taylor', email: 'taylor@example.com' }]
- *
- * @example Filter truthy items:
- * collect([1, null, 3, undefined, 5])
- *     .whereNotNull()
- *     .all()
- * // → [1, 3, 5]
- *
- * @see {@link whereNull} - Filter items that are null
- * @see {@link filter} - Filter with custom callback
- *
- * @category Filtering
- */
 export const whereNotNullMethod: MethodDefinition<'whereNotNull'> = {
 	name: 'whereNotNull',
 	chainable: true,

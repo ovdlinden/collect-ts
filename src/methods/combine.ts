@@ -4,30 +4,6 @@
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
 
-/**
- * The `combine` method combines the values of the collection, as keys, with the
- * values of another array or collection.
- *
- * @param values - Values to combine with
- * @returns New associative collection
- *
- * @example
- * collect(['name', 'age'])
- *     .combine(['Taylor', 25])
- *     .all()
- * // → { name: 'Taylor', age: 25 }
- *
- * @example With more keys than values:
- * collect(['a', 'b', 'c'])
- *     .combine([1, 2])
- *     .all()
- * // → { a: 1, b: 2, c: undefined }
- *
- * @see {@link zip} - Merge collections element-by-element
- * @see {@link mapWithKeys} - Create key/value pairs from callback
- *
- * @category Combining
- */
 export const combineMethod: MethodDefinition<'combine'> = {
 	name: 'combine',
 	chainable: true,
@@ -48,25 +24,6 @@ export const combineMethod: MethodDefinition<'combine'> = {
 	},
 };
 
-/**
- * The `union` method adds the given array to the collection. If the given array
- * contains keys that are already in the original collection, the original
- * collection's values will be preferred.
- *
- * @param values - Values to union with
- * @returns New collection with merged values
- *
- * @example
- * collect({ a: 1, b: 2 })
- *     .union({ b: 3, c: 4 })
- *     .all()
- * // → { a: 1, b: 2, c: 4 }
- *
- * @see {@link merge} - Overwrites existing keys
- * @see {@link combine} - Use values as keys
- *
- * @category Combining
- */
 export const unionMethod: MethodDefinition<'union'> = {
 	name: 'union',
 	chainable: true,
@@ -91,29 +48,6 @@ export const unionMethod: MethodDefinition<'union'> = {
 	},
 };
 
-/**
- * The `zip` method merges together the values of the given array with the values
- * of the original collection at their corresponding index.
- *
- * @param arrays - Arrays or collections to zip with
- * @returns New collection of tuples, as long as the longest input
- *
- * @example
- * collect(['a', 'b', 'c'])
- *     .zip([1, 2, 3])
- *     .all()
- * // → [['a', 1], ['b', 2], ['c', 3]]
- *
- * @example With different lengths, missing values are undefined:
- * collect(['a', 'b'])
- *     .zip([1, 2, 3])
- *     .all()
- * // → [['a', 1], ['b', 2], [undefined, 3]]
- *
- * @see {@link combine} - Use values as keys/values
- *
- * @category Combining
- */
 export const zipMethod: MethodDefinition<'zip'> = {
 	name: 'zip',
 	chainable: true,
