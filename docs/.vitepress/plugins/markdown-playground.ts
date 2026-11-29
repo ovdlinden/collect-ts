@@ -1,4 +1,5 @@
 import type MarkdownIt from 'markdown-it';
+import { highlightOutput } from '../theme/components/Playground/format.ts';
 
 const OUTPUT_START = /^\s*\/\/\s*→\s?(.*)$/;
 const OUTPUT_CONTINUATION = /^\s*\/\/ ?(.*)$/;
@@ -52,9 +53,14 @@ function escapeAttribute(value: string): string {
 		.replace(/\n/g, '&#10;');
 }
 
+const EDIT_ICON =
+	'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>';
+
 /**
- * Wraps every live TypeScript block in <PlaygroundBlock>. The highlighted code
- * (without its `// →` lines) is the slot, and the block shows the output below it.
+ * Turns every live TypeScript block into a playground block: the highlighted
+ * code, then its written output underneath. It is plain HTML with no component,
+ * so pages with dozens of examples stay static markup. Clicking a block, or its
+ * Edit button, upgrades just that block into an editor (theme/components/PlaygroundHost.vue).
  * Use ```ts static to keep a block read-only.
  */
 export function playgroundPlugin(md: MarkdownIt): void {
@@ -65,12 +71,20 @@ export function playgroundPlugin(md: MarkdownIt): void {
 		const example = parseLiveExample(token.info, token.content);
 		if (!example) return fence(tokens, idx, options, env, self);
 
-		// The block renders its output itself, below the code
+		// The block shows its output itself, below the code
 		token.content = `${example.shown}\n`;
 		const html = fence(tokens, idx, options, env, self);
 
-		const code = escapeAttribute(example.code);
-		const expected = escapeAttribute(example.expected.join('\n'));
-		return `<PlaygroundBlock lang="${example.lang}" code="${code}" expected="${expected}">${html}</PlaygroundBlock>\n`;
+		const expected = example.expected.join('\n');
+		return [
+			`<div class="playground-block" data-playground data-code="${escapeAttribute(example.code)}" data-expected="${escapeAttribute(expected)}">`,
+			`<div class="playground-code">${html}</div>`,
+			'<div class="playground-output">',
+			'<span class="playground-arrow" aria-hidden="true">→</span>',
+			`<pre class="playground-value" v-pre>${highlightOutput(expected)}</pre>`,
+			`<button type="button" class="playground-hint ct-hit" aria-label="Edit and run this example" aria-pressed="false">${EDIT_ICON}<span aria-hidden="true">Edit</span></button>`,
+			'</div>',
+			'</div>\n',
+		].join('');
 	};
 }

@@ -213,22 +213,10 @@
 }
 
 /*
- * Materials for the control layer, never for content. `ct-bar` is the
- * header's, `ct-glass` is for menus and search that float over the page.
+ * Materials for the control layer, never for content. The header's is in
+ * controls.css; `ct-glass` is for menus and search that float over the page.
  * Without backdrop blur, or with Reduce Transparency, they are solid.
  */
-@utility ct-bar {
-	background: var(--ct-bar);
-	-webkit-backdrop-filter: blur(20px) saturate(1.8);
-	backdrop-filter: blur(20px) saturate(1.8);
-	@media (prefers-reduced-transparency: reduce) {
-		-webkit-backdrop-filter: none;
-		backdrop-filter: none;
-	}
-	@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-		background: var(--ct-surface);
-	}
-}
 @utility ct-glass {
 	background: var(--ct-glass);
 	border-radius: var(--ct-radius-lg);
@@ -278,12 +266,16 @@
 
 
 /*
- * View transitions (composables/viewTransitions.ts). A page change crossfades
- * quickly: the old page leaves faster than the new one arrives. The header,
- * the sidebar and the contents are their own layers, so they hold still. The
- * filled stop on the sidebar rail is a layer too, and slides to the page you
- * opened. Next and previous move the page a little the way you went, as a
- * push and a pop. The theme switch fades the new colours in over the old.
+ * View transitions (composables/pageMotion.ts). A page change crossfades
+ * quickly: the old page leaves faster than the new one arrives. What both
+ * pages share morphs instead: the title and the group label above it keep
+ * their own size and glide to their new place while the words crossfade, and
+ * the filled stop on the sidebar rail slides to the page you opened. The
+ * header, the sidebar and the contents are layers of their own, so they hold
+ * still. Next and previous move the page a little the way you went, as a push
+ * and a pop. The theme switch fades the new colours in over the old.
+ *
+ * A click during a transition ends it (composables/pageMotion.ts).
  * Reduce Motion keeps the fades and drops the movement.
  */
 ::view-transition-group(*) {
@@ -299,6 +291,24 @@
 ::view-transition-group(ct-rail-current) {
 	animation-duration: var(--ct-dur-snappy);
 	animation-timing-function: var(--ct-ease-snappy);
+}
+/* Words keep their size while they move: the old and new titles are drawn at their own width, from the left. */
+::view-transition-old(ct-title),
+::view-transition-new(ct-title),
+::view-transition-old(ct-group),
+::view-transition-new(ct-group) {
+	inline-size: auto;
+	block-size: auto;
+	object-fit: none;
+	object-position: left top;
+}
+::view-transition-old(ct-title),
+::view-transition-old(ct-group) {
+	animation: 100ms var(--ct-ease-quick) both ct-fade-out;
+}
+::view-transition-new(ct-title),
+::view-transition-new(ct-group) {
+	animation: var(--ct-motion-quick) both ct-fade-in;
 }
 :root:active-view-transition-type(forward)::view-transition-old(root) {
 	animation: 100ms var(--ct-ease-quick) both ct-leave-forward;
@@ -317,11 +327,6 @@
 }
 :root[data-transition='theme']::view-transition-new(root) {
 	animation: var(--ct-motion-smooth) both ct-fade-in;
-}
-@keyframes ct-fade-in {
-	from {
-		opacity: 0;
-	}
 }
 @keyframes ct-fade-out {
 	to {
@@ -353,6 +358,10 @@
 	}
 }
 @media (prefers-reduced-motion: reduce) {
+	/* Shared parts appear in their new place instead of moving there. */
+	::view-transition-group(*) {
+		animation-duration: 0s;
+	}
 	@keyframes ct-enter-forward {
 		from {
 			opacity: 0;
@@ -372,5 +381,10 @@
 		to {
 			opacity: 0;
 		}
+	}
+}
+@keyframes ct-fade-in {
+	from {
+		opacity: 0;
 	}
 }

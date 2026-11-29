@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { crossfade } from '../../composables/viewTransitions.ts';
+import { crossfade } from '../../composables/pageMotion.ts';
 
 /**
  * Light, Dark or Auto, as macOS offers them. Auto follows the system again,

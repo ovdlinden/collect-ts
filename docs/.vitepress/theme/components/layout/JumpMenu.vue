@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useHeadings } from '../../composables/headings.ts';
 
 /**
@@ -10,6 +10,12 @@ import { useHeadings } from '../../composables/headings.ts';
  */
 const { entries, active } = useHeadings();
 const menu = ref<HTMLElement>();
+// The list is built the first time the menu opens on a page, so until then following your place on the page doesn't update it.
+const opened = ref(false);
+watch(entries, () => (opened.value = false));
+const onBeforeToggle = (event: Event) => {
+	if ((event as ToggleEvent).newState === 'open') opened.value = true;
+};
 // Topics (h2) over methods (h3) on reference pages; plain sections on guides.
 const nested = computed(() => entries.value.some((e) => e.level === 2) && entries.value.some((e) => e.level === 3));
 
@@ -37,10 +43,11 @@ function onKeydown(event: KeyboardEvent) {
 		popover
 		class="ct-menu ct-glass is-start w-[min(22rem,calc(100vw-2rem))]"
 		style="position-anchor: --ct-jump"
+		@beforetoggle="onBeforeToggle"
 		@toggle="onToggle"
 		@keydown="onKeydown"
 	>
-		<nav aria-label="On this page">
+		<nav v-if="opened" aria-label="On this page">
 			<p class="ct-menu-label m-0">On this page</p>
 			<a
 				v-for="entry in entries"

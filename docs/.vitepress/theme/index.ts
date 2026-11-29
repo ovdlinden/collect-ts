@@ -1,5 +1,5 @@
 import type { Theme } from 'vitepress';
-import { defineAsyncComponent } from 'vue';
+import { defineAsyncComponent, hydrateOnVisible } from 'vue';
 
 // Bricolage with its optical-size axis: large titles get the display cut, small headings the text cut.
 import '@fontsource-variable/bricolage-grotesque/opsz.css';
@@ -8,8 +8,8 @@ import '@fontsource-variable/geist-mono/wght.css';
 import 'virtual:group-icons.css';
 import 'virtual:ct-tokens.css';
 import './styles/tailwind.css';
+import './styles/playground.css';
 
-import BenchmarkSpeedup from './components/BenchmarkSpeedup.vue';
 import BundleSizeInline from './components/BundleSizeInline.vue';
 import BundleSizeTable from './components/BundleSizeTable.vue';
 import BundleStats from './components/ds/BundleStats.vue';
@@ -19,20 +19,26 @@ import Compare from './components/ds/Compare.vue';
 import CtaLink from './components/ds/CtaLink.vue';
 import Hero from './components/ds/Hero.vue';
 import InstallTabs from './components/ds/InstallTabs.vue';
-import MethodEntry from './components/ds/MethodEntry.vue';
 import Rail from './components/ds/Rail.vue';
 import SectionHead from './components/ds/SectionHead.vue';
 import Stat from './components/ds/Stat.vue';
 import StatRow from './components/ds/StatRow.vue';
 import Tone from './components/ds/Tone.vue';
 import TypeChain from './components/ds/TypeChain.vue';
-import MethodIndex from './components/MethodIndex.vue';
-import PlaygroundBlock from './components/PlaygroundBlock.vue';
+import { pageMotion } from './composables/pageMotion.ts';
 import { provideSharedMonaco } from './composables/useSharedMonaco.ts';
-import { viewTransitions } from './composables/viewTransitions.ts';
 import Layout from './Layout.vue';
 
 // Heavy, page-specific parts load on their own, so pages without them don't download them.
+// The ones that carry generated data (every method, the benchmark results) also hydrate only once they come into view.
+const MethodIndex = defineAsyncComponent({
+	loader: () => import('./components/MethodIndex.vue'),
+	hydrate: hydrateOnVisible(),
+});
+const BenchmarkSpeedup = defineAsyncComponent({
+	loader: () => import('./components/BenchmarkSpeedup.vue'),
+	hydrate: hydrateOnVisible(),
+});
 const BenchTable = defineAsyncComponent(() => import('./components/ds/BenchTable.vue'));
 const LazyReadout = defineAsyncComponent(() => import('./components/ds/LazyReadout.vue'));
 const DsColors = defineAsyncComponent(() => import('./components/ds/showcase/DsColors.vue'));
@@ -50,7 +56,7 @@ const DsMotion = defineAsyncComponent(() => import('./components/ds/showcase/DsM
 export default {
 	Layout,
 	enhanceApp({ app, router }) {
-		viewTransitions(router);
+		pageMotion(router);
 		const components = {
 			BenchmarkSpeedup,
 			BenchTable,
@@ -69,9 +75,7 @@ export default {
 			Hero,
 			InstallTabs,
 			LazyReadout,
-			MethodEntry,
 			MethodIndex,
-			PlaygroundBlock,
 			Rail,
 			SectionHead,
 			Stat,

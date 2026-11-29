@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useData, withBase } from 'vitepress';
 import { computed } from 'vue';
-import { travel } from '../../composables/viewTransitions.ts';
+import { travel } from '../../composables/pageMotion.ts';
 import { type ThemeConfig, usePrevNext } from '../../site.ts';
 import CopyAsMarkdown from '../CopyAsMarkdown.vue';
 

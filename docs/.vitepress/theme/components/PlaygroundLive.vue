@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, shallowRef, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, shallowRef, watch, watchEffect } from 'vue';
 import { highlightLines } from '../composables/monaco.ts';
 import { useSharedMonaco } from '../composables/useSharedMonaco.ts';
 import { highlightOutput } from './Playground/format.ts';
 
 /**
- * A doc code block you can edit. It renders the normal highlighted block (the
- * slot) until clicked, then borrows the shared Monaco editor and shows the
- * real result of the edited code. Unedited code keeps its written output.
+ * The live half of a doc code block. The page renders every block as static
+ * HTML (plugins/markdown-playground.ts); the first click on one mounts this
+ * inside it (PlaygroundHost.vue), which borrows the shared Monaco editor and
+ * shows the real result of the edited code. Unedited code keeps its written
+ * output. `el` is the static block: this sets its state classes and hides its
+ * static parts while it is mounted.
  */
-const props = defineProps<{ code: string; expected: string; lang: string }>();
+const props = defineProps<{ el: HTMLElement; code: string; expected: string; html: string }>();
 
 type Runner = typeof import('./Playground/run.ts');
 
@@ -60,6 +63,12 @@ const outputHtml = computed(() => {
 	return `<span class="output-error">${message}</span>`;
 });
 
+// The static block carries the frame, so its state classes live there.
+watchEffect(() => {
+	props.el.classList.toggle('is-active', isActive.value);
+	props.el.classList.toggle('is-loading', loading.value);
+});
+
 /** Font metrics of the highlighted block, so the editor lines up with it. */
 function measure(): { fontSize: number; lineHeight: number } {
 	const line = root.value?.querySelector<HTMLElement>('pre code .line') ?? root.value;
@@ -96,25 +105,24 @@ watch(isActive, async (active) => {
 	if (!active && isEdited.value) staticLines.value = await highlightLines(code.value);
 });
 
+onMounted(() => {
+	props.el.classList.add('is-live');
+	// It mounts because the block was just clicked.
+	activate();
+});
+
 onUnmounted(() => {
 	clearTimeout(errorTimer);
 	monaco.release(owner);
+	props.el.classList.remove('is-live', 'is-active', 'is-loading');
 });
 </script>
 
 <template>
-	<div
-		ref="root"
-		class="playground-block"
-		:class="{ 'is-active': isActive, 'is-loading': loading }"
-		@click="activate"
-	>
-		<div v-show="!isLive" class="playground-code">
-			<slot />
-		</div>
+	<div ref="root" class="playground-live" @click="activate">
+		<div v-show="!isLive" class="playground-code" v-html="html" />
 
 		<div v-show="isLive" class="language-ts playground-code">
-			<span class="lang">{{ lang }}</span>
 			<div v-show="isActive" ref="mount" class="playground-editor" />
 			<pre v-if="!isActive" class="shiki"><code><span v-for="(line, i) in staticLines" :key="i" class="line" v-html="line" /></code></pre>
 		</div>
@@ -136,113 +144,3 @@ onUnmounted(() => {
 		</div>
 	</div>
 </template>
-
-<style scoped>
-/* One frame: the code on top, its result underneath. */
-.playground-block {
-	position: relative;
-	max-width: var(--ct-wide);
-	border-radius: var(--ct-radius-md);
-	background: var(--ct-code);
-	box-shadow: inset 0 0 0 1px var(--ct-line);
-	cursor: text;
-	outline: none;
-	transition: box-shadow var(--ct-motion-quick);
-}
-.playground-block:not(.is-active):hover {
-	box-shadow: inset 0 0 0 1px var(--ct-line-strong);
-}
-.playground-block.is-active {
-	box-shadow: inset 0 0 0 1px var(--ct-accent);
-}
-.playground-block:has(.playground-hint:focus-visible) {
-	box-shadow: inset 0 0 0 1px var(--ct-accent);
-}
-
-.playground-code :deep(div[class*='language-']),
-.playground-code[class*='language-'] {
-	margin: 0 !important;
-	max-width: none;
-	border-radius: var(--ct-radius-md) var(--ct-radius-md) 0 0;
-	background: transparent;
-	box-shadow: none;
-}
-.playground-code :deep(pre),
-.playground-code pre {
-	padding-bottom: 0.75rem;
-}
-
-.playground-editor {
-	min-height: 2.5rem;
-}
-
-.playground-output {
-	display: flex;
-	align-items: baseline;
-	gap: 0.75em;
-	padding: 0.5rem 1.125rem 0.75rem;
-	border-top: 1px dashed var(--ct-line-strong);
-	font-family: var(--font-mono);
-	font-size: 0.875rem;
-	line-height: 1.7;
-	transition: opacity var(--ct-motion-quick);
-}
-.playground-output.is-pending {
-	opacity: 0.45;
-}
-.playground-arrow {
-	flex-shrink: 0;
-	color: var(--ct-ink-tertiary);
-}
-.playground-value {
-	flex: 1;
-	min-width: 0;
-	margin: 0;
-	padding: 0;
-	background: none;
-	white-space: pre-wrap;
-	overflow-wrap: anywhere;
-	color: var(--ct-syn-output);
-}
-.playground-hint {
-	flex-shrink: 0;
-	align-self: center;
-	display: inline-flex;
-	align-items: center;
-	gap: 0.3125rem;
-	font-family: var(--font-sans);
-	font-size: 0.75rem;
-	font-weight: 600;
-	color: var(--ct-ink-tertiary);
-	transition: color var(--ct-motion-quick);
-}
-.playground-hint svg {
-	width: 0.8125rem;
-	height: 0.8125rem;
-}
-.playground-block:not(.is-active):hover .playground-hint,
-.playground-hint:focus-visible,
-.playground-block.is-active .playground-hint,
-.playground-block.is-loading .playground-hint {
-	color: var(--ct-accent-ink);
-}
-/* The edit cue replaces the language label: every live block is TypeScript. */
-.playground-block :deep(span.lang) {
-	display: none;
-}
-
-@media (max-width: 639px) {
-	.playground-block {
-		margin-left: calc(-1 * var(--ct-gutter, 1rem));
-		margin-right: calc(-1 * var(--ct-gutter, 1rem));
-		border-radius: 0;
-		box-shadow: inset 0 1px 0 var(--ct-line), inset 0 -1px 0 var(--ct-line);
-	}
-	.playground-code :deep(div[class*='language-']),
-	.playground-code[class*='language-'] {
-		border-radius: 0;
-		box-shadow: none !important;
-		margin: 0 !important;
-	}
-}
-</style>

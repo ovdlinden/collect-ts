@@ -7,6 +7,7 @@ import FastSearch from './components/FastSearch.vue';
 import DocFooter from './components/layout/DocFooter.vue';
 import MenuSheet from './components/layout/MenuSheet.vue';
 import PageToc from './components/layout/PageToc.vue';
+import PlaygroundHost from './components/PlaygroundHost.vue';
 import SidebarNav from './components/layout/SidebarNav.vue';
 import SiteFooter from './components/layout/SiteFooter.vue';
 import SiteHeader from './components/layout/SiteHeader.vue';
@@ -71,7 +72,7 @@ const group = computed(() => theme.value.sidebar.find((g) => g.items.some((item)
 				</div>
 
 				<div class="min-w-0 pt-10 lg:pt-14 pb-8">
-					<p v-if="group" class="mb-3 supports-[text-box:trim-both_cap_alphabetic]:mb-5 text-[0.9375rem] font-semibold text-accent-ink">{{ group }}</p>
+					<p v-if="group" data-ct-group class="[view-transition-name:ct-group] mb-3 supports-[text-box:trim-both_cap_alphabetic]:mb-5 text-[0.9375rem] font-semibold text-accent-ink">{{ group }}</p>
 					<Content class="ct-prose" />
 					<DocFooter />
 				</div>
@@ -90,6 +91,7 @@ const group = computed(() => theme.value.sidebar.find((g) => g.items.some((item)
 		<SiteFooter v-if="layout !== 'full'" />
 		<FastSearch />
 		<TypeTip />
+		<PlaygroundHost />
 	</div>
 </template>
 
@@ -148,6 +150,8 @@ const group = computed(() => theme.value.sidebar.find((g) => g.items.some((item)
 }
 .ct-prose > h1,
 .ct-prose > div > h1 {
+	/* The title morphs from page to page (composables/pageMotion.ts). */
+	view-transition-name: ct-title;
 	view-timeline: --ct-title block;
 	view-timeline-inset: var(--ct-header) 0;
 }

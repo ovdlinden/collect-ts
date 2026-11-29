@@ -42,6 +42,7 @@ async function setup(): Promise<typeof Monaco> {
 		import('@shikijs/monaco'),
 	]);
 
+	loader.config({ paths: { vs: `https://cdn.jsdelivr.net/npm/monaco-editor@${__MONACO_VERSION__}/min/vs` } });
 	const [monaco, shiki] = await Promise.all([
 		loader.init(),
 		createHighlighterCore({

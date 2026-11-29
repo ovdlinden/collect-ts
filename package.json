@@ -69,7 +69,7 @@
 		"docs:lint": "bun run docs/scripts/lint-docs.ts && bun docs/scripts/check-tokens.ts",
 		"docs:search": "bun scripts/generate-search-index.ts",
 		"docs:dev": "bun run docs:generate && bun run --cwd docs dev",
-		"docs:build": "bun run docs:generate && bun run docs:lint && bun run docs:examples && bun run --cwd docs build",
+		"docs:build": "bun run docs:generate && bun run docs:lint && bun run docs:examples && bun run --cwd docs build && bun docs/scripts/check-budget.ts",
 		"docs:preview": "bun run --cwd docs preview",
 		"docs:check": "bun scripts/docs/index.ts check",
 		"docs:sync": "bun scripts/docs/index.ts sync",

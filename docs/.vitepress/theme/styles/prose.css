@@ -77,7 +77,6 @@
 /* Headings */
 .ct-prose :where(h1, h2, h3, h4) {
 	text-wrap: balance;
-	scroll-margin-top: calc(var(--ct-header) + 1.5rem);
 	position: relative;
 }
 /*
@@ -736,4 +735,89 @@ div[class*='language-'] .line.ct-problem {
 	text-decoration-skip-ink: none;
 	text-underline-offset: 0.25em;
 	text-decoration-thickness: 1px;
+}
+
+/*
+ * One method in the reference (`ct:method`, plugins/markdown-directives.ts):
+ * its heading and a link to try it, the signature, then the description and
+ * examples. It is plain HTML, so a page of a hundred methods stays static.
+ */
+.ct-method {
+	padding-top: 2.5rem;
+	border-top: 1px solid var(--ct-line-strong);
+	/* Off screen, a method is neither laid out nor painted. Its last size holds its place; before it has one, a typical method's height. */
+	content-visibility: auto;
+	contain-intrinsic-size: auto 42rem;
+}
+.ct-method-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+}
+.ct-prose .ct-method-head > h3 {
+	margin: 0;
+	font-family: var(--font-mono);
+	font-size: 1.625rem;
+	font-weight: 600;
+	letter-spacing: -0.03em;
+	line-height: 1.2;
+}
+.ct-method-try {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	height: 1.875rem;
+	padding: 0 0.75rem 0 0.625rem;
+	border-radius: 999px;
+	corner-shape: round;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: var(--ct-accent-ink);
+	background: var(--ct-accent-soft);
+	text-decoration: none;
+	transition: filter var(--ct-motion-quick);
+}
+.ct-method-try:hover {
+	filter: brightness(0.96);
+}
+.ct-method-try svg {
+	width: 0.75rem;
+	height: 0.75rem;
+	fill: currentColor;
+}
+.ct-prose .ct-method-sig {
+	margin: 0.625rem 0 0;
+	max-width: none;
+}
+.ct-method-sig code {
+	padding: 0;
+	background: transparent;
+	font-size: 0.9375rem;
+	color: var(--ct-ink-muted);
+	overflow-wrap: anywhere;
+	white-space: normal;
+}
+.ct-method-name {
+	color: var(--ct-ink);
+	font-weight: 600;
+}
+.ct-method-arrow {
+	color: var(--ct-ink-tertiary);
+}
+.ct-method-returns {
+	color: var(--ct-syn-type);
+}
+.ct-method-body {
+	margin-top: 1.25rem;
+}
+/* With the heading trimmed to its ink, the space around it is measured from the ink too. */
+@supports (text-box: trim-both cap alphabetic) {
+	.ct-method {
+		padding-top: 2.875rem;
+	}
+	.ct-prose .ct-method-sig {
+		margin-top: 1rem;
+	}
 }

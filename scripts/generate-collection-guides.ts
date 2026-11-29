@@ -600,7 +600,7 @@ function generateGuidePage(
 		if (group) lines.push(`## ${group}`, '');
 
 		for (const method of items) {
-			// The directive turns the heading and everything up to the next method into a MethodEntry.
+			// The directive turns the heading and everything up to the next method into a method entry.
 			const signature = (method.signature ?? signatures.get(method.name))?.replace(/"/g, "'").replace(/--/g, '-');
 			lines.push(
 				signature ? `<!-- ct:method signature="${signature}" -->` : '<!-- ct:method -->',

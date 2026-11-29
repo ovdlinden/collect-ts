@@ -4,3 +4,6 @@ declare module '*.vue' {
 	const component: DefineComponent;
 	export default component;
 }
+
+/** The installed monaco-editor version (config.ts), for the CDN the editor loads from. */
+declare const __MONACO_VERSION__: string;

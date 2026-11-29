@@ -19,7 +19,8 @@ import { chainTypes, splitSample } from './types/sample.ts';
  *                            the next ordered list of `code` count → Rail
  *   ct:compare               the next two fences, titled `ts [Native]` and `ts [collect-ts]` → Compare
  *   ct:summary               the next table → a compact method summary (generated reference pages)
- *   ct:method signature="…"  the next h3 and everything up to the next method → MethodEntry
+ *   ct:method signature="…"  the next h3 and everything up to the next method → a method entry,
+ *                            plain HTML built here (`methodEntry`), so the page renders it as static markup
  *   ct:bench size=1M         the next table (a snapshot) → BenchTable, drawn from the benchmark data
  *   ct:sizes                 the next table (a snapshot) → BundleSizeTable, from the build's sizes
  *   ct:cta                   the next paragraph's single link → CtaLink
@@ -36,6 +37,50 @@ const DIRECTIVE = /^<!--\s*ct:([\w-]+)([\s\S]*?)-->\s*$/;
 
 /** A value as a Vue prop binding. JSON is a valid JS expression. */
 const bind = (value: unknown) => `"${JSON.stringify(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`;
+
+const PLAY_ICON =
+	'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l11 7-11 7z" /></svg>';
+
+/**
+ * One method in the reference: its heading (the markdown h3, so the page's
+ * contents and permalinks still find it), its signature, a link to try it,
+ * then the description and examples. It is plain HTML with no component, so
+ * Vue keeps it as a static string: a reference page with a hundred methods
+ * costs no more to show than the HTML itself.
+ */
+export function methodEntry(
+	name: string,
+	signature: string | undefined,
+	code: string,
+	heading: string,
+	body: string,
+	esc: (s: string) => string,
+): string {
+	// The playground reads code from the hash, without the `// →` result lines.
+	const tryCode = code
+		.split('\n')
+		.filter((line) => !/^\s*\/\/\s?→/.test(line))
+		.join('\n')
+		.trim();
+	const tryLink = tryCode
+		? `<a href="/playground#${btoa(encodeURIComponent(tryCode))}" class="ct-method-try ct-hit" aria-label="Try it: ${esc(name)} in the playground">${PLAY_ICON}Try it</a>`
+		: '';
+
+	// `pluck(path, key?): Collection` → the parameters and what it returns, set apart.
+	let sig = '';
+	if (signature) {
+		const open = signature.indexOf('(');
+		const at = signature.lastIndexOf('): ');
+		const params = open < 0 ? '' : signature.slice(open, at < 0 ? undefined : at + 1);
+		const returns = at < 0 ? '' : signature.slice(at + 3);
+		const ret = returns
+			? `<span class="ct-method-arrow"> → </span><span class="ct-method-returns">${esc(returns)}</span>`
+			: '';
+		sig = `<p class="ct-method-sig" v-pre><code><span class="ct-method-name">${esc(name)}</span>${esc(params)}${ret}</code></p>`;
+	}
+
+	return `<section class="ct-method" data-method="${esc(name)}">\n<div class="ct-method-head">\n${heading}\n${tryLink}</div>\n${sig}\n<div class="ct-method-body">\n${body}\n</div>\n</section>`;
+}
 
 export function parseArgs(raw: string): { words: string[]; named: Record<string, string> } {
 	const named: Record<string, string> = {};
@@ -242,15 +287,9 @@ export function directivesPlugin(md: MarkdownRenderer): void {
 				spanEnd = k - 1;
 				const name = textOf(tokens[at + 1]).replace(/\(\)$/, '');
 				const firstCode = tokens.slice(at, k).find((t) => t.type === 'fence')?.content ?? '';
-				const signature = named.signature ? ` signature="${esc(named.signature)}"` : '';
-				const code = firstCode ? ` code="${esc(firstCode.trim())}"` : '';
 				const heading = render(tokens.slice(at, blockEnd(at) + 1));
 				const body = render(tokens.slice(blockEnd(at) + 1, k));
-				return [
-					htmlBlock(
-						`<MethodEntry name="${esc(name)}"${signature}${code}>\n<template #heading>\n${heading}\n</template>\n${body}\n</MethodEntry>`,
-					),
-				];
+				return [htmlBlock(methodEntry(name, named.signature, firstCode.trim(), heading, body, esc))];
 			},
 			summary(_args, at) {
 				tableRows(at);

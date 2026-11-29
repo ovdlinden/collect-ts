@@ -67,7 +67,7 @@ const { isActive } = useActive();
 .ct-rail-stop:hover .ct-rail-dot {
 	box-shadow: inset 0 0 0 1.5px var(--ct-ink-muted);
 }
-/* The page you are on. On a page change this stop slides to the new page (composables/viewTransitions.ts). */
+/* The page you are on. On a page change this stop slides to the new page (composables/pageMotion.ts). */
 .ct-rail-stop[aria-current='page'] .ct-rail-dot {
 	background: var(--ct-accent);
 	box-shadow: 0 0 0 3px var(--ct-accent-soft);
@@ -83,12 +83,6 @@ const { isActive } = useActive();
 	.ct-rail-stop[aria-current='page'] .ct-rail-dot {
 		background: Highlight;
 		box-shadow: none;
-	}
-}
-/* Reduce Motion: the stop doesn't slide, it fades in place with the rest of the sidebar. */
-@media (prefers-reduced-motion: reduce) {
-	.ct-rail-stop[aria-current='page'] .ct-rail-dot {
-		view-transition-name: none;
 	}
 }
 </style>

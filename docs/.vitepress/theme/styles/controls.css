@@ -1,19 +1,39 @@
 /*
  * The control layer: the header, its page title, menus and the menu sheet.
- * They float over the page on the materials in tailwind.css (`ct-bar`,
- * `ct-glass`); the page itself never gets a material.
+ * They float over the page on materials: the header's below, `ct-glass` in
+ * tailwind.css; the page itself never gets a material.
  */
 
 /*
  * The header is clear at the top of a page and takes on its material and its
  * hairline as content scrolls under it, tied to the scroll the way a large
  * title collapses on iOS. Without scroll timelines it keeps the material.
+ *
+ * The material is a layer of its own behind the header's contents, and the
+ * scroll only fades that layer in. Opacity is all that animates, so the
+ * browser runs it on the compositor; the blur itself never changes.
  */
 .ct-header {
+	isolation: isolate;
+}
+.ct-header::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background: var(--ct-bar);
 	box-shadow: inset 0 -1px 0 var(--ct-line);
+	-webkit-backdrop-filter: blur(20px) saturate(1.8);
+	backdrop-filter: blur(20px) saturate(1.8);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	.ct-header::before {
+		background: var(--ct-surface);
+	}
 }
 @supports (animation-timeline: scroll()) {
-	.ct-header {
+	.ct-header::before {
 		animation: ct-header-material linear both;
 		animation-timeline: scroll(root);
 		animation-range: 0 2.5rem;
@@ -21,16 +41,13 @@
 }
 @keyframes ct-header-material {
 	from {
-		background-color: transparent;
-		box-shadow: inset 0 -1px 0 transparent;
-		-webkit-backdrop-filter: blur(0) saturate(1);
-		backdrop-filter: blur(0) saturate(1);
+		opacity: 0;
 	}
 }
 @media (prefers-reduced-transparency: reduce) {
-	.ct-header {
-		-webkit-backdrop-filter: none !important;
-		backdrop-filter: none !important;
+	.ct-header::before {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
 	}
 }
 

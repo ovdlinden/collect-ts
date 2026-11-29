@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useHeadings } from '../../composables/headings.ts';
 
 // The page's h2 and h3 headings, with the one you are reading marked. Hidden when a page has fewer than three.
@@ -20,7 +20,16 @@ function place() {
 }
 
 watch(entries, () => (placed.value = false));
-watch([current, entries], () => nextTick(place), { flush: 'post' });
+// Measured in the next frame, with that frame's layout, rather than forcing one right after the update.
+let frame = 0;
+watch(
+	[current, entries],
+	() => {
+		cancelAnimationFrame(frame);
+		frame = requestAnimationFrame(place);
+	},
+	{ flush: 'post' },
+);
 </script>
 
 <template>

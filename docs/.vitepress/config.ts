@@ -27,6 +27,14 @@ const methodsFile = fileURLToPath(new URL('./theme/data/methods.json', import.me
 const methods: { category: string }[] = existsSync(methodsFile) ? JSON.parse(readFileSync(methodsFile, 'utf8')) : [];
 const count = (category: string) => methods.filter((m) => m.category === category).length || undefined;
 
+// The live code blocks load Monaco from a CDN; it is the version installed here, so editor and types agree.
+const monacoVersion: string = JSON.parse(
+	readFileSync(
+		fileURLToPath(import.meta.resolve('monaco-editor').replace(/esm\/vs\/index\.js$/, 'package.json')),
+		'utf8',
+	),
+).version;
+
 const REFERENCE = [
 	'creating',
 	'finding',
@@ -158,6 +166,7 @@ export default defineConfigWithTheme<ThemeConfig>({
 	},
 
 	vite: {
+		define: { __MONACO_VERSION__: JSON.stringify(monacoVersion) },
 		plugins: [tokensCssPlugin(), tailwindcss(), groupIconVitePlugin(), llmstxt({ excludeIndexPage: false })],
 		resolve: {
 			alias: {
