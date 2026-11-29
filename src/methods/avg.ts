@@ -52,6 +52,24 @@ export const avgMethod: MethodDefinition<'avg'> = {
 			return count === 0 ? null : total / count;
 		}
 
+		// Hot path: a plain property name, read inline instead of through a retriever call.
+		// It counts every number and checks NaN once at the end: only a NaN value (or
+		// Infinity - Infinity) gives a NaN total, and then the exact loop below decides.
+		if (typeof key === 'string' && !key.includes('.')) {
+			let total = 0;
+			let count = 0;
+			for (let i = 0; i < items.length; i++) {
+				const item = items[i];
+				if (typeof item !== 'object' || item === null) continue;
+				const val = (item as Record<string, unknown>)[key];
+				if (typeof val === 'number') {
+					total += val;
+					count++;
+				}
+			}
+			if (!Number.isNaN(total)) return count === 0 ? null : total / count;
+		}
+
 		const getValue = valueRetriever<T, number>(key);
 		let total = 0;
 		let count = 0;

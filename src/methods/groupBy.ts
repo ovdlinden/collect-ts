@@ -70,15 +70,18 @@ export const groupByMethod: MethodDefinition<'groupBy'> = {
 
 			for (let i = 0; i < arr.length; i++) {
 				const item = arr[i];
-				const gk = toGroupKey((item as Record<string, unknown>)[groupByKey]);
-				if (!rawGroups[gk]) rawGroups[gk] = [];
-				rawGroups[gk].push(item);
+				const value = (item as Record<string, unknown>)[groupByKey];
+				const gk = typeof value === 'string' ? value : toGroupKey(value);
+				const group = rawGroups[gk];
+				if (group === undefined) rawGroups[gk] = [item];
+				else group.push(item);
 			}
 
 			// Wrap each group in a Collection
 			const wrapped: Record<string, CoreCollection<T, CK>> = Object.create(null);
-			for (const key of Object.keys(rawGroups)) {
-				wrapped[key] = this.newInstance(rawGroups[key]) as CoreCollection<T, CK>;
+			const keys = Object.keys(rawGroups);
+			for (let i = 0; i < keys.length; i++) {
+				wrapped[keys[i]] = this.newInstance(rawGroups[keys[i]]) as CoreCollection<T, CK>;
 			}
 
 			return this.newInstance(wrapped, true) as CoreCollection<CoreCollection<T, CK>, CK>;

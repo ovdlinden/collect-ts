@@ -305,5 +305,56 @@ describe('Pipeline execution', () => {
 
 			expect(result).toEqual({ id: 2 });
 		});
+
+		it('first() stops reading items once it has a match', () => {
+			const items: Array<{ status: string } | null> = [{ status: 'a' }, { status: 'b' }, null];
+			expect(collect(items).where('status', 'b').first()).toEqual({ status: 'b' });
+		});
+	});
+
+	describe('Operation order', () => {
+		const items = Array.from({ length: 10 }, (_, i) => ({ id: i, even: i % 2 === 0 }));
+
+		it('filters within the first n items when take() comes first', () => {
+			expect(collect(items).take(4).where('even', true).pluck('id').all()).toEqual([0, 2]);
+		});
+
+		it('takes the first n matches when where() comes first', () => {
+			expect(collect(items).where('even', true).take(4).pluck('id').all()).toEqual([0, 2, 4, 6]);
+		});
+
+		it('applies skip() and take() in order', () => {
+			expect(collect(items).skip(2).take(5).skip(1).where('even', true).pluck('id').all()).toEqual([4, 6]);
+			expect(collect(items).where('even', false).skip(1).take(2).pluck('id').all()).toEqual([3, 5]);
+		});
+
+		it('truncates fractional counts like slice()', () => {
+			expect(collect(items).where('even', true).take(2.5).pluck('id').all()).toEqual([0, 2]);
+			expect(collect(items).skip(1.5).take(1).pluck('id').all()).toEqual([1]);
+		});
+	});
+
+	describe('Pending operations', () => {
+		const items = [{ id: 1 }, { id: 2 }, { id: 3 }];
+
+		it('every method sees the filtered items', () => {
+			const filtered = collect(items).where('id', '>', 1);
+			expect(filtered.get(0)).toEqual({ id: 2 });
+			expect(filtered.sortKeys().all()).toEqual({ 0: { id: 2 }, 1: { id: 3 } });
+		});
+
+		it('a collection made from a pending one keeps its filter', () => {
+			expect(collect(collect(items).where('id', 2)).all()).toEqual([{ id: 2 }]);
+		});
+
+		it('mutating a pending collection starts from the filtered items', () => {
+			expect(collect(items).where('id', 3).push({ id: 9 }).all()).toEqual([{ id: 3 }, { id: 9 }]);
+		});
+
+		it('all() never returns the source array itself', () => {
+			const result = collect(items).take(10).all();
+			expect(result).toEqual(items);
+			expect(result).not.toBe(items);
+		});
 	});
 });

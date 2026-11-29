@@ -42,12 +42,58 @@ export function filterWhereIn<T, CK extends CollectionKind>(
 	strict: boolean,
 	include: boolean,
 ): CoreCollection<T, CK> {
+	const arr = collection.getArrayItems();
+	if (arr && typeof key === 'string' && !key.includes('.')) {
+		return collection.newInstance(filterListWhereIn(arr, key, values, strict, include)) as CoreCollection<T, CK>;
+	}
+
 	// biome-ignore lint/suspicious/noDoubleEquals: Laravel uses loose comparison
 	const matches = (a: unknown, b: unknown) => (strict ? a === b : a == b);
 	return filterKeepingKeys(collection, (item) => {
 		const retrieved = dataGet(item, key);
 		return values.some((v) => matches(v, retrieved)) === include;
 	});
+}
+
+/**
+ * whereIn on a list by a plain property name, with a Set lookup instead of a scan of
+ * `values` wherever that gives the same answer: always for `===` (NaN aside, which
+ * equals nothing), and for `==` when the item value has the type every value shares.
+ */
+function filterListWhereIn<T>(
+	items: readonly T[],
+	key: string,
+	values: readonly unknown[],
+	strict: boolean,
+	include: boolean,
+): T[] {
+	const set = new Set<unknown>(values);
+	let allStrings = true;
+	let allNumbers = true;
+	for (const v of set) {
+		if (typeof v !== 'string') allStrings = false;
+		if (typeof v !== 'number') allNumbers = false;
+	}
+	const result: T[] = [];
+	if (strict) {
+		for (let i = 0; i < items.length; i++) {
+			const item = items[i];
+			const retrieved = typeof item === 'object' && item !== null ? (item as Record<string, unknown>)[key] : undefined;
+			if ((!Number.isNaN(retrieved) && set.has(retrieved)) === include) result.push(item);
+		}
+		return result;
+	}
+	for (let i = 0; i < items.length; i++) {
+		const item = items[i];
+		const retrieved = typeof item === 'object' && item !== null ? (item as Record<string, unknown>)[key] : undefined;
+		const found =
+			(allStrings && typeof retrieved === 'string') || (allNumbers && typeof retrieved === 'number')
+				? !Number.isNaN(retrieved) && set.has(retrieved)
+				: // biome-ignore lint/suspicious/noDoubleEquals: Laravel uses loose comparison
+					values.some((v) => v == retrieved);
+		if (found === include) result.push(item);
+	}
+	return result;
 }
 
 export const whereInMethod: MethodDefinition<'whereIn'> = {

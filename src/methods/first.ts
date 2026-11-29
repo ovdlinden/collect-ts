@@ -48,7 +48,8 @@ export const firstMethod: MethodDefinition<'first'> = {
 		callback?: ((value: T, key: number | string) => boolean) | null,
 		defaultValue?: T | (() => T),
 	): T | undefined {
-		const arr = this.getArrayItems();
+		// Without a callback only the first item is needed, so a pending pipeline can stop early
+		const arr = this.getArrayItems(callback ? undefined : 1);
 		const items = arr ?? Object.values(this.getItems());
 
 		if (!callback) {
@@ -57,9 +58,9 @@ export const firstMethod: MethodDefinition<'first'> = {
 			return typeof defaultValue === 'function' ? (defaultValue as () => T)() : defaultValue;
 		}
 
+		const keys = arr ? null : Object.keys(this.getItems());
 		for (let i = 0; i < items.length; i++) {
-			const key = arr ? i : Object.keys(this.getItems())[i];
-			if (callback(items[i], key)) return items[i];
+			if (callback(items[i], keys ? keys[i] : i)) return items[i];
 		}
 
 		return typeof defaultValue === 'function' ? (defaultValue as () => T)() : defaultValue;

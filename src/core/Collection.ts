@@ -82,6 +82,8 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	protected _copyFrom(source: CoreCollection<T, CollectionKind>): void {
 		let copied = false;
 		try {
+			// A pipeline fork's items are its source plus pending operations
+			if (source.#ops.length > 0) source.#resolveOps();
 			this._items = source._items ? { ...source._items } : null;
 			this.#arrayItems = source.#arrayItems ? [...source.#arrayItems] : null;
 			this._lazyItems = source._lazyItems;
@@ -105,6 +107,7 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 
 	/** Lazy getter: materializes Record from #arrayItems on first access */
 	protected get items(): Record<string, T> {
+		if (this.#ops.length > 0) this.#resolveOps();
 		if (this._lazyItems && this.#arrayItems) {
 			this._items = Object.fromEntries(this.#arrayItems.map((v, i) => [String(i), v]));
 			this._lazyItems = false;
@@ -142,12 +145,28 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 
 	// === State Accessors (for methods) ===
 
-	/** Get the raw array if this is array-backed, null otherwise */
-	getArrayItems(): T[] | null {
+	/**
+	 * Get the raw array if this is array-backed, null otherwise. Callers must not mutate it.
+	 *
+	 * Pending pipeline operations run once and the result replaces them. With `limit`, a
+	 * caller that needs only the first `limit` items lets the pipeline stop early; the
+	 * array returned then holds at least those items (and may hold more).
+	 */
+	getArrayItems(limit?: number): T[] | null {
 		if (this.#ops.length > 0) {
-			return this._execute();
+			if (limit !== undefined) return this._execute(limit);
+			this.#resolveOps();
 		}
 		return this.#arrayItems;
+	}
+
+	/** Run the pending operations and keep their result as this collection's items. */
+	#resolveOps(): void {
+		const result = this._execute();
+		this.#ops = [];
+		this.#arrayItems = result;
+		this._items = null;
+		this._lazyItems = true;
 	}
 
 	/** Get the raw record representation */
@@ -281,7 +300,8 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 
 	/** Add a deferred operation (creates new collection for immutability) */
 	protected _extend(op: Operation): CoreCollection<T, CK> {
-		const fork = new CoreCollection<T, CK>(this.#arrayItems ?? [], this._isAssociative);
+		// newInstance keeps the prototype of a createCollection() collection
+		const fork = this.newInstance(this.#arrayItems ?? [], this._isAssociative) as CoreCollection<T, CK>;
 		fork.#ops = [...this.#ops, op];
 		return fork;
 	}
@@ -400,7 +420,7 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	all(): CK extends 'array' ? T[] : Record<string, T> {
 		if (this.#ops.length > 0 && this.#arrayItems) {
 			const result = this._execute();
-			return result as CK extends 'array' ? T[] : Record<string, T>;
+			return (result === this.#arrayItems ? [...result] : result) as CK extends 'array' ? T[] : Record<string, T>;
 		}
 		const arr = this.ensureConsumed();
 		if (arr) {
@@ -433,7 +453,8 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	 */
 	toArray(): T[] {
 		if (this.#ops.length > 0 && this.#arrayItems) {
-			return this._execute();
+			const result = this._execute();
+			return result === this.#arrayItems ? [...result] : result;
 		}
 		const arr = this.ensureConsumed();
 		if (arr) {

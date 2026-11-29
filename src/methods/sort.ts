@@ -3,6 +3,7 @@
  */
 
 import type { CollectionKind, CoreCollection, MethodDefinition } from '#core';
+import { sortItemsByKeys } from '#core/arrayUtils.ts';
 
 export const sortMethod: MethodDefinition<'sort'> = {
 	name: 'sort',
@@ -12,18 +13,15 @@ export const sortMethod: MethodDefinition<'sort'> = {
 		callback?: (a: T, b: T) => number,
 	): CoreCollection<T, CK> {
 		const arr = this.getArrayItems();
-		const items = arr ? [...arr] : Object.values(this.getItems());
 
-		if (callback) {
-			items.sort(callback);
-		} else {
-			items.sort((a, b) => {
-				if (a < b) return -1;
-				if (a > b) return 1;
-				return 0;
-			});
+		if (!callback) {
+			// Same `<` / `>` order as before; all-number values take the radix sort
+			const values = arr ?? Object.values(this.getItems());
+			return this.newInstance(sortItemsByKeys(values, values, false)) as CoreCollection<T, CK>;
 		}
 
+		const items = arr ? [...arr] : Object.values(this.getItems());
+		items.sort(callback);
 		return this.newInstance(items) as CoreCollection<T, CK>;
 	},
 };
@@ -32,16 +30,8 @@ export const sortDescMethod: MethodDefinition<'sortDesc'> = {
 	name: 'sortDesc',
 	chainable: true,
 	fn<T, CK extends CollectionKind>(this: CoreCollection<T, CK>): CoreCollection<T, CK> {
-		const arr = this.getArrayItems();
-		const items = arr ? [...arr] : Object.values(this.getItems());
-
-		items.sort((a, b) => {
-			if (a > b) return -1;
-			if (a < b) return 1;
-			return 0;
-		});
-
-		return this.newInstance(items) as CoreCollection<T, CK>;
+		const values = this.getArrayItems() ?? Object.values(this.getItems());
+		return this.newInstance(sortItemsByKeys(values, values, true)) as CoreCollection<T, CK>;
 	},
 };
 

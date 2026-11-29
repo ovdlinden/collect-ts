@@ -37,8 +37,26 @@ export const firstWhereMethod: MethodDefinition<'firstWhere'> = {
 			return undefined;
 		}
 
-		for (const item of items) {
-			const itemValue = dataGet(item, key);
+		// Hot path: a plain property name with loose equality, the usual firstWhere(key, value)
+		const plain = typeof key === 'string' && !key.includes('.');
+		if (plain && (operator === '=' || operator === '==')) {
+			for (let i = 0; i < items.length; i++) {
+				const item = items[i];
+				const itemValue =
+					typeof item === 'object' && item !== null ? (item as Record<string, unknown>)[key] : undefined;
+				// biome-ignore lint/suspicious/noDoubleEquals: Laravel loose comparison
+				if (itemValue == compareValue) return item as T;
+			}
+			return undefined;
+		}
+
+		for (let i = 0; i < items.length; i++) {
+			const item = items[i];
+			const itemValue = plain
+				? typeof item === 'object' && item !== null
+					? (item as Record<string, unknown>)[key]
+					: undefined
+				: dataGet(item, key);
 			let matches = false;
 
 			switch (operator) {

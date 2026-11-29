@@ -34,7 +34,10 @@ export const keyByMethod: MethodDefinition<'keyBy'> = {
 		const result: Record<string, T> = Object.create(null);
 		for (let i = 0; i < items.length; i++) {
 			const item = items[i];
-			result[toGroupKey(getValue(item, i))] = item;
+			const k = getValue(item, i) as unknown;
+			// A number is its own property key (String(n) is what toGroupKey gives); using it
+			// directly skips the string round trip for integer ids
+			result[typeof k === 'number' ? (k as unknown as string) : toGroupKey(k)] = item;
 		}
 		return this.newInstance(result, true) as CoreCollection<T, 'assoc'>;
 	},

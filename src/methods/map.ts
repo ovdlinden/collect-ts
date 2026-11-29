@@ -42,6 +42,11 @@ const mapFn = /* @__PURE__ */ lazy(
 			let i = 0;
 			for (const item of source) yield callback(item, i++);
 		},
+	// The same step in push form
+	(callback: (item: unknown, i: number) => unknown) => (downstream) => {
+		let i = 0;
+		return (item) => downstream(callback(item, i++));
+	},
 )(function map<T, U, CK extends CollectionKind>(
 	this: CoreCollection<T, CK>,
 	callback: (value: T, key: number | string) => U,

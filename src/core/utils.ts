@@ -53,7 +53,13 @@ export function valueRetriever<T, R>(
 	if (useAsCallable(keyOrCallback)) {
 		return keyOrCallback as (value: T, key: string | number) => R;
 	}
-	return (value: T) => dataGet(value, keyOrCallback as string) as R;
+	const key = keyOrCallback as string;
+	// Hot path: a plain property name needs no dot-path walk
+	if (!key.includes('.')) {
+		return (value: T) =>
+			(typeof value === 'object' && value !== null ? (value as Record<string, unknown>)[key] : undefined) as R;
+	}
+	return (value: T) => dataGet(value, key) as R;
 }
 
 /**

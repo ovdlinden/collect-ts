@@ -9,7 +9,22 @@
 export const DISPATCH: unique symbol = Symbol('dispatch');
 
 /** Lazy iterator transform function */
-export type LazyTransform<T = unknown, U = unknown> = (source: Iterable<T>) => Generator<U>;
+export type LazyTransform<T = unknown, U = unknown> = ((source: Iterable<T>) => Generator<U>) & {
+	/** The same transform in push form, when it has one (see {@link LazyStage}). */
+	stage?: LazyStage;
+};
+
+/** Receives one value; returns false when no more values are wanted. */
+export type LazySink = (value: unknown) => boolean;
+
+/**
+ * Push form of a lazy transform: given the sink downstream, return the sink this step
+ * feeds. A LazyCollection whose steps all have one runs its terminal methods as one
+ * loop over the source instead of a chain of generators. It must call the downstream
+ * sink exactly when the generator would yield, and return false where the generator
+ * would stop pulling from its source.
+ */
+export type LazyStage = (downstream: LazySink) => LazySink;
 
 /** Dispatch handler signature - uses any for flexibility with LazyCollection/AsyncLazyCollection */
 // biome-ignore lint/suspicious/noExplicitAny: dispatch handler needs flexibility across collection types
@@ -30,6 +45,10 @@ export function hasDispatch(fn: unknown): fn is TaggedFunction {
 /**
  * Tag a method as lazy - streams through an iterator transform.
  *
+ * The optional `stage` gives the same step in push form ({@link LazyStage}), so terminal
+ * methods can run the whole chain as one loop; return null where it cannot match the
+ * generator exactly, and the generator is used.
+ *
  * @example
  * export const map = lazy((callback) => function* (source) {
  *   let i = 0;
@@ -40,7 +59,7 @@ export function hasDispatch(fn: unknown): fn is TaggedFunction {
  */
 export const lazy =
 	/* @__NO_SIDE_EFFECTS__ */
-		<A extends unknown[]>(transform: (...args: A) => LazyTransform) =>
+		<A extends unknown[]>(transform: (...args: A) => LazyTransform, stage?: (...args: A) => LazyStage | null) =>
 		/* @__NO_SIDE_EFFECTS__ */
 		// biome-ignore lint/suspicious/noExplicitAny: generic method signature needs flexibility
 		<T extends (...args: any[]) => any>(fn: T): T => {
@@ -48,7 +67,12 @@ export const lazy =
 				// biome-ignore lint/suspicious/noExplicitAny: LazyCollection/AsyncLazyCollection
 				collection: any,
 				args: unknown[],
-			) => collection._wrapAndAddLazy(transform(...(args as A)));
+			) => {
+				const step = transform(...(args as A));
+				const push = stage?.(...(args as A));
+				if (push) step.stage = push;
+				return collection._wrapAndAddLazy(step);
+			};
 			return fn;
 		};
 

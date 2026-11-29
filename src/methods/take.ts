@@ -37,11 +37,19 @@ const takeFn = /* @__PURE__ */ lazy(
 				if (++count >= n) return;
 			}
 		},
+	// Push form for a positive count: stop right after the nth value, as the generator
+	// does. take(0) pulls nothing at all and a negative count buffers, so those keep
+	// the generator.
+	(n: number) =>
+		n > 0
+			? (downstream) => {
+					let count = 0;
+					return (item) => downstream(item) && ++count < n;
+				}
+			: null,
 )(function take<T, CK extends CollectionKind>(this: CoreCollection<T, CK>, count: number): CoreCollection<T, CK> {
-	const arr = this.getArrayItems();
-
 	// Fast path: array-backed collection - use deferred execution
-	if (arr && count >= 0) {
+	if (this.isArrayBacked() && count >= 0) {
 		return (this as unknown as { _extend: (op: unknown) => CoreCollection<T, CK> })._extend({
 			type: 'take',
 			n: count,
@@ -57,7 +65,7 @@ const takeFn = /* @__PURE__ */ lazy(
 	}
 
 	// Fallback: immediate execution
-	const items = arr ?? Object.values(this.getItems());
+	const items = this.getArrayItems() ?? Object.values(this.getItems());
 	if (count < 0) {
 		return this.newInstance(items.slice(count)) as CoreCollection<T, CK>;
 	}

@@ -50,6 +50,11 @@ const filterFn = /* @__PURE__ */ lazy(
 				if (predicate ? predicate(item, i++) : Boolean(item)) yield item;
 			}
 		},
+	// The same step in push form
+	(predicate?: (item: unknown, i: number) => boolean) => (downstream) => {
+		let i = 0;
+		return (item) => ((predicate ? predicate(item, i++) : Boolean(item)) ? downstream(item) : true);
+	},
 )(function filter<T, CK extends CollectionKind>(
 	this: CoreCollection<T, CK>,
 	callback?: (value: T, key: number | string) => boolean,

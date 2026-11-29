@@ -72,7 +72,8 @@ export const containsMethod: MethodDefinition<'contains'> = {
 
 		const arr = this.getArrayItems();
 		const items = arr ?? Object.values(this.getItems());
-		const keys = arr ? items.map((_, i) => i) : Object.keys(this.getItems());
+		// A list passes the index to callbacks, an associative collection its keys
+		const keys = arr ? null : Object.keys(this.getItems());
 
 		// Single argument - callback or direct value
 		if (argCount === 1) {
@@ -80,7 +81,7 @@ export const containsMethod: MethodDefinition<'contains'> = {
 			if (useAsCallable(keyOrValue)) {
 				const cb = keyOrValue as (item: T, key: number | string) => boolean;
 				for (let i = 0; i < items.length; i++) {
-					if (cb(items[i], keys[i])) return true;
+					if (cb(items[i], keys ? keys[i] : i)) return true;
 				}
 				return false;
 			}
@@ -96,7 +97,7 @@ export const containsMethod: MethodDefinition<'contains'> = {
 		// Multiple arguments - use operatorForWhere (handles 'key', 'value' and 'key', 'op', 'value')
 		const filter = operatorForWhere<T>(keyOrValue as string, operatorOrValue, value);
 		for (let i = 0; i < items.length; i++) {
-			if (filter(items[i], keys[i])) return true;
+			if (filter(items[i], keys ? keys[i] : i)) return true;
 		}
 		return false;
 	},

@@ -6,6 +6,8 @@ import {
 	arrayFindByKey,
 	arrayGroupByKey,
 	arrayMapByKey,
+	sortItemsBy,
+	sortItemsByKeys,
 } from '../src/core/arrayUtils.ts';
 
 describe('arrayFilterByKey', () => {
@@ -249,5 +251,63 @@ describe('arrayGroupByKey', () => {
 	it('returns empty map for empty array', () => {
 		const result = arrayGroupByKey([], 'id' as never);
 		expect(result.size).toBe(0);
+	});
+});
+
+describe('sortItemsByKeys', () => {
+	/** What sortBy did before: a stable comparator sort on the keys. */
+	const reference = <T>(items: T[], keys: unknown[], descending: boolean): T[] => {
+		const order = descending ? -1 : 1;
+		return items
+			.map((item, i) => ({ item, key: keys[i] as number }))
+			.sort((a, b) => (a.key < b.key ? -order : a.key > b.key ? order : 0))
+			.map((entry) => entry.item);
+	};
+
+	const check = (keys: unknown[]) => {
+		const items = keys.map((_, i) => i);
+		for (const descending of [false, true]) {
+			expect(sortItemsByKeys(items, keys, descending)).toEqual(reference(items, keys, descending));
+		}
+	};
+
+	it('sorts small-range integers stably (counting sort)', () => {
+		check(Array.from({ length: 500 }, (_, i) => (i * 7) % 13));
+		check(Array.from({ length: 50 }, (_, i) => -(i % 5)));
+	});
+
+	it('sorts floats, negatives, infinities and signed zeros stably (radix sort)', () => {
+		const pool = [0, -0, 1.5, -1.5, 1e300, -1e300, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, 5e-324, 2 ** 40];
+		check(Array.from({ length: 1000 }, (_, i) => pool[(i * 31) % pool.length] * ((i % 3) + 1)));
+		check(Array.from({ length: 1000 }, (_, i) => Math.sin(i) * 1e6));
+	});
+
+	it('keeps -0 and 0 equal, in input order', () => {
+		const keys = Array.from({ length: 400 }, (_, i) => (i % 2 ? 0 : -0));
+		const items = keys.map((_, i) => i);
+		expect(sortItemsByKeys(items, keys, false)).toEqual(items);
+		expect(sortItemsByKeys(items, keys, true)).toEqual(items);
+	});
+
+	it('falls back to the comparator for NaN, strings and mixed keys', () => {
+		check(Array.from({ length: 300 }, (_, i) => (i % 7 === 0 ? Number.NaN : i % 10)));
+		check(Array.from({ length: 300 }, (_, i) => `k${i % 17}`));
+		check(Array.from({ length: 300 }, (_, i) => [3, '2', null, undefined, true][i % 5]));
+	});
+});
+
+describe('sortItemsBy', () => {
+	it('moves undefined items last without reading a key from them', () => {
+		const seen: unknown[] = [];
+		const result = sortItemsBy(
+			[3, undefined, 1, 2],
+			(item) => {
+				seen.push(item);
+				return item;
+			},
+			false,
+		);
+		expect(result).toEqual([1, 2, 3, undefined]);
+		expect(seen).toEqual([3, 1, 2]);
 	});
 });

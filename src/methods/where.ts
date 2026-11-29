@@ -32,10 +32,8 @@ export const whereMethod: MethodDefinition<'where'> = {
 		operatorOrValue?: WhereOperator | unknown,
 		value?: unknown,
 	): CoreCollection<T, CK> {
-		const arr = this.getArrayItems();
-
 		// Fast path: simple key on array-backed collection - use deferred execution
-		if (arr && typeof key === 'string' && !key.includes('.')) {
+		if (this.isArrayBacked() && typeof key === 'string' && !key.includes('.')) {
 			// where(key, value) - equality check
 			if (value === undefined && operatorOrValue !== undefined) {
 				return (this as unknown as { _extend: (op: unknown) => CoreCollection<T, CK> })._extend({

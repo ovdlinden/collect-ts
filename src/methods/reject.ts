@@ -32,6 +32,11 @@ const rejectFn = /* @__PURE__ */ lazy(
 				if (predicate ? !predicate(item, i++) : !item) yield item;
 			}
 		},
+	// The same step in push form
+	(predicate?: (item: unknown, i: number) => boolean) => (downstream) => {
+		let i = 0;
+		return (item) => ((predicate ? !predicate(item, i++) : !item) ? downstream(item) : true);
+	},
 )(function reject<T, CK extends CollectionKind>(
 	this: CoreCollection<T, CK>,
 	callback?: T | ((value: T, key: number | string) => boolean),

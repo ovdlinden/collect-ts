@@ -3,7 +3,7 @@
  * Enables lazy evaluation and optimized execution paths.
  */
 
-import { arrayFilterByKey, arrayFilterBySetKey, arrayMapByKey } from './arrayUtils.ts';
+import { arrayFilterByKey, arrayFilterBySetKey, arrayMapByKey, sortItemsBy } from './arrayUtils.ts';
 import type { WhereOperator } from './types.ts';
 
 /** @internal Execution mode for deferred pipeline */
@@ -31,59 +31,172 @@ export type Operation =
 	| { type: 'complex'; name: string; args: unknown[]; compilable: false };
 
 /**
- * Run pipeline operations sequentially on a source array.
- * This is the eager execution path.
+ * Run pipeline operations in order on a source array.
+ *
+ * A run of filter/map/skip/take operations is fused into one loop over the source, which
+ * stops as soon as a `take` is satisfied or `limit` results exist. A `sort` needs every
+ * item, so it ends the run before it and the operations after it start a new one.
  *
  * @param ops - Array of operations to apply
  * @param source - Source array to process
  * @param limit - Optional limit on result count
- * @returns Processed array
+ * @returns Processed array (the source itself when nothing changes it)
  */
 export function runPipeline<T>(ops: Operation[], source: T[], limit?: number): T[] {
 	let result: unknown[] = source;
-
-	for (const op of ops) {
-		switch (op.type) {
-			case 'filter':
-				result = arrayFilterByKey(result as T[], op.key as keyof T, op.value, op.operator as WhereOperator | '===');
-				break;
-			case 'filterCallback':
-				result = result.filter((item, i) => op.callback(item, i));
-				break;
-			case 'map':
-				result = arrayMapByKey(result as T[], op.key as keyof T);
-				break;
-			case 'mapCallback':
-				result = result.map((item, i) => op.callback(item, i));
-				break;
-			case 'filterSet':
-				result = arrayFilterBySetKey(result as T[], op.key as keyof T, op.values, op.include);
-				break;
-			case 'take':
-				if (result.length > op.n) result = result.slice(0, op.n);
-				break;
-			case 'skip':
-				if (op.n > 0) result = result.slice(op.n);
-				break;
-			case 'sort': {
-				const k = op.key as keyof T;
-				const desc = op.descending;
-				result = [...result].sort((a, b) => {
-					const av = (a as T)[k];
-					const bv = (b as T)[k];
-					const cmp = av < bv ? -1 : av > bv ? 1 : 0;
-					return desc ? -cmp : cmp;
-				});
-				break;
-			}
+	let start = 0;
+	for (let i = 0; i < ops.length; i++) {
+		const op = ops[i];
+		if (op.type === 'sort') {
+			result = runSegment(ops, start, i, result);
+			result = sortItemsBy(result, (item) => (item as Record<string, unknown>)[op.key], op.descending);
+			start = i + 1;
 		}
 	}
+	return runSegment(ops, start, ops.length, result, limit) as T[];
+}
 
-	if (limit !== undefined && result.length > limit) {
-		result = result.slice(0, limit);
+/** Operator codes for key-based filters, resolved once per run instead of once per item. */
+const LOOSE_EQ = 0;
+const STRICT_EQ = 1;
+const LOOSE_NE = 2;
+const GT = 3;
+const LT = 4;
+const GTE = 5;
+const LTE = 6;
+
+/** Same operator table as arrayFilterByKey: an unknown operator compares loosely. */
+function operatorCode(operator: string): number {
+	switch (operator) {
+		case '===':
+			return STRICT_EQ;
+		case '!=':
+		case '<>':
+			return LOOSE_NE;
+		case '>':
+			return GT;
+		case '<':
+			return LT;
+		case '>=':
+			return GTE;
+		case '<=':
+			return LTE;
+		default:
+			return LOOSE_EQ;
+	}
+}
+
+function compare(itemValue: unknown, code: number, value: unknown): boolean {
+	switch (code) {
+		case STRICT_EQ:
+			return itemValue === value;
+		case LOOSE_NE:
+			// biome-ignore lint/suspicious/noDoubleEquals: loose comparison by design
+			return itemValue != value;
+		case GT:
+			return (itemValue as number) > (value as number);
+		case LT:
+			return (itemValue as number) < (value as number);
+		case GTE:
+			return (itemValue as number) >= (value as number);
+		case LTE:
+			return (itemValue as number) <= (value as number);
+		default:
+			// biome-ignore lint/suspicious/noDoubleEquals: loose comparison by design
+			return itemValue == value;
+	}
+}
+
+/** Apply `ops[from..to)` (none of them a sort) to `source`, keeping at most `limit` results. */
+function runSegment(ops: Operation[], from: number, to: number, source: unknown[], limit?: number): unknown[] {
+	const count = to - from;
+	if (count === 0) {
+		return limit !== undefined && source.length > limit ? source.slice(0, limit) : source;
+	}
+	const stages = ops.slice(from, to);
+
+	// Without an early stop, one tight loop per operation beats a shared loop that
+	// dispatches on the operation (and reads a different key) for every item
+	if (limit === undefined && !stages.some((op) => op.type === 'take')) {
+		let result = source;
+		for (const op of stages) result = runSingle(op, result);
+		return result;
 	}
 
-	return result as T[];
+	// One loop for the whole run, so it can stop as soon as the take or limit is met.
+	// Each item walks the operations until one drops it; per-stage counters track
+	// skip/take progress and the index a callback sees.
+	const codes = stages.map((op) => (op.type === 'filter' ? operatorCode(op.operator) : 0));
+	const counters = new Array<number>(count).fill(0);
+	const max = limit ?? Number.POSITIVE_INFINITY;
+	const result: unknown[] = [];
+	if (max <= 0) return result;
+
+	outer: for (let i = 0; i < source.length; i++) {
+		let item = source[i];
+		for (let j = 0; j < count; j++) {
+			const op = stages[j];
+			switch (op.type) {
+				case 'filter':
+					if (!compare((item as Record<string, unknown>)[op.key], codes[j], op.value)) continue outer;
+					break;
+				case 'filterSet':
+					if (op.values.has((item as Record<string, unknown>)[op.key]) !== op.include) continue outer;
+					break;
+				case 'filterCallback':
+					if (!op.callback(item, counters[j]++)) continue outer;
+					break;
+				case 'map':
+					item = (item as Record<string, unknown>)[op.key];
+					break;
+				case 'mapCallback':
+					item = op.callback(item, counters[j]++);
+					break;
+				case 'skip':
+					// slice() semantics: a fractional count is truncated
+					if (counters[j] < Math.trunc(op.n)) {
+						counters[j]++;
+						continue outer;
+					}
+					break;
+				case 'take':
+					// Nothing after this item can get past a full take
+					if (counters[j] >= Math.trunc(op.n)) break outer;
+					counters[j]++;
+					break;
+			}
+		}
+		result.push(item);
+		if (result.length >= max) break;
+	}
+	return result;
+}
+
+/** A run of one operation: the tight single-purpose loops. */
+function runSingle(op: Operation, source: unknown[]): unknown[] {
+	switch (op.type) {
+		case 'filter':
+			return arrayFilterByKey(
+				source as Record<string, unknown>[],
+				op.key,
+				op.value,
+				op.operator as WhereOperator | '===',
+			);
+		case 'filterCallback':
+			return source.filter((item, i) => op.callback(item, i));
+		case 'map':
+			return arrayMapByKey(source as Record<string, unknown>[], op.key);
+		case 'mapCallback':
+			return source.map((item, i) => op.callback(item, i));
+		case 'filterSet':
+			return arrayFilterBySetKey(source as Record<string, unknown>[], op.key, op.values, op.include);
+		case 'take':
+			return source.length > op.n ? source.slice(0, op.n) : source;
+		case 'skip':
+			return op.n > 0 ? source.slice(op.n) : source;
+		default:
+			return source;
+	}
 }
 
 /**

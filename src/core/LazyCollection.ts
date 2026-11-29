@@ -9,7 +9,7 @@
  */
 
 import type { Collection } from './api.ts';
-import { DISPATCH, hasDispatch, type LazyTransform } from './method.ts';
+import { DISPATCH, hasDispatch, type LazySink, type LazyStage, type LazyTransform } from './method.ts';
 import type { CollectInput, CollectionKind } from './types.ts';
 
 type CollectFn<T> = (items: CollectInput<T>) => CoreCollection<T, CollectionKind>;
@@ -122,6 +122,9 @@ interface QueuedOp {
 
 const lazyMacros = new Map<string, (...args: unknown[]) => unknown>();
 
+/** Bounds of the generator functions LazyCollection.range() creates, for the push loop. */
+const rangeSources = new WeakMap<object, [from: number, to: number]>();
+
 // Streaming methods are dispatched through the proxy and typed through this merge.
 export interface LazyCollection<T> extends LazyCollectionMethods<T> {}
 
@@ -190,6 +193,57 @@ export class LazyCollection<T> implements Iterable<T> {
 	// === Internal helpers ===
 
 	/** Apply lazy transforms to source */
+	/**
+	 * Push every value through the lazy ops into `sink`, as one loop over the source,
+	 * until the sink or an op returns false. Returns false (and does nothing) when an op
+	 * has no push form, or queued ops need a materialised collection first.
+	 */
+	#push(sink: LazySink): boolean {
+		if (this.#cache || this.#queuedOps.length > 0) return false;
+		const ops = this.#lazyOps;
+		const stages: LazyStage[] = [];
+		for (let i = 0; i < ops.length; i++) {
+			const stage = ops[i].stage;
+			if (!stage) return false;
+			stages.push(stage);
+		}
+		let head = sink;
+		for (let i = stages.length - 1; i >= 0; i--) head = stages[i](head);
+
+		const range = typeof this.#source === 'function' ? rangeSources.get(this.#source) : undefined;
+		if (range) {
+			// The same numbers the range generator yields, without the generator
+			const [from, to] = range;
+			const step = from <= to ? 1 : -1;
+			for (let i = from; step > 0 ? i <= to : i >= to; i += step) {
+				if (!head(i)) break;
+			}
+			return true;
+		}
+
+		const source = typeof this.#source === 'function' ? this.#source() : this.#source;
+		if (Array.isArray(source)) {
+			for (let i = 0; i < source.length; i++) {
+				if (!head(source[i])) break;
+			}
+		} else {
+			for (const value of source) {
+				if (!head(value)) break;
+			}
+		}
+		return true;
+	}
+
+	/** All values after the lazy ops (not the queued ones), as a new array. */
+	#lazyValues(): T[] {
+		const values: T[] = [];
+		const pushed = this.#push((value) => {
+			values.push(value as T);
+			return true;
+		});
+		return pushed ? values : [...this.#applyLazyOps()];
+	}
+
 	#applyLazyOps(): Iterable<T> {
 		let current: Iterable<unknown> = typeof this.#source === 'function' ? this.#source() : this.#source;
 		for (const transform of this.#lazyOps) {
@@ -205,7 +259,7 @@ export class LazyCollection<T> implements Iterable<T> {
 		}
 
 		// Apply lazy ops first
-		const items = [...this.#applyLazyOps()];
+		const items = this.#lazyValues();
 
 		// Create collection and replay queued operations
 		let result: unknown = this.#collectFn(items);
@@ -234,7 +288,8 @@ export class LazyCollection<T> implements Iterable<T> {
 	}
 
 	toArray(): T[] {
-		return [...this];
+		if (this.#cache || this.#queuedOps.length > 0) return [...this];
+		return this.#lazyValues();
 	}
 
 	all(): T[] {
@@ -246,7 +301,24 @@ export class LazyCollection<T> implements Iterable<T> {
 	}
 
 	first(callback?: (item: T, index: number) => boolean): T | undefined {
+		// Straight over an array source when there is nothing to apply
+		const source = this.#source;
+		if (Array.isArray(source) && this.#lazyOps.length === 0 && this.#queuedOps.length === 0 && !this.#cache) {
+			for (let k = 0; k < source.length; k++) {
+				if (!callback || callback(source[k], k)) return source[k];
+			}
+			return undefined;
+		}
+
 		let i = 0;
+		let found: T | undefined;
+		const pushed = this.#push((value) => {
+			if (callback && !callback(value as T, i++)) return true;
+			found = value as T;
+			return false;
+		});
+		if (pushed) return found;
+
 		for (const item of this) {
 			if (!callback || callback(item, i++)) return item;
 		}
@@ -256,6 +328,8 @@ export class LazyCollection<T> implements Iterable<T> {
 	/** Iterate over items, stop if callback returns false */
 	each(callback: (item: T, index: number) => unknown): this {
 		let i = 0;
+		if (this.#push((value) => callback(value as T, i++) !== false)) return this;
+
 		for (const item of this) {
 			if (callback(item, i++) === false) break;
 		}
@@ -420,9 +494,11 @@ export class LazyCollection<T> implements Iterable<T> {
 
 	static range(from: number, to: number): ProxiedLazyCollection<number> {
 		const step = from <= to ? 1 : -1;
-		const lc = new LazyCollection<number>(function* () {
+		const source = function* () {
 			for (let i = from; step > 0 ? i <= to : i >= to; i += step) yield i;
-		});
+		};
+		rangeSources.set(source, [from, to]);
+		const lc = new LazyCollection<number>(source);
 		if (globalCollectFn) lc.setCollectFn(globalCollectFn as CollectFn<number>);
 		return wrapLazy(lc);
 	}
