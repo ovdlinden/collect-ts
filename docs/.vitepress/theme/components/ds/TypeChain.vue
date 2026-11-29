@@ -156,7 +156,7 @@ onBeforeUnmount(() => {
 	<figure ref="root" class="ct-typechain ct-panel m-0" data-pending :class="{ 'is-playing': playing }">
 		<figcaption class="ct-typechain-head">
 			<span>The type after each call</span>
-			<button v-if="played && !playing" type="button" class="ct-typechain-replay" @click="play">Replay</button>
+			<button v-if="played && !playing" type="button" class="ct-typechain-replay ct-hit" @click="play">Replay</button>
 		</figcaption>
 
 		<ol class="ct-typechain-list" aria-hidden="true">
@@ -231,10 +231,11 @@ onBeforeUnmount(() => {
 	height: 1.75rem;
 	padding: 0 0.75rem;
 	border-radius: var(--ct-radius-pill);
+	corner-shape: round;
 	font-size: 0.8125rem;
 	font-weight: 600;
 	color: var(--ct-accent-ink);
-	transition: background-color 150ms var(--ease-out);
+	transition: background-color var(--ct-motion-quick);
 }
 .ct-typechain-replay:hover {
 	background: var(--ct-accent-soft);
@@ -245,7 +246,7 @@ onBeforeUnmount(() => {
 	}
 }
 .ct-typechain-replay {
-	transition: background-color 150ms var(--ease-out), opacity 200ms var(--ease-out);
+	transition: background-color var(--ct-motion-quick), opacity var(--ct-motion-smooth);
 }
 
 /* The rail: one line through every call, a stop per call, the result filled. */
@@ -271,7 +272,7 @@ onBeforeUnmount(() => {
 	grid-template-columns: minmax(0, 1fr);
 	row-gap: 0.125rem;
 	padding: 0.625rem 0 0.625rem 1.875rem;
-	transition: opacity 200ms var(--ease-out);
+	transition: opacity var(--ct-motion-smooth);
 }
 .ct-typechain-step::before {
 	content: '';
@@ -281,9 +282,10 @@ onBeforeUnmount(() => {
 	width: 1rem;
 	height: 1rem;
 	border-radius: 50%;
+	corner-shape: round;
 	background: var(--ct-surface-raised);
 	box-shadow: inset 0 0 0 2px var(--ct-accent);
-	transition: scale 200ms var(--ease-out), opacity 200ms var(--ease-out);
+	transition: scale var(--ct-motion-smooth), opacity var(--ct-motion-smooth);
 }
 .ct-typechain-step.is-last::before {
 	background: var(--ct-accent);
@@ -376,7 +378,7 @@ onBeforeUnmount(() => {
 	white-space: nowrap;
 	color: var(--ct-ink-muted);
 	opacity: 0;
-	transition: opacity 180ms var(--ease-out);
+	transition: opacity var(--ct-motion-quick);
 }
 .ct-typechain-step:not(:first-child) .ct-typechain-type {
 	padding-left: 1ch;
@@ -394,7 +396,7 @@ onBeforeUnmount(() => {
 }
 /* While it plays, the part a call changed lights up as it arrives. */
 .is-playing .ct-typechain-type.is-shown mark {
-	animation: ct-changed 1.1s var(--ease-out);
+	animation: ct-changed 1.1s var(--ct-ease-smooth);
 }
 @keyframes ct-changed {
 	from {
@@ -438,14 +440,15 @@ onBeforeUnmount(() => {
 	width: 0.5rem;
 	height: 0.5rem;
 	border-radius: 50%;
+	corner-shape: round;
 	box-shadow: inset 0 0 0 1.5px currentColor;
 	opacity: 0.6;
 }
 .ct-menu-enter-active {
-	transition: opacity 150ms var(--ease-out), scale 150ms var(--ease-out);
+	transition: opacity var(--ct-motion-quick), scale var(--ct-motion-quick);
 }
 .ct-menu-leave-active {
-	transition: opacity 100ms var(--ease-out);
+	transition: opacity 100ms var(--ct-ease-quick);
 }
 .ct-menu-enter-from {
 	opacity: 0;

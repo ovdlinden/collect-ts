@@ -11,11 +11,11 @@ import { type Analysis, analyze } from './sample.ts';
  * TypeScript 7 when the site builds, and every name in it carries the type the
  * compiler gives it, shown on hover (components/TypeTip.vue).
  *
- * A block marked ` ```ts types ` is held to more: a `// ^?` line prints the type
- * inline, a line marked `// [!code error]` shows the compiler's error under it,
- * and any other error fails the build, so a sample can't claim a type the
- * compiler disagrees with. An unmarked block that doesn't compile, such as one
- * that uses names from elsewhere, shows plain; `bun run docs:types` lists them.
+ * Every block must compile, or the build fails, so no example can drift from
+ * the library's types. A block marked ` ```ts types ` also prints `// ^?`
+ * queries inline and the compiler's error under a line marked
+ * `// [!code error]`, which must fail to compile. Names samples may use
+ * without declaring them are in fixtures.d.ts.
  */
 
 /** Errors fail `vitepress build`; in dev they show on the page and in the terminal. */
@@ -79,9 +79,13 @@ export function transformerTypes(): ShikiTransformer {
 			const analysis = analyze(code);
 			const unexpected = analysis.problems.filter((p) => !p.expected);
 			if (!strictBlock) {
-				// Compiles cleanly, or it shows as plain code
-				if (unexpected.length || analysis.queries.length) return;
-				analyses.set(this.meta, { ...analysis, problems: [] });
+				if (unexpected.length) {
+					const message = `[docs] a code sample does not compile:\n  ${unexpected.map((p) => `TS${p.code} on line ${p.line + 1}: ${p.message}`).join('\n  ')}\n\n${code}`;
+					if (strict) throw new Error(message);
+					console.warn(message);
+					return;
+				}
+				analyses.set(this.meta, { ...analysis, queries: [], problems: [] });
 				return analysis.code;
 			}
 

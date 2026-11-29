@@ -21,6 +21,7 @@ export type {
 	AsyncCollectionMacros,
 	AsyncGeneratorFactory,
 	GeneratorFactory,
+	LazyCollectionMacros,
 	ProxiedAsyncLazyCollection,
 	ProxiedLazyCollection,
 } from '#core/LazyCollection.ts';

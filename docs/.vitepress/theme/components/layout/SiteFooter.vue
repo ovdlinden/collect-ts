@@ -19,7 +19,7 @@ const links = [
 		<div class="ct-container py-14 flex flex-col md:flex-row md:items-end justify-between gap-10">
 			<div>
 				<CollectMark :size="30" />
-				<p class="mt-5 font-display text-[1.625rem] font-bold leading-tight tracking-[-0.03em] text-balance">Laravel's collections, typed for TypeScript.</p>
+				<p class="mt-5 font-display text-[1.625rem] font-bold leading-tight tracking-[-0.02em] text-balance">Laravel's collections, typed for TypeScript.</p>
 				<p class="mt-2 text-sm text-ink-muted">
 					Version {{ theme.version }}, in step with Laravel {{ theme.laravelVersion }}. MIT licensed.
 				</p>

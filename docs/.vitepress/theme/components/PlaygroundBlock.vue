@@ -107,11 +107,7 @@ onUnmounted(() => {
 		ref="root"
 		class="playground-block"
 		:class="{ 'is-active': isActive, 'is-loading': loading }"
-		:role="isActive ? undefined : 'button'"
-		:tabindex="isActive ? -1 : 0"
-		:aria-label="isActive ? undefined : 'Edit and run this example'"
 		@click="activate"
-		@keydown.enter.self.prevent="activate()"
 	>
 		<div v-show="!isLive" class="playground-code">
 			<slot />
@@ -126,10 +122,17 @@ onUnmounted(() => {
 		<div class="playground-output" :class="{ 'is-pending': isPending }" aria-live="polite">
 			<span class="playground-arrow" aria-hidden="true">→</span>
 			<pre class="playground-value" v-html="outputHtml" />
-			<span class="playground-hint" aria-hidden="true">
-				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
-				{{ loading ? 'Loading…' : isActive ? 'Editing' : 'Edit' }}
-			</span>
+			<!-- Clicking anywhere on the block edits it; for the keyboard, this is the control. -->
+			<button
+				type="button"
+				class="playground-hint ct-hit"
+				:aria-label="isActive ? 'Editing this example' : 'Edit and run this example'"
+				:aria-pressed="isActive"
+				@click.stop="activate()"
+			>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
+				<span aria-hidden="true">{{ loading ? 'Loading…' : isActive ? 'Editing' : 'Edit' }}</span>
+			</button>
 		</div>
 	</div>
 </template>
@@ -144,7 +147,7 @@ onUnmounted(() => {
 	box-shadow: inset 0 0 0 1px var(--ct-line);
 	cursor: text;
 	outline: none;
-	transition: box-shadow 150ms var(--ease-out);
+	transition: box-shadow var(--ct-motion-quick);
 }
 .playground-block:not(.is-active):hover {
 	box-shadow: inset 0 0 0 1px var(--ct-line-strong);
@@ -152,9 +155,8 @@ onUnmounted(() => {
 .playground-block.is-active {
 	box-shadow: inset 0 0 0 1px var(--ct-accent);
 }
-.playground-block:focus-visible {
-	outline: 2px solid var(--ct-accent);
-	outline-offset: 2px;
+.playground-block:has(.playground-hint:focus-visible) {
+	box-shadow: inset 0 0 0 1px var(--ct-accent);
 }
 
 .playground-code :deep(div[class*='language-']),
@@ -183,7 +185,7 @@ onUnmounted(() => {
 	font-family: var(--font-mono);
 	font-size: 0.875rem;
 	line-height: 1.7;
-	transition: opacity 150ms var(--ease-out);
+	transition: opacity var(--ct-motion-quick);
 }
 .playground-output.is-pending {
 	opacity: 0.45;
@@ -212,14 +214,14 @@ onUnmounted(() => {
 	font-size: 0.75rem;
 	font-weight: 600;
 	color: var(--ct-ink-tertiary);
-	transition: color 150ms var(--ease-out);
+	transition: color var(--ct-motion-quick);
 }
 .playground-hint svg {
 	width: 0.8125rem;
 	height: 0.8125rem;
 }
 .playground-block:not(.is-active):hover .playground-hint,
-.playground-block:not(.is-active):focus-visible .playground-hint,
+.playground-hint:focus-visible,
 .playground-block.is-active .playground-hint,
 .playground-block.is-loading .playground-hint {
 	color: var(--ct-accent-ink);

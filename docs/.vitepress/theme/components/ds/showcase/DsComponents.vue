@@ -23,7 +23,7 @@ const lazy = [
 	<div class="ct-wide flex flex-col gap-4">
 		<section class="ct-panel p-5 sm:p-6">
 			<div class="flex flex-wrap items-baseline justify-between gap-2">
-				<h3 class="m-0 font-display text-[1.125rem] font-bold tracking-[-0.02em]">Rail</h3>
+				<h3 class="m-0 font-display text-[1.125rem] font-bold tracking-[-0.01em]">Rail</h3>
 				<code class="text-[0.8125rem] text-ink-muted">&lt;!-- ct:rail lazy title="…" --&gt;</code>
 			</div>
 			<p class="m-0 mt-1 text-[0.9375rem] text-ink-muted max-w-[40rem]">A chain as stops on a rail, with how many items reach each stop. The filled stop is the result.</p>
@@ -35,7 +35,7 @@ const lazy = [
 
 		<section class="ct-panel p-5 sm:p-6">
 			<div class="flex flex-wrap items-baseline justify-between gap-2">
-				<h3 class="m-0 font-display text-[1.125rem] font-bold tracking-[-0.02em]">Tone</h3>
+				<h3 class="m-0 font-display text-[1.125rem] font-bold tracking-[-0.01em]">Tone</h3>
 				<code class="text-[0.8125rem] text-ink-muted">&lt;Tone tone="positive"&gt;</code>
 			</div>
 			<p class="m-0 mt-1 text-[0.9375rem] text-ink-muted max-w-[40rem]">A chip whose colour carries meaning. Benchmarks use positive for faster and caution for slower.</p>
@@ -51,7 +51,7 @@ const lazy = [
 
 		<section class="ct-panel p-5 sm:p-6">
 			<div class="flex flex-wrap items-baseline justify-between gap-2">
-				<h3 class="m-0 font-display text-[1.125rem] font-bold tracking-[-0.02em]">Stat</h3>
+				<h3 class="m-0 font-display text-[1.125rem] font-bold tracking-[-0.01em]">Stat</h3>
 				<code class="text-[0.8125rem] text-ink-muted">&lt;!-- ct:stats --&gt;</code>
 			</div>
 			<p class="m-0 mt-1 text-[0.9375rem] text-ink-muted max-w-[40rem]">One number and what it counts. Made from a two-column table.</p>
@@ -64,7 +64,7 @@ const lazy = [
 
 		<section class="ct-panel p-5 sm:p-6">
 			<div class="flex flex-wrap items-baseline justify-between gap-2">
-				<h3 class="m-0 font-display text-[1.125rem] font-bold tracking-[-0.02em]">Card</h3>
+				<h3 class="m-0 font-display text-[1.125rem] font-bold tracking-[-0.01em]">Card</h3>
 				<code class="text-[0.8125rem] text-ink-muted">&lt;!-- ct:cards --&gt;</code>
 			</div>
 			<p class="m-0 mt-1 text-[0.9375rem] text-ink-muted max-w-[40rem]">A title and a sentence or two. A link in the title cell links the whole card.</p>
@@ -76,7 +76,7 @@ const lazy = [
 
 		<section class="ct-panel p-5 sm:p-6">
 			<div class="flex flex-wrap items-baseline justify-between gap-2">
-				<h3 class="m-0 font-display text-[1.125rem] font-bold tracking-[-0.02em]">Install and call to action</h3>
+				<h3 class="m-0 font-display text-[1.125rem] font-bold tracking-[-0.01em]">Install and call to action</h3>
 				<code class="text-[0.8125rem] text-ink-muted">&lt;InstallTabs /&gt; · &lt;!-- ct:cta --&gt;</code>
 			</div>
 			<p class="m-0 mt-1 text-[0.9375rem] text-ink-muted max-w-[40rem]">The install command for your package manager, and the one link to follow after a section.</p>

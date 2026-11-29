@@ -66,7 +66,8 @@ export function analyze(raw: string): Analysis {
 	if (hit) return hit;
 
 	const { prelude, code, queries } = splitSample(raw);
-	const header = /from ['"]collect-ts['"]/.test(raw) ? '' : HEADER;
+	// A sample that imports from the package brings its own names
+	const header = /from ['"]collect-ts(\/[^'"]*)?['"]/.test(raw) ? '' : HEADER;
 	const offset = header.length + prelude.length;
 	const source = header + prelude + code;
 	const starts = lineStarts(code);

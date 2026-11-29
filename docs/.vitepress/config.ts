@@ -102,9 +102,16 @@ export default defineConfigWithTheme<ThemeConfig>({
 		['meta', { name: 'theme-color', content: '#0f131a', media: '(prefers-color-scheme: dark)' }],
 	],
 
-	// Link previews: the page's own title and description.
-	transformHead({ title, description }) {
+	// Link previews: the page's own title and description. The fonts the first screen needs load first.
+	transformHead({ title, description, assets }) {
+		const fonts = [/figtree-latin-wght-normal[\w.-]*\.woff2$/, /bricolage-grotesque-latin-opsz-normal[\w.-]*\.woff2$/]
+			.map((pattern) => assets.find((asset) => pattern.test(asset)))
+			.filter((asset): asset is string => asset !== undefined);
 		return [
+			...fonts.map((href): [string, Record<string, string>] => [
+				'link',
+				{ rel: 'preload', href, as: 'font', type: 'font/woff2', crossorigin: '' },
+			]),
 			['meta', { property: 'og:type', content: 'website' }],
 			['meta', { property: 'og:site_name', content: site.title }],
 			['meta', { property: 'og:title', content: title }],

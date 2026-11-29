@@ -5,13 +5,13 @@ const STYLES = [
 		name: 'Display',
 		spec: 'Bricolage Grotesque, 700, 84px',
 		sample: 'Write the chain, read the result',
-		cls: 'font-display text-[2.75rem] lg:text-[5.25rem] font-bold tracking-[-0.045em] leading-[0.95]',
+		cls: 'font-display text-[2.75rem] lg:text-[5.25rem] font-bold tracking-[-0.015em] leading-[0.95]',
 	},
 	{
 		name: 'Heading',
 		spec: 'Bricolage Grotesque, 700, 36px',
 		sample: 'Keys survive every step',
-		cls: 'font-display text-[1.75rem] lg:text-[2.25rem] font-bold tracking-[-0.03em] leading-[1.08]',
+		cls: 'font-display text-[1.75rem] lg:text-[2.25rem] font-bold tracking-[-0.012em] leading-[1.08]',
 	},
 	{
 		name: 'Body',

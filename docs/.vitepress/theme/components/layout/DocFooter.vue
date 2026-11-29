@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useData, withBase } from 'vitepress';
 import { computed } from 'vue';
+import { travel } from '../../composables/viewTransitions.ts';
 import { type ThemeConfig, usePrevNext } from '../../site.ts';
 import CopyAsMarkdown from '../CopyAsMarkdown.vue';
 
@@ -25,6 +26,8 @@ const editUrl = computed(() => theme.value.editLink.replace(':path', source.valu
 			<a
 				v-if="links.prev"
 				:href="withBase(links.prev.link)"
+				@pointerdown="travel('back')"
+				@keydown.enter="travel('back')"
 				class="ct-panel flex flex-col gap-1 px-5 py-4 no-underline transition-shadow hover:shadow-[0_0_0_1px_var(--ct-line-strong)]"
 			>
 				<span class="text-[0.8125rem] text-ink-muted">Previous</span>
@@ -34,6 +37,8 @@ const editUrl = computed(() => theme.value.editLink.replace(':path', source.valu
 			<a
 				v-if="links.next"
 				:href="withBase(links.next.link)"
+				@pointerdown="travel('forward')"
+				@keydown.enter="travel('forward')"
 				class="ct-panel flex flex-col gap-1 px-5 py-4 text-right no-underline transition-shadow hover:shadow-[0_0_0_1px_var(--ct-line-strong)]"
 			>
 				<span class="text-[0.8125rem] text-ink-muted">Next</span>

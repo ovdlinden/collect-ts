@@ -112,12 +112,12 @@ onBeforeUnmount(() => {
 		<template v-if="run">
 			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 				<div class="rounded-[var(--ct-radius-md)] bg-complement-soft p-5">
-					<span class="block font-display text-[2.5rem] font-bold leading-none tracking-[-0.04em] tabular-nums text-complement-ink">{{ run.lazyCollection.ops }}/s</span>
-					<span class="mt-2 block text-[0.9375rem] text-ink"><code class="font-mono text-[0.875em]">.lazy()</code> stops once it has ten</span>
+					<span class="block font-display text-[2.5rem] font-bold leading-none tracking-[-0.015em] tabular-nums text-complement-ink [text-box:trim-both_cap_alphabetic]">{{ run.lazyCollection.ops }}/s</span>
+					<span class="mt-3 block text-[0.9375rem] text-ink"><code class="font-mono text-[0.875em]">.lazy()</code> stops once it has ten</span>
 				</div>
 				<div class="rounded-[var(--ct-radius-md)] bg-accent-soft p-5">
-					<span class="block font-display text-[2.5rem] font-bold leading-none tracking-[-0.04em] tabular-nums text-accent-ink">{{ run.collectionEager.ops }}/s</span>
-					<span class="mt-2 block text-[0.9375rem] text-ink">An eager chain builds every step first</span>
+					<span class="block font-display text-[2.5rem] font-bold leading-none tracking-[-0.015em] tabular-nums text-accent-ink [text-box:trim-both_cap_alphabetic]">{{ run.collectionEager.ops }}/s</span>
+					<span class="mt-3 block text-[0.9375rem] text-ink">An eager chain builds every step first</span>
 				</div>
 			</div>
 			<div class="flex flex-col gap-2" role="img" :aria-label="`Lazy runs ${times.toLocaleString('en')} times as often as eager`">
@@ -144,6 +144,7 @@ onBeforeUnmount(() => {
 .ct-bar-track {
 	height: 0.625rem;
 	border-radius: 999px;
+	corner-shape: round;
 	background: var(--ct-fill);
 	overflow: hidden;
 }
@@ -151,5 +152,6 @@ onBeforeUnmount(() => {
 	display: block;
 	height: 100%;
 	border-radius: inherit;
+	corner-shape: round;
 }
 </style>

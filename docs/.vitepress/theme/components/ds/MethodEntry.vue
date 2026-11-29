@@ -36,7 +36,7 @@ const parts = computed(() => {
 	<section class="ct-method" :data-method="name">
 		<div class="ct-method-head">
 			<slot name="heading" />
-			<a v-if="tryHref" :href="tryHref" class="ct-method-try" :aria-label="`Open ${name} in the playground`">
+			<a v-if="tryHref" :href="tryHref" class="ct-method-try ct-hit" :aria-label="`Try it: ${name} in the playground`">
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path d="M7 5l11 7-11 7z" />
 				</svg>
@@ -79,12 +79,13 @@ const parts = computed(() => {
 	height: 1.875rem;
 	padding: 0 0.75rem 0 0.625rem;
 	border-radius: 999px;
+	corner-shape: round;
 	font-size: 0.8125rem;
 	font-weight: 600;
 	color: var(--ct-accent-ink);
 	background: var(--ct-accent-soft);
 	text-decoration: none;
-	transition: filter 150ms var(--ease-out);
+	transition: filter var(--ct-motion-quick);
 }
 .ct-method-try:hover {
 	filter: brightness(0.96);
@@ -118,5 +119,14 @@ const parts = computed(() => {
 }
 .ct-method-body {
 	margin-top: 1.25rem;
+}
+/* With the heading trimmed to its ink (styles/prose.css), the space around it is measured from the ink too. */
+@supports (text-box: trim-both cap alphabetic) {
+	.ct-method {
+		padding-top: 2.875rem;
+	}
+	.ct-method-sig {
+		margin-top: 1rem;
+	}
 }
 </style>

@@ -417,6 +417,7 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	 * // → { name: 'Taylor', role: 'Developer' }
 	 *
 	 * @category Finding
+	 * @group As plain values
 	 */
 	all(): CK extends 'array' ? T[] : Record<string, T> {
 		if (this.#ops.length > 0 && this.#arrayItems) {
@@ -450,6 +451,7 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	 * // → { a: 1, b: 2, c: 3 }
 	 *
 	 * @category Finding
+	 * @group As plain values
 	 */
 	toArray(): T[] {
 		if (this.#ops.length > 0 && this.#arrayItems) {
@@ -477,6 +479,7 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	 * @see {@link isEmpty} - check whether the collection is empty
 	 *
 	 * @category Aggregating
+	 * @group Counting and summing
 	 */
 	count(): number {
 		if (this.#ops.length > 0 && this.#arrayItems) {
@@ -514,6 +517,7 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	 * @see {@link whenEmpty} - run a callback when the collection is empty
 	 *
 	 * @category Checking
+	 * @group Size
 	 */
 	isEmpty(): boolean {
 		return this.count() === 0;
@@ -539,6 +543,7 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	 * @see {@link whenNotEmpty} - run a callback when the collection has items
 	 *
 	 * @category Checking
+	 * @group Size
 	 */
 	isNotEmpty(): boolean {
 		return this.count() > 0;
@@ -579,6 +584,7 @@ export class CoreCollection<T, CK extends CollectionKind = 'array'> implements C
 	 * @see {@link all} - get the plain items
 	 *
 	 * @category Finding
+	 * @group As plain values
 	 */
 	toJson(spaces?: number): string {
 		return JSON.stringify(this.all(), null, spaces);

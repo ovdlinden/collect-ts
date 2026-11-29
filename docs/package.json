@@ -18,6 +18,7 @@
 		"@shikijs/langs": "^4.6.0",
 		"@shikijs/monaco": "^4.6.0",
 		"@tailwindcss/vite": "^4.3.5",
+		"@types/lodash": "^4.17.28",
 		"@types/markdown-it": "^14.2.0",
 		"acorn": "^8.19.0",
 		"acorn-loose": "^8.5.2",

@@ -49,6 +49,7 @@ const list = (): Step[] => (typeof props.steps === 'string' ? JSON.parse(props.s
 	height: 1.5rem;
 	padding: 0 0.625rem;
 	border-radius: 999px;
+	corner-shape: round;
 	font-size: 0.8125rem;
 	background: var(--stop-soft);
 	color: var(--stop-ink);
@@ -83,15 +84,27 @@ const list = (): Step[] => (typeof props.steps === 'string' ? JSON.parse(props.s
 	height: 1rem;
 	margin-top: -0.5rem;
 	border-radius: 50%;
+	corner-shape: round;
 	background: var(--ct-surface-raised);
 	box-shadow: inset 0 0 0 2px var(--stop);
 }
 .ct-chain-stop:last-child::before {
 	background: var(--stop);
 }
+@media (forced-colors: active) {
+	.ct-chain-stop::before {
+		forced-color-adjust: none;
+		background: Canvas;
+		box-shadow: inset 0 0 0 2px CanvasText;
+	}
+	.ct-chain-stop:last-child::before {
+		background: Highlight;
+	}
+}
 .ct-chain-count {
 	padding: 0.125rem 0.5625rem;
 	border-radius: 999px;
+	corner-shape: round;
 	font-size: 0.8125rem;
 	font-weight: 650;
 	font-variant-numeric: tabular-nums;

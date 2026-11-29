@@ -486,10 +486,26 @@ interface GroupedMethods {
 	methods: MethodDoc[];
 }
 
-// Define the order of groups per category
+// The topics on each reference page, in reading order. A method's topic is its `@group` tag in src/core/api.ts.
 const GROUP_ORDER: Record<string, string[]> = {
-	filtering: ['Callback Filters', 'Property Filters', 'Key Selection', 'Slicing', 'Deduplication', 'Existence Checks'],
-	// Add other categories as needed
+	creating: ['From values', 'Back to plain values'],
+	finding: ['First and last', 'By key', 'By position', 'Keys and values', 'As plain values'],
+	filtering: ['By callback', 'By key and value', 'By key', 'By position', 'By uniqueness', 'Testing for a value'],
+	transforming: [
+		'Generating items',
+		'Mapping',
+		'Reshaping',
+		'Adding and removing items',
+		'Looping',
+		'Branching',
+		'Passing the collection on',
+		'Debugging',
+	],
+	grouping: ['By key or callback', 'Into chunks'],
+	aggregating: ['Counting and summing', 'Averages and extremes', 'Reducing', 'Joining into a string'],
+	sorting: ['By value', 'By key', 'Reordering'],
+	combining: ['Merging', 'Pairing', 'Differences', 'Intersections'],
+	checking: ['Values', 'Keys', 'Size', 'Every item'],
 };
 
 function groupMethods(methods: MethodDoc[], category: string): GroupedMethods[] {
@@ -565,16 +581,20 @@ function generateGuidePage(
 
 	if (catDesc) lines.push(catDesc.description, '');
 
-	// Every method on the page at a glance: name, what it returns, and the first sentence of its description.
-	const ordered = groupMethods(methods, filename).flatMap((g) => g.methods);
-	lines.push('<!-- ct:summary -->', '', '| Method | Returns | What it does |', '| --- | --- | --- |');
-	for (const method of ordered) {
-		const returns = method.signature?.match(/\): (.+)$/)?.[1] ?? '';
-		lines.push(
-			`| [\`${method.name}\`](#${method.name.toLowerCase()}) | ${returns ? `\`${returns.replace(/\|/g, '\\|')}\`` : ''} | ${firstSentence(method.description).replace(/\|/g, '\\|')} |`,
-		);
+	// Every method on the page at a glance, by topic: its name, and the first sentence of its description.
+	// What a method returns shows only when it isn't a collection; that is the exception worth seeing.
+	for (const { group, methods: items } of groupMethods(methods, filename)) {
+		lines.push('<!-- ct:summary -->', '', `| ${group || 'Other'} | |`, '| --- | --- |');
+		for (const method of items) {
+			const returns = method.signature?.match(/\): (.+)$/)?.[1] ?? '';
+			const shown =
+				returns && !/^(Collection|LazyCollection|this)$/.test(returns) ? ` → \`${returns.replace(/\|/g, '\\|')}\`` : '';
+			lines.push(
+				`| [\`${method.name}\`](#${method.name.toLowerCase()})${shown} | ${firstSentence(method.description).replace(/\|/g, '\\|')} |`,
+			);
+		}
+		lines.push('');
 	}
-	lines.push('');
 
 	for (const { group, methods: items } of groupMethods(methods, filename)) {
 		if (group) lines.push(`## ${group}`, '');

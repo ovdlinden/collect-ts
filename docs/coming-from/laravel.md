@@ -149,14 +149,16 @@ collect([
 
 `pluck` checks its path against your types, nested paths included. A typo fails to compile instead of returning `undefined` at runtime.
 
-```ts static
+```ts types
+declare const users: User[]
+// ---cut---
 interface User {
   name: string
   email: string
   address: { city: string }
 }
 
-collect(users).pluck('address.cty')
+collect(users).pluck('address.cty') // [!code error]
 ```
 
 TypeScript rejects `'address.cty'` and lists the paths `User` has. `where`, `groupBy` and `sortBy` accept any string today, so a typo there still compiles. The [types guide](/guide/types) covers what is inferred.

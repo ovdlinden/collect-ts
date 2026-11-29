@@ -26,6 +26,9 @@ import type {
 
 type NonNullableItem<T> = T extends null | undefined ? never : T;
 
+/** A value `mapSpread` and `eachSpread` spread from an item: one of its elements when it is an array. */
+type SpreadElement<T> = T extends readonly (infer E)[] ? E : unknown;
+
 type PropertyKeys<T> =
 	NonNullableItem<T> extends never
 		? never
@@ -216,7 +219,8 @@ export type ProxiedArrayCollection<T> = ProxiedCollection<T, 'array'>;
 export interface LazyCollectFunction {
 	<T>(source: Iterable<T> | (() => Generator<T>)): ProxiedLazyCollection<T>;
 	range(from: number, to: number): ProxiedLazyCollection<number>;
-	times<T>(n: number, callback?: (index: number) => T): ProxiedLazyCollection<T | number>;
+	times(n: number): ProxiedLazyCollection<number>;
+	times<T>(n: number, callback: (index: number) => T): ProxiedLazyCollection<T>;
 	empty<T>(): ProxiedLazyCollection<T>;
 }
 
@@ -230,7 +234,8 @@ export interface AsyncCollectFunction {
 	<T>(source: () => Generator<T>): ProxiedAsyncLazyCollection<T>;
 	<T>(source: () => AsyncGenerator<T>): ProxiedAsyncLazyCollection<T>;
 	range(from: number, to: number): ProxiedAsyncLazyCollection<number>;
-	times<T>(n: number, callback?: (index: number) => T): ProxiedAsyncLazyCollection<T | number>;
+	times(n: number): ProxiedAsyncLazyCollection<number>;
+	times<T>(n: number, callback: (index: number) => T): ProxiedAsyncLazyCollection<T>;
 	empty<T>(): ProxiedAsyncLazyCollection<T>;
 }
 
@@ -303,11 +308,13 @@ export interface CollectFunction {
 
 /** Constructor and static helpers of {@link Collection}. */
 export interface CollectionConstructor {
-	new <T, CK extends CollectionKind = 'array'>(
+	new <T = unknown, CK extends CollectionKind = 'array'>(
 		items?: CollectInput<T> | CoreCollection<T, CollectionKind>,
 		isAssociative?: boolean,
 	): Collection<T, CK>;
-	readonly prototype: Collection<unknown, CollectionKind>;
+	// Like Array's prototype, typed loosely so `class Users extends Collection<User>` compiles
+	// biome-ignore lint/suspicious/noExplicitAny: any item type, as for Array.prototype
+	readonly prototype: Collection<any, CollectionKind>;
 	macro(name: string, fn: (...args: never[]) => unknown): void;
 	hasMacro(name: string): boolean;
 	flushMacros(): void;
@@ -327,6 +334,7 @@ export interface CollectionConstructor {
 	 * // → Collection { name: 'Taylor', role: 'admin' }
 	 *
 	 * @category Creating
+	 * @group From values
 	 */
 	make<U>(items?: Items<U> | CollectionParam<U>): Collection<U>;
 	/**
@@ -348,6 +356,7 @@ export interface CollectionConstructor {
 	 * // → Collection [1, 2]
 	 *
 	 * @category Creating
+	 * @group From values
 	 */
 	wrap<U>(value: Iterable<U> | U): Collection<U>;
 	/**
@@ -365,6 +374,7 @@ export interface CollectionConstructor {
 	 * // → [1, 2, 3]
 	 *
 	 * @category Creating
+	 * @group Back to plain values
 	 */
 	unwrap<U>(value: U[] | CollectionParam<U>): U[];
 	/**
@@ -377,10 +387,11 @@ export interface CollectionConstructor {
 	 * // → Collection []
 	 *
 	 * @example With a type parameter, the collection is typed from the start:
-	 * Collection.empty<User>()
-	 * // → Collection<User> []
+	 * Collection.empty<string>()
+	 * // → Collection []
 	 *
 	 * @category Creating
+	 * @group From values
 	 */
 	empty<U>(): Collection<U>;
 	/**
@@ -403,6 +414,7 @@ export interface CollectionConstructor {
 	 * @see {@link times} - build a collection by calling a function n times
 	 *
 	 * @category Transforming
+	 * @group Generating items
 	 */
 	range(from: number, to: number): Collection<number>;
 	/**
@@ -426,8 +438,10 @@ export interface CollectionConstructor {
 	 * @see {@link range} - build a range between two numbers
 	 *
 	 * @category Transforming
+	 * @group Generating items
 	 */
-	times<U>(number: number, callback?: (index: number) => U): Collection<U | number>;
+	times(number: number): Collection<number>;
+	times<U>(number: number, callback: (index: number) => U): Collection<U>;
 	/**
 	 * Creates a collection from a JSON string. An array becomes a list, an
 	 * object a keyed collection.
@@ -444,6 +458,7 @@ export interface CollectionConstructor {
 	 * // → Collection {a: 1, b: 2}
 	 *
 	 * @category Creating
+	 * @group From values
 	 */
 	fromJson<U>(json: string): Collection<U>;
 }
@@ -514,8 +529,10 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link first} - get the first item
 	 *
 	 * @category Finding
+	 * @group By key
 	 */
-	get(key: string | number | null, defaultValue?: T | (() => T)): T | undefined;
+	get(key: string | number | null): T | undefined;
+	get<D>(key: string | number | null, defaultValue: D | (() => D)): T | D;
 	/**
 	 * Returns the item at a key. When the key is missing, stores the default value
 	 * under it and returns that. The collection changes in place.
@@ -538,8 +555,9 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link put} - set the value at a key
 	 *
 	 * @category Finding
+	 * @group By key
 	 */
-	getOrPut(key: string | number | null, value: T | (() => T) | null): T;
+	getOrPut<D = T>(key: string | number | null, value: D | (() => D) | null): T | D;
 	/**
 	 * Returns the first item, or the first item that passes the callback.
 	 *
@@ -571,6 +589,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link firstWhere} - find by a key and value
 	 *
 	 * @category Finding
+	 * @group First and last
 	 */
 	first<S extends T>(callback: (value: T, key: string) => value is S): S | undefined;
 	first<S extends T, D>(callback: (value: T, key: string) => value is S, defaultValue: D | (() => D)): S | D;
@@ -600,6 +619,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link pop} - remove and return the last item
 	 *
 	 * @category Finding
+	 * @group First and last
 	 */
 	last<S extends T>(callback: (value: T, key: string) => value is S): S | undefined;
 	last<S extends T, D>(callback: (value: T, key: string) => value is S, defaultValue: D | (() => D)): S | D;
@@ -622,6 +642,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link has} - check whether a key exists
 	 *
 	 * @category Finding
+	 * @group Keys and values
 	 */
 	keys(): Collection<string>;
 	/**
@@ -643,6 +664,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link all} - get the underlying array or object
 	 *
 	 * @category Finding
+	 * @group Keys and values
 	 */
 	values(): Collection<T>;
 	/**
@@ -671,6 +693,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link transform} - change the collection in place
 	 *
 	 * @category Transforming
+	 * @group Mapping
 	 */
 	map<U>(callback: (value: T, key: CollectionKey<CK>) => U): Collection<U, CK>;
 	/**
@@ -692,6 +715,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link keyBy} - key the items by a property without changing them
 	 *
 	 * @category Transforming
+	 * @group Mapping
 	 */
 	mapWithKeys<U>(callback: (value: T, key: string) => [string, U]): Collection<U, 'assoc'>;
 	/**
@@ -715,6 +739,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link groupBy} - group the items without changing them
 	 *
 	 * @category Transforming
+	 * @group Mapping
 	 */
 	mapToDictionary<U>(callback: (value: T, key: string) => [string, U]): Collection<U[], 'assoc'>;
 	/**
@@ -737,6 +762,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link groupBy} - group the items without changing them
 	 *
 	 * @category Transforming
+	 * @group Mapping
 	 */
 	mapToGroups<K extends string, V>(callback: (value: T, key: string) => [K, V]): Collection<Collection<V>, 'assoc'>;
 	/**
@@ -761,6 +787,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link pipeInto} - pass the whole collection to a constructor
 	 *
 	 * @category Transforming
+	 * @group Mapping
 	 */
 	mapInto<U>(classType: new (value: T, key: CollectionKey<CK>) => U): Collection<U, CK>;
 	/**
@@ -786,8 +813,9 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link flatMap} - map and flatten the results
 	 *
 	 * @category Transforming
+	 * @group Mapping
 	 */
-	mapSpread<U>(callback: (...args: unknown[]) => U): Collection<U, CK>;
+	mapSpread<U>(callback: (...args: (SpreadElement<T> | CollectionKey<CK>)[]) => U): Collection<U, CK>;
 	/**
 	 * Maps each item to an array, then flattens the results by one level.
 	 *
@@ -804,6 +832,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link collapse} - flatten a list of arrays
 	 *
 	 * @category Transforming
+	 * @group Mapping
 	 */
 	flatMap<U>(callback: (value: T, key: CollectionKey<CK>) => U[]): Collection<U, CK>;
 	/**
@@ -829,6 +858,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link where} - filter by a key and value instead of a callback
 	 *
 	 * @category Filtering
+	 * @group By callback
 	 */
 	filter<S extends T>(callback: (value: T, key: CollectionKey<CK>) => value is S): Collection<S, CK>;
 	filter(callback?: (value: T, key: CollectionKey<CK>) => boolean): Collection<T, CK>;
@@ -852,6 +882,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link whereNotIn} - remove the items whose value is in a list
 	 *
 	 * @category Filtering
+	 * @group By callback
 	 */
 	reject<S extends T>(callback: (value: T, key: CollectionKey<CK>) => value is S): Collection<Exclude<T, S>, CK>;
 	reject(callback: T | ((value: T, key: CollectionKey<CK>) => boolean)): Collection<T, CK>;
@@ -874,6 +905,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link flatMap} - map, then collapse
 	 *
 	 * @category Transforming
+	 * @group Reshaping
 	 */
 	collapse(): Collection<Collapse<T>>;
 	/**
@@ -895,6 +927,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link flatten} - flatten nested structures
 	 *
 	 * @category Transforming
+	 * @group Reshaping
 	 */
 	collapseWithKeys(): Collection<unknown>;
 	/**
@@ -918,6 +951,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link dot} - flatten to dot-path keys
 	 *
 	 * @category Transforming
+	 * @group Reshaping
 	 */
 	flatten(): Collection<FlattenDepth<T, 20>>;
 	flatten(depth: 1): Collection<Collapse<T>>;
@@ -946,6 +980,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link values} - get only the values
 	 *
 	 * @category Transforming
+	 * @group Reshaping
 	 */
 	flip(): Collection<string, 'assoc'>;
 	/**
@@ -970,6 +1005,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link groupBy} - group by a key or callback
 	 *
 	 * @category Grouping
+	 * @group Into chunks
 	 */
 	chunk(size: number, preserveKeys?: boolean): Collection<Collection<T>>;
 	/**
@@ -997,6 +1033,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link groupBy} - group all equal values, adjacent or not
 	 *
 	 * @category Grouping
+	 * @group Into chunks
 	 */
 	chunkBy(keyOrCallback: ValueRetriever<T, unknown>, preserveKeys?: boolean): Collection<Collection<T>>;
 	/**
@@ -1026,6 +1063,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link groupBy} - group by a key or callback
 	 *
 	 * @category Grouping
+	 * @group Into chunks
 	 */
 	chunkWhile(callback: (value: T, key: string, chunk: Collection<T>) => boolean): Collection<Collection<T>>;
 	/**
@@ -1051,6 +1089,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link chunk} - split into chunks of a fixed size
 	 *
 	 * @category Grouping
+	 * @group Into chunks
 	 */
 	split(numberOfGroups: number): Collection<Collection<T>>;
 	/**
@@ -1070,6 +1109,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link chunk} - split into chunks of a fixed size
 	 *
 	 * @category Grouping
+	 * @group Into chunks
 	 */
 	splitIn(numberOfGroups: number): Collection<Collection<T>>;
 	/**
@@ -1097,6 +1137,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link forPage} - get one page of items
 	 *
 	 * @category Finding
+	 * @group By position
 	 */
 	slice(offset: number, length?: number): Collection<T>;
 	/**
@@ -1114,6 +1155,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link shuffle} - put the items in random order
 	 *
 	 * @category Sorting
+	 * @group Reordering
 	 */
 	reverse(): Collection<T>;
 	/**
@@ -1132,6 +1174,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link reverse} - reverse the order
 	 *
 	 * @category Sorting
+	 * @group Reordering
 	 */
 	shuffle(): Collection<T>;
 	/**
@@ -1167,6 +1210,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link splice} - insert items at a position
 	 *
 	 * @category Transforming
+	 * @group Reshaping
 	 */
 	pad(size: number, value: T): Collection<T>;
 	/**
@@ -1191,6 +1235,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link combine} - use one list as keys and another as values
 	 *
 	 * @category Combining
+	 * @group Pairing
 	 */
 	zip<U>(...arrays: U[][]): Collection<Collection<T | U>>;
 	/**
@@ -1230,6 +1275,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link doesntContain} - check that a value is missing
 	 *
 	 * @category Filtering
+	 * @group Testing for a value
 	 */
 	contains(
 		keyOrCallback: T | string | ((value: T, key: string) => boolean),
@@ -1262,6 +1308,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link doesntContain} - check that a value is missing
 	 *
 	 * @category Checking
+	 * @group Values
 	 */
 	containsStrict(keyOrValue: T | string | ((value: T, key: string) => boolean), value?: unknown): boolean;
 	/**
@@ -1291,6 +1338,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link containsStrict} - check with strict equality
 	 *
 	 * @category Checking
+	 * @group Values
 	 */
 	doesntContain(
 		keyOrCallback: T | string | ((value: T, key: string) => boolean),
@@ -1314,6 +1362,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link containsStrict} - check that a value is there
 	 *
 	 * @category Checking
+	 * @group Values
 	 */
 	doesntContainStrict(keyOrValue: T | string | ((value: T, key: string) => boolean), value?: T): boolean;
 	/**
@@ -1339,6 +1388,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link intersect} - get the values present in both
 	 *
 	 * @category Combining
+	 * @group Differences
 	 */
 	diff(items: Arrayable<T>): Collection<T, CK>;
 	/**
@@ -1360,6 +1410,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link diff} - compare with the default equality
 	 *
 	 * @category Combining
+	 * @group Differences
 	 */
 	diffUsing(items: Arrayable<T>, callback: (a: T, b: T) => number): Collection<T, CK>;
 	/**
@@ -1378,6 +1429,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link diffAssoc} - compare by key and value
 	 *
 	 * @category Combining
+	 * @group Differences
 	 */
 	diffKeys(items: Record<string, unknown> | CollectionParam): Collection<T, CK>;
 	/**
@@ -1399,6 +1451,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link diffKeys} - compare keys with the default equality
 	 *
 	 * @category Combining
+	 * @group Differences
 	 */
 	diffKeysUsing(
 		items: Record<string, unknown> | CollectionParam,
@@ -1422,6 +1475,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link diffKeys} - compare by keys only
 	 *
 	 * @category Combining
+	 * @group Differences
 	 */
 	diffAssoc(items: Collectable<T>): Collection<T, CK>;
 	/**
@@ -1445,6 +1499,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link diffUsing} - compare values with your own callback
 	 *
 	 * @category Combining
+	 * @group Differences
 	 */
 	diffAssocUsing(items: Collectable<T>, callback: (a: string, b: string) => number): Collection<T, CK>;
 	/**
@@ -1469,6 +1524,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link diff} - get the values that are not in the other collection
 	 *
 	 * @category Combining
+	 * @group Intersections
 	 */
 	intersect(items: Arrayable<T>): Collection<T, CK>;
 	/**
@@ -1490,6 +1546,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link intersect} - intersect with the default equality
 	 *
 	 * @category Combining
+	 * @group Intersections
 	 */
 	intersectUsing(items: Arrayable<T>, callback: (a: T, b: T) => number): Collection<T, CK>;
 	/**
@@ -1510,6 +1567,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link intersectAssocUsing} - compare keys with your own callback
 	 *
 	 * @category Combining
+	 * @group Intersections
 	 */
 	intersectAssoc(items: Collectable<T>): Collection<T, CK>;
 	/**
@@ -1532,6 +1590,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link intersectAssoc} - compare keys with the default equality
 	 *
 	 * @category Combining
+	 * @group Intersections
 	 */
 	intersectAssocUsing(items: Collectable<T>, callback: (a: string, b: string) => number): Collection<T, CK>;
 	/**
@@ -1550,6 +1609,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link diffKeys} - get the items whose keys are not in the other collection
 	 *
 	 * @category Combining
+	 * @group Intersections
 	 */
 	intersectByKeys(items: Record<string, unknown> | CollectionParam): Collection<T, CK>;
 	/**
@@ -1582,6 +1642,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link unique} - get the unique items
 	 *
 	 * @category Filtering
+	 * @group By uniqueness
 	 */
 	duplicates(callback?: ValueRetriever<T, unknown>, strict?: boolean): Collection<T>;
 	/**
@@ -1624,6 +1685,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link unique} - remove the duplicates
 	 *
 	 * @category Filtering
+	 * @group By uniqueness
 	 */
 	duplicatesStrict(callback?: ValueRetriever<T, unknown>): Collection<T>;
 	/**
@@ -1659,6 +1721,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link mode} - get the most frequent value
 	 *
 	 * @category Aggregating
+	 * @group Averages and extremes
 	 */
 	median(key?: string): number | null;
 	/**
@@ -1695,6 +1758,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link avg} - get the mean
 	 *
 	 * @category Aggregating
+	 * @group Averages and extremes
 	 */
 	mode(key?: string): T[] | null;
 	/**
@@ -1715,6 +1779,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link count} - get the total number of items
 	 *
 	 * @category Grouping
+	 * @group By key or callback
 	 */
 	countBy(countBy?: ValueRetriever<T, string>): Collection<number, 'assoc'>;
 	/**
@@ -1743,6 +1808,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link count} - count the items instead
 	 *
 	 * @category Aggregating
+	 * @group Counting and summing
 	 */
 	sum(keyOrCallback?: ValueRetriever<T, number>): number;
 	/**
@@ -1771,6 +1837,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link median} - get the median
 	 *
 	 * @category Aggregating
+	 * @group Averages and extremes
 	 */
 	avg(keyOrCallback?: ValueRetriever<T, number>): number | null;
 	/**
@@ -1807,6 +1874,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link median} - get the median
 	 *
 	 * @category Aggregating
+	 * @group Averages and extremes
 	 */
 	average(keyOrCallback?: ValueRetriever<T, number>): number | null;
 	/**
@@ -1833,6 +1901,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link avg} - get the average
 	 *
 	 * @category Aggregating
+	 * @group Averages and extremes
 	 */
 	min(keyOrCallback?: ValueRetriever<T, number>): number | null;
 	/**
@@ -1859,6 +1928,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link avg} - get the average
 	 *
 	 * @category Aggregating
+	 * @group Averages and extremes
 	 */
 	max(keyOrCallback?: ValueRetriever<T, number>): number | null;
 	/**
@@ -1893,6 +1963,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link filter} - keep the matching items
 	 *
 	 * @category Aggregating
+	 * @group Counting and summing
 	 */
 	percentage(callback: (value: T, key: CollectionKey<CK>) => boolean, precision?: number): number | null;
 	/**
@@ -1917,6 +1988,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link concat} - append the values and ignore the keys
 	 *
 	 * @category Combining
+	 * @group Merging
 	 */
 	merge(items: Collectable<T>): Collection<T, CK>;
 	/**
@@ -1945,6 +2017,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link replaceRecursive} - replace nested values instead of merging them
 	 *
 	 * @category Combining
+	 * @group Merging
 	 */
 	mergeRecursive(items: Record<string, unknown> | CollectionParam): Collection<unknown, CK>;
 	/**
@@ -1964,6 +2037,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link combine} - use the values as keys
 	 *
 	 * @category Combining
+	 * @group Merging
 	 */
 	union(items: Collectable<T>): Collection<T, CK>;
 	/**
@@ -1989,6 +2063,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link mapWithKeys} - build key and value pairs with a callback
 	 *
 	 * @category Combining
+	 * @group Pairing
 	 */
 	combine<U>(values: Arrayable<U>): Collection<U, 'assoc'>;
 	/**
@@ -2017,8 +2092,9 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link zip} - pair by index instead of building every combination
 	 *
 	 * @category Combining
+	 * @group Pairing
 	 */
-	crossJoin<U>(...lists: Arrayable<U>[]): Collection<(T | U)[]>;
+	crossJoin<U extends unknown[]>(...lists: { [K in keyof U]: Arrayable<U[K]> }): Collection<[T, ...U]>;
 	/**
 	 * Appends the values of the given array or collection to the end. Unlike
 	 * `merge`, it ignores the keys of the given items.
@@ -2041,6 +2117,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link push} - append items to this collection in place
 	 *
 	 * @category Combining
+	 * @group Merging
 	 */
 	concat(source: Arrayable<T>): Collection<T>;
 	/**
@@ -2067,8 +2144,9 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link get} - read the value at a key
 	 *
 	 * @category Transforming
+	 * @group Adding and removing items
 	 */
-	put(key: string | number, value: T): this;
+	put<V = T>(key: string | number, value: V): Collection<T | V, CK>;
 	/**
 	 * Removes the item at a key and returns it, or the default value when the key
 	 * is missing. The collection changes in place.
@@ -2094,6 +2172,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link pop} - remove the last item
 	 *
 	 * @category Finding
+	 * @group By key
 	 */
 	pull(key: string | number): T | undefined;
 	pull<D>(key: string | number, defaultValue: D | (() => D)): T | D;
@@ -2120,6 +2199,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link pop} - remove from the end
 	 *
 	 * @category Transforming
+	 * @group Adding and removing items
 	 */
 	push(...values: T[]): this;
 	/**
@@ -2146,6 +2226,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link shift} - remove from the start
 	 *
 	 * @category Transforming
+	 * @group Adding and removing items
 	 */
 	prepend(value: T, key?: string | number): this;
 	/**
@@ -2164,6 +2245,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link push} - add to the end
 	 *
 	 * @category Transforming
+	 * @group Adding and removing items
 	 */
 	unshift(...values: T[]): this;
 	/**
@@ -2192,6 +2274,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link last} - read the last item without removing it
 	 *
 	 * @category Transforming
+	 * @group Adding and removing items
 	 */
 	pop(): T | null;
 	pop(count: 1): T | null;
@@ -2222,6 +2305,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link first} - read the first item without removing it
 	 *
 	 * @category Transforming
+	 * @group Adding and removing items
 	 */
 	shift(): T | null;
 	shift(count: 1): T | null;
@@ -2244,6 +2328,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link put} - set a value by key
 	 *
 	 * @category Transforming
+	 * @group Adding and removing items
 	 */
 	add(item: T): this;
 	/**
@@ -2270,6 +2355,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link only} - keep only the given keys
 	 *
 	 * @category Transforming
+	 * @group Adding and removing items
 	 */
 	forget(keys: string | number | (string | number)[]): this;
 	/**
@@ -2287,6 +2373,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link filter} - filter with a callback
 	 *
 	 * @category Filtering
+	 * @group By key
 	 */
 	except(keys: (string | number)[] | Collection<string | number> | null): Collection<T>;
 	/**
@@ -2304,6 +2391,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link select} - pick properties from each item
 	 *
 	 * @category Filtering
+	 * @group By key
 	 */
 	only(keys: (string | number)[] | Collection<string | number> | null): Collection<T>;
 	/**
@@ -2328,6 +2416,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link pluck} - read one property of each item
 	 *
 	 * @category Transforming
+	 * @group Mapping
 	 */
 	select(keys: (string | number)[] | Collection<string | number, CollectionKind> | null): Collection<Partial<T>, CK>;
 	/**
@@ -2362,6 +2451,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link contains} - check whether a value exists
 	 *
 	 * @category Checking
+	 * @group Keys
 	 */
 	has(key: string | number | (string | number)[]): boolean;
 	/**
@@ -2384,6 +2474,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link contains} - check whether a value exists
 	 *
 	 * @category Checking
+	 * @group Keys
 	 */
 	hasAny(key: string | number | (string | number)[]): boolean;
 	/**
@@ -2427,6 +2518,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link countBy} - count the items per group instead
 	 *
 	 * @category Grouping
+	 * @group By key or callback
 	 */
 	groupBy(groupBy: ValueRetriever<T, string | string[]>, preserveKeys?: boolean): Collection<Collection<T>, 'assoc'>;
 	/**
@@ -2452,6 +2544,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link mapWithKeys} - transform and key in one step
 	 *
 	 * @category Grouping
+	 * @group By key or callback
 	 */
 	keyBy(keyBy: ValueRetriever<T, string>): Collection<T, 'assoc'>;
 	/**
@@ -2484,6 +2577,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link filter} - keep only the passing items
 	 *
 	 * @category Grouping
+	 * @group By key or callback
 	 */
 	partition<S extends T>(
 		callback: (value: T, key: string) => value is S,
@@ -2526,6 +2620,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link firstWhere} - get the first matching item
 	 *
 	 * @category Finding
+	 * @group Keys and values
 	 */
 	search(value: T | ((value: T, key: CollectionKey<CK>) => boolean), strict?: boolean): CollectionKey<CK> | false;
 	/**
@@ -2560,6 +2655,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link search} - find an item's key
 	 *
 	 * @category Finding
+	 * @group By position
 	 */
 	before(value: T | ((value: T, key: string) => boolean), strict?: boolean): T | null;
 	/**
@@ -2594,6 +2690,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link search} - find an item's key
 	 *
 	 * @category Finding
+	 * @group By position
 	 */
 	after(value: T | ((value: T, key: string) => boolean), strict?: boolean): T | null;
 	/**
@@ -2630,6 +2727,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link sortKeys} - sort by the keys
 	 *
 	 * @category Sorting
+	 * @group By value
 	 */
 	sort(callback?: ((a: T, b: T) => number) | number): Collection<T>;
 	/**
@@ -2653,6 +2751,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link sortByDesc} - sort by a key in descending order
 	 *
 	 * @category Sorting
+	 * @group By value
 	 */
 	sortDesc(_options?: number): Collection<T>;
 	/**
@@ -2693,6 +2792,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link reverse} - reverse the order
 	 *
 	 * @category Sorting
+	 * @group By value
 	 */
 	sortBy(callback: ValueRetriever<T, unknown>, _options?: number, descending?: boolean): Collection<T>;
 	/**
@@ -2729,6 +2829,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link sortDesc} - sort plain values in descending order
 	 *
 	 * @category Sorting
+	 * @group By value
 	 */
 	sortByDesc(callback: ValueRetriever<T, unknown>, options?: number): Collection<T>;
 	/**
@@ -2746,6 +2847,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link sort} - sort by the values
 	 *
 	 * @category Sorting
+	 * @group By key
 	 */
 	sortKeys(_options?: number, descending?: boolean): Collection<T>;
 	/**
@@ -2763,6 +2865,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link sortDesc} - sort the values in descending order
 	 *
 	 * @category Sorting
+	 * @group By key
 	 */
 	sortKeysDesc(options?: number): Collection<T>;
 	/**
@@ -2789,6 +2892,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link sortKeysDesc} - sort the keys in descending order
 	 *
 	 * @category Sorting
+	 * @group By key
 	 */
 	sortKeysUsing(callback: (a: string, b: string) => number): Collection<T>;
 	/**
@@ -2805,6 +2909,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link skipWhile} - skip while a condition holds
 	 *
 	 * @category Filtering
+	 * @group By position
 	 */
 	skip(count: number): Collection<T>;
 	/**
@@ -2831,6 +2936,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link skip} - skip a fixed number of items
 	 *
 	 * @category Filtering
+	 * @group By position
 	 */
 	skipUntil(value: T | ((value: T, key: string) => boolean)): Collection<T>;
 	/**
@@ -2851,6 +2957,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link skip} - skip a fixed number of items
 	 *
 	 * @category Filtering
+	 * @group By position
 	 */
 	skipWhile(value: T | ((value: T, key: string) => boolean)): Collection<T>;
 	/**
@@ -2874,6 +2981,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link takeWhile} - take items while a condition holds
 	 *
 	 * @category Filtering
+	 * @group By position
 	 */
 	take(limit: number): Collection<T>;
 	/**
@@ -2900,6 +3008,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link take} - take a fixed number of items
 	 *
 	 * @category Filtering
+	 * @group By position
 	 */
 	takeUntil(value: T | ((value: T, key: string) => boolean)): Collection<T>;
 	/**
@@ -2920,6 +3029,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link take} - take a fixed number of items
 	 *
 	 * @category Filtering
+	 * @group By position
 	 */
 	takeWhile(value: T | ((value: T, key: string) => boolean)): Collection<T>;
 	/**
@@ -2956,6 +3066,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link toString} - get a comma-separated string
 	 *
 	 * @category Aggregating
+	 * @group Joining into a string
 	 */
 	implode(value: string | ((value: T, key: CollectionKey<CK>) => unknown), glue?: string): string;
 	/**
@@ -2985,6 +3096,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link toString} - get a comma-separated string
 	 *
 	 * @category Aggregating
+	 * @group Joining into a string
 	 */
 	join(glue: string, finalGlue?: string): string;
 	/**
@@ -3007,6 +3119,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link toJson} - serialize to JSON
 	 *
 	 * @category Finding
+	 * @group As plain values
 	 */
 	toString(): string;
 	/**
@@ -3033,6 +3146,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link isEmpty} - check whether the collection is empty
 	 *
 	 * @category Checking
+	 * @group Size
 	 */
 	containsOneItem(callback?: (value: T, key: CollectionKey<CK>) => boolean): boolean;
 	/**
@@ -3067,6 +3181,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link count} - get the exact count
 	 *
 	 * @category Checking
+	 * @group Size
 	 */
 	hasMany(
 		keyOrCallback?: string | ((value: T, key: CollectionKey<CK>) => boolean),
@@ -3105,6 +3220,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link hasMany} - check for more than one match
 	 *
 	 * @category Checking
+	 * @group Size
 	 */
 	hasSole(
 		keyOrCallback?: string | ((value: T, key: CollectionKey<CK>) => boolean),
@@ -3140,6 +3256,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link firstOrFail} - get the first item, throwing when there is none
 	 *
 	 * @category Finding
+	 * @group First and last
 	 */
 	sole<S extends T>(callback: (value: T, key: CollectionKey<CK>) => value is S): S;
 	sole(
@@ -3174,6 +3291,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link sole} - require exactly one match
 	 *
 	 * @category Finding
+	 * @group First and last
 	 */
 	firstOrFail<S extends T>(callback: (value: T, key: string) => value is S): S;
 	firstOrFail(keyOrCallback?: string | ((value: T, key: string) => boolean), operator?: unknown, value?: unknown): T;
@@ -3204,6 +3322,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link value} - get the first item's value at a path
 	 *
 	 * @category Transforming
+	 * @group Mapping
 	 */
 	pluck<P extends Path<T>>(path: P): Collection<PathValue<T, P>, CK>;
 	pluck<P extends Path<T>, K extends Path<T>>(path: P, key: K): Collection<PathValue<T, P>, 'assoc'>;
@@ -3236,6 +3355,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link each} - loop over the items without transforming them
 	 *
 	 * @category Transforming
+	 * @group Mapping
 	 */
 	transform(callback: (value: T, key: string) => T): this;
 	/**
@@ -3262,6 +3382,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link take} - take the first n items
 	 *
 	 * @category Finding
+	 * @group By position
 	 */
 	nth(step: number, offset?: number): Collection<T>;
 	/**
@@ -3285,6 +3406,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link first} - get the first item
 	 *
 	 * @category Finding
+	 * @group By position
 	 */
 	random(number?: number | ((collection: Collection<T>) => number), preserveKeys?: boolean): T | Collection<T>;
 	/**
@@ -3317,6 +3439,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link split} - split into a set number of groups
 	 *
 	 * @category Grouping
+	 * @group Into chunks
 	 */
 	sliding(size?: number, step?: number): Collection<Collection<T>>;
 	/**
@@ -3334,6 +3457,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link pad} - pad to a set size
 	 *
 	 * @category Transforming
+	 * @group Reshaping
 	 */
 	multiply(multiplier: number): Collection<T>;
 	/**
@@ -3359,6 +3483,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link replaceRecursive} - replace inside nested objects
 	 *
 	 * @category Combining
+	 * @group Merging
 	 */
 	replace(items: Collectable<T>): Collection<T, CK>;
 	/**
@@ -3379,6 +3504,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link mergeRecursive} - merge nested objects instead
 	 *
 	 * @category Combining
+	 * @group Merging
 	 */
 	replaceRecursive(items: Record<string, unknown> | CollectionParam): Collection<unknown, CK>;
 	/**
@@ -3413,6 +3539,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link take} - take from the start or the end
 	 *
 	 * @category Transforming
+	 * @group Adding and removing items
 	 */
 	splice(offset: number, length?: number, replacement?: T | T[]): Collection<T, CK>;
 	/**
@@ -3442,6 +3569,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link flatten} - flatten nested arrays
 	 *
 	 * @category Transforming
+	 * @group Reshaping
 	 */
 	dot(): Collection<unknown>;
 	/**
@@ -3473,6 +3601,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link dot} - flatten to dot paths
 	 *
 	 * @category Transforming
+	 * @group Reshaping
 	 */
 	undot(): Collection<unknown>;
 	/**
@@ -3507,6 +3636,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link duplicates} - get the duplicate items instead
 	 *
 	 * @category Filtering
+	 * @group By uniqueness
 	 */
 	unique(keyOrCallback?: ValueRetriever<T, unknown>, strict?: boolean): Collection<T>;
 	/**
@@ -3532,6 +3662,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link duplicatesStrict} - find duplicates with strict equality
 	 *
 	 * @category Filtering
+	 * @group By uniqueness
 	 */
 	uniqueStrict(keyOrCallback?: ValueRetriever<T, unknown>): Collection<T>;
 	/**
@@ -3575,6 +3706,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link filter} - filter with a callback
 	 *
 	 * @category Filtering
+	 * @group By key and value
 	 */
 	where(key: string, operatorOrValue?: WhereOperator | unknown, value?: unknown): Collection<T, CK>;
 	/**
@@ -3610,6 +3742,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link whereIn} - match against a list of values
 	 *
 	 * @category Filtering
+	 * @group By key and value
 	 */
 	whereStrict(key: string, value: unknown): Collection<T, CK>;
 	/**
@@ -3637,6 +3770,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link where} - match a single value
 	 *
 	 * @category Filtering
+	 * @group By key and value
 	 */
 	whereIn(key: string, values: unknown[], strict?: boolean): Collection<T, CK>;
 	/**
@@ -3660,6 +3794,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link whereNotInStrict} - exclude the matches instead
 	 *
 	 * @category Filtering
+	 * @group By key and value
 	 */
 	whereInStrict(key: string, values: unknown[]): Collection<T, CK>;
 	/**
@@ -3687,6 +3822,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link reject} - remove items with a callback
 	 *
 	 * @category Filtering
+	 * @group By key and value
 	 */
 	whereNotIn(key: string, values: unknown[], strict?: boolean): Collection<T, CK>;
 	/**
@@ -3710,6 +3846,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link whereInStrict} - keep the matches instead
 	 *
 	 * @category Filtering
+	 * @group By key and value
 	 */
 	whereNotInStrict(key: string, values: unknown[]): Collection<T, CK>;
 	/**
@@ -3751,6 +3888,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link where} - filter by a key and value
 	 *
 	 * @category Filtering
+	 * @group By key and value
 	 */
 	whereBetween(key: string, values: [number, number]): Collection<T, CK>;
 	/**
@@ -3792,6 +3930,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link where} - filter by a key and value
 	 *
 	 * @category Filtering
+	 * @group By key and value
 	 */
 	whereNotBetween(key: string, values: [number, number]): Collection<T, CK>;
 	/**
@@ -3824,6 +3963,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link where} - filter by a key and value
 	 *
 	 * @category Filtering
+	 * @group By key and value
 	 */
 	whereNull(key?: string): Collection<T, CK>;
 	/**
@@ -3853,6 +3993,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link filter} - filter with a callback
 	 *
 	 * @category Filtering
+	 * @group By key and value
 	 */
 	whereNotNull(key?: string): Collection<T, CK>;
 	/**
@@ -3872,6 +4013,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link filter} - filter with a callback
 	 *
 	 * @category Filtering
+	 * @group By key and value
 	 */
 	whereInstanceOf<U>(type: new (...args: unknown[]) => U): Collection<U>;
 	/**
@@ -3904,6 +4046,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link where} - get every matching item
 	 *
 	 * @category Finding
+	 * @group First and last
 	 */
 	firstWhere(key: string, operatorOrValue?: WhereOperator | unknown, value?: unknown): T | undefined;
 	/**
@@ -3932,6 +4075,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link eachSpread} - spread nested arrays into the callback
 	 *
 	 * @category Transforming
+	 * @group Looping
 	 */
 	each(callback: (value: T, key: string) => unknown): this;
 	/**
@@ -3967,8 +4111,9 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link each} - loop without spreading
 	 *
 	 * @category Transforming
+	 * @group Looping
 	 */
-	eachSpread(callback: (...args: unknown[]) => unknown): this;
+	eachSpread(callback: (...args: (SpreadElement<T> | CollectionKey<CK>)[]) => unknown): this;
 	/**
 	 * Reduces the collection to a single value. The callback receives the carry,
 	 * the item and its key, and returns the next carry.
@@ -3993,7 +4138,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   .reduce((carry, user) => {
 	 *     carry[user.id] = user.name
 	 *     return carry
-	 *   }, {})
+	 *   }, {} as Record<number, string>)
 	 * // → { 1: 'Taylor', 2: 'Abigail' }
 	 *
 	 * @see {@link reduceSpread} - carry several values at once
@@ -4001,6 +4146,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link reduceInto} - fill an object in place
 	 *
 	 * @category Aggregating
+	 * @group Reducing
 	 */
 	reduce<U>(callback: (accumulator: U, value: T, key: string) => U, initial: U): U;
 	/**
@@ -4024,8 +4170,9 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link reduceInto} - fill an object in place
 	 *
 	 * @category Aggregating
+	 * @group Reducing
 	 */
-	reduceSpread<U extends unknown[]>(callback: (...args: [...U, T, string]) => U, ...initial: U): U;
+	reduceSpread<U extends [] | unknown[]>(callback: (...args: [...U, T, string]) => NoInfer<U>, ...initial: U): U;
 	/**
 	 * Reduces the collection with access to each key. It works exactly like
 	 * `reduce`, which already passes the key as the third argument, and exists for
@@ -4040,12 +4187,13 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *     .reduceWithKeys((carry, value, key) => {
 	 *         carry[key] = value * 2
 	 *         return carry
-	 *     }, {})
+	 *     }, {} as Record<string, number>)
 	 * // → { a: 2, b: 4, c: 6 }
 	 *
 	 * @see {@link reduce} - write the shorter name
 	 *
 	 * @category Aggregating
+	 * @group Reducing
 	 */
 	reduceWithKeys<U>(callback: (carry: U, value: T, key: string) => U, initial: U): U;
 	/**
@@ -4069,7 +4217,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 *   { name: 'Abigail', active: true },
 	 *   { name: 'James', active: false },
 	 * ])
-	 *   .reduceInto([], (carry, user) => {
+	 *   .reduceInto([] as string[], (carry, user) => {
 	 *     if (user.active) carry.push(user.name)
 	 *   })
 	 * // → ['Taylor', 'Abigail']
@@ -4078,6 +4226,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link reduceSpread} - reduce to several values
 	 *
 	 * @category Aggregating
+	 * @group Reducing
 	 */
 	reduceInto<U>(initial: U, callback: (carry: U, value: T, key: string) => void): U;
 	/**
@@ -4108,6 +4257,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link contains} - check whether a value exists
 	 *
 	 * @category Checking
+	 * @group Every item
 	 */
 	every(keyOrCallback: string | ((value: T, key: string) => boolean), operator?: unknown, value?: unknown): boolean;
 	/**
@@ -4128,6 +4278,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link every} - check whether every item passes
 	 *
 	 * @category Checking
+	 * @group Every item
 	 */
 	some(keyOrCallback: T | ((value: T, key: string) => boolean), operator?: unknown, value?: unknown): boolean;
 	/**
@@ -4149,8 +4300,9 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link toJson} - get compact JSON
 	 *
 	 * @category Finding
+	 * @group As plain values
 	 */
-	toPrettyJson(): string;
+	toPrettyJson(indent?: number): string;
 	/**
 	 * Returns a new collection with the same items. Use it to get a separate copy,
 	 * or to turn a subclass back into a plain collection.
@@ -4173,6 +4325,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link toBase} - turn a subclass into a plain collection
 	 *
 	 * @category Transforming
+	 * @group Passing the collection on
 	 */
 	collect(): Collection<T>;
 	/**
@@ -4190,6 +4343,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link collect} - get a new copy of the collection
 	 *
 	 * @category Transforming
+	 * @group Passing the collection on
 	 */
 	toBase(): Collection<T>;
 	/**
@@ -4214,7 +4368,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * // → '3 users'
 	 *
 	 * @example With a function defined elsewhere:
-	 * const formatUsers = (c) => c.pluck('name').join(', ')
+	 * const formatUsers = (c: Collection<{ name: string }>) => c.pluck('name').join(', ')
 	 * collect([{ name: 'Taylor' }, { name: 'Abigail' }])
 	 *     .pipe(formatUsers)
 	 * // → 'Taylor, Abigail'
@@ -4224,6 +4378,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link pipeThrough} - pass it through several callbacks
 	 *
 	 * @category Transforming
+	 * @group Passing the collection on
 	 */
 	pipe<U>(callback: (collection: this) => U): U;
 	/**
@@ -4247,6 +4402,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link mapInto} - create an instance for each item
 	 *
 	 * @category Transforming
+	 * @group Passing the collection on
 	 */
 	pipeInto<U>(classType: new (collection: this) => U): U;
 	/**
@@ -4259,15 +4415,15 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @example
 	 * collect([1, 2, 3])
 	 *     .pipeThrough([
-	 *         c => c.sum(),      // 6
-	 *         n => n * 2,        // 12
-	 *         n => `Total: ${n}` // 'Total: 12'
+	 *         c => c.sum(),
+	 *         n => n * 2,
+	 *         n => `Total: ${n}`,
 	 *     ])
 	 * // → 'Total: 12'
 	 *
 	 * @example With reusable steps:
-	 * const addTax = (c) => c.map(p => p * 1.1)
-	 * const round = (c) => c.map(p => Math.round(p))
+	 * const addTax = (c: Collection<number>) => c.map(p => p * 1.1)
+	 * const round = (c: Collection<number>) => c.map(p => Math.round(p))
 	 * collect([100, 200])
 	 *     .pipeThrough([addTax, round])
 	 *     .all()
@@ -4276,8 +4432,16 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link pipe} - pass the collection to a single callback
 	 *
 	 * @category Transforming
+	 * @group Passing the collection on
 	 */
-	pipeThrough<R>(callbacks: ((value: unknown) => unknown)[]): R;
+	pipeThrough<A>(callbacks: [(collection: this) => A]): A;
+	pipeThrough<A, B>(callbacks: [(collection: this) => A, (value: A) => B]): B;
+	pipeThrough<A, B, C>(callbacks: [(collection: this) => A, (value: A) => B, (value: B) => C]): C;
+	pipeThrough<A, B, C, D>(callbacks: [(collection: this) => A, (value: A) => B, (value: B) => C, (value: C) => D]): D;
+	pipeThrough<A, B, C, D, E>(
+		callbacks: [(collection: this) => A, (value: A) => B, (value: B) => C, (value: C) => D, (value: D) => E],
+	): E;
+	pipeThrough<R = unknown>(callbacks: ((value: never) => unknown)[]): R;
 	/**
 	 * Passes the collection to the callback and returns the collection unchanged.
 	 * Use it for logging or other side effects in the middle of a chain.
@@ -4296,6 +4460,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link dump} - log the items
 	 *
 	 * @category Transforming
+	 * @group Passing the collection on
 	 */
 	tap(callback?: (collection: this) => void): this;
 	/**
@@ -4326,6 +4491,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link tap} - run any callback in the middle of a chain
 	 *
 	 * @category Transforming
+	 * @group Debugging
 	 */
 	dump(...args: unknown[]): this;
 	/**
@@ -4338,17 +4504,19 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @example
 	 * collect([1, 2, 3])
 	 *     .map(n => n * 2)
-	 *     .dd()  // Logs: [2, 4, 6], then throws
-	 *     .filter(n => n > 3)  // Never reached
+	 *     .dd()
+	 * // logs: [2, 4, 6], then throws
 	 *
 	 * @example With a label:
-	 * collect(users)
-	 *     .filter(u => u.active)
-	 *     .dd('active users')  // Logs active users, then throws
+	 * collect([{ name: 'Ada', active: true }, { name: 'Alan', active: false }])
+	 *     .where('active', true)
+	 *     .dd('active users')
+	 * // logs: 'active users', [{ name: 'Ada', active: true }], then throws
 	 *
 	 * @see {@link dump} - dump and carry on
 	 *
 	 * @category Transforming
+	 * @group Debugging
 	 */
 	dd(...args: unknown[]): never;
 	/**
@@ -4385,6 +4553,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * // throws UnexpectedValueException
 	 *
 	 * @category Checking
+	 * @group Every item
 	 */
 	ensure(type: string | (new (...args: never[]) => unknown) | (string | (new (...args: never[]) => unknown))[]): this;
 	/**
@@ -4412,6 +4581,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link skip} - skip the first n items
 	 *
 	 * @category Filtering
+	 * @group By position
 	 */
 	forPage(page: number, perPage: number): Collection<T>;
 	/**
@@ -4431,7 +4601,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * // → 'Taylor'
 	 *
 	 * @example With a default:
-	 * collect([])
+	 * collect([] as { name: string }[])
 	 *     .value('name', 'Unknown')
 	 * // → 'Unknown'
 	 *
@@ -4439,8 +4609,10 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link first} - get the first item
 	 *
 	 * @category Finding
+	 * @group First and last
 	 */
-	value<K extends keyof T>(key: K, defaultValue?: T[K] | (() => T[K])): T[K] | undefined;
+	value<K extends keyof T>(key: K): T[K] | undefined;
+	value<K extends keyof T, D>(key: K, defaultValue: D | (() => D)): T[K] | D;
 	/**
 	 * Runs the callback when the condition is truthy and returns its result. The
 	 * callback receives the collection and the condition's value. Pass a second
@@ -4483,6 +4655,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link whenNotEmpty} - run a callback when the collection has items
 	 *
 	 * @category Transforming
+	 * @group Branching
 	 */
 	when<V, U = this>(
 		value: V | ((self: this) => V),
@@ -4528,6 +4701,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link unlessNotEmpty} - run a callback when the collection is empty
 	 *
 	 * @category Transforming
+	 * @group Branching
 	 */
 	unless<V, U = this>(
 		value: V | ((self: this) => V),
@@ -4543,7 +4717,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @returns Result of executed callback, or the collection unchanged
 	 *
 	 * @example Filling in a default:
-	 * collect([])
+	 * collect([] as string[])
 	 *     .whenEmpty(c => c.push('default'))
 	 *     .all()
 	 * // → ['default']
@@ -4558,8 +4732,10 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link isEmpty} - check whether the collection is empty
 	 *
 	 * @category Transforming
+	 * @group Branching
 	 */
-	whenEmpty<U = this>(callback: (collection: this) => U, defaultCallback?: (collection: this) => U): this | U;
+	whenEmpty<U = this>(callback: (collection: this) => U): this | U;
+	whenEmpty<U, D>(callback: (collection: this) => U, defaultCallback: (collection: this) => D): U | D;
 	/**
 	 * Runs the callback when the collection has items and returns its result. Pass
 	 * a second callback to run when it is empty.
@@ -4590,8 +4766,10 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link isNotEmpty} - check whether the collection has items
 	 *
 	 * @category Transforming
+	 * @group Branching
 	 */
-	whenNotEmpty<U = this>(callback: (collection: this) => U, defaultCallback?: (collection: this) => U): this | U;
+	whenNotEmpty<U = this>(callback: (collection: this) => U): this | U;
+	whenNotEmpty<U, D>(callback: (collection: this) => U, defaultCallback: (collection: this) => D): U | D;
 	/**
 	 * Runs the callback when the collection has items. It is an alias of
 	 * `whenNotEmpty`.
@@ -4607,7 +4785,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * // → [2, 4, 6]
 	 *
 	 * @example On an empty collection, the callback does not run:
-	 * collect([])
+	 * collect([] as string[])
 	 *     .unlessEmpty(c => c.push('item'))
 	 *     .all()
 	 * // → []
@@ -4616,8 +4794,10 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link unlessNotEmpty} - run a callback when the collection is empty
 	 *
 	 * @category Transforming
+	 * @group Branching
 	 */
-	unlessEmpty<U = this>(callback: (collection: this) => U, defaultCallback?: (collection: this) => U): this | U;
+	unlessEmpty<U = this>(callback: (collection: this) => U): this | U;
+	unlessEmpty<U, D>(callback: (collection: this) => U, defaultCallback: (collection: this) => D): U | D;
 	/**
 	 * Runs the callback when the collection is empty. It is an alias of
 	 * `whenEmpty`.
@@ -4642,8 +4822,10 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link unlessEmpty} - run a callback when the collection is not empty
 	 *
 	 * @category Transforming
+	 * @group Branching
 	 */
-	unlessNotEmpty<U = this>(callback: (collection: this) => U, defaultCallback?: (collection: this) => U): this | U;
+	unlessNotEmpty<U = this>(callback: (collection: this) => U): this | U;
+	unlessNotEmpty<U, D>(callback: (collection: this) => U, defaultCallback: (collection: this) => D): U | D;
 	/**
 	 * Checks whether a key exists. It mirrors PHP's `ArrayAccess` and is used
 	 * internally for array-like access.
@@ -4665,6 +4847,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link offsetGet} - get the value at a key
 	 *
 	 * @category Checking
+	 * @group Keys
 	 */
 	offsetExists(key: string | number): boolean;
 	/**
@@ -4689,6 +4872,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link offsetSet} - set the value at a key
 	 *
 	 * @category Finding
+	 * @group By key
 	 */
 	offsetGet(key: string | number): T;
 	/**
@@ -4721,6 +4905,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link offsetGet} - get the value at a key
 	 *
 	 * @category Transforming
+	 * @group Adding and removing items
 	 */
 	offsetSet(key: string | number | null, value: T): void;
 	/**
@@ -4746,6 +4931,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link offsetSet} - set the value at a key
 	 *
 	 * @category Transforming
+	 * @group Adding and removing items
 	 */
 	offsetUnset(key: string | number): void;
 	/**
@@ -4768,6 +4954,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link zip} - pair items by index
 	 *
 	 * @category Combining
+	 * @group Pairing
 	 */
 	with<U>(related: ProxiedCollection<U, CollectionKind>): WithCollection<T, U>;
 	/**
@@ -4809,6 +4996,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link collect} - turn a lazy collection back into a regular one
 	 *
 	 * @category Transforming
+	 * @group Passing the collection on
 	 */
 	lazy(): ProxiedLazyCollection<T>;
 	/**
@@ -4832,6 +5020,7 @@ export interface CollectionMethods<T, CK extends CollectionKind = 'array'> {
 	 * @see {@link lazy} - get a lazy collection
 	 *
 	 * @category Searching
+	 * @group First and last
 	 */
 	lazyFirst(callback?: (value: T, key: number) => boolean): T | undefined;
 }

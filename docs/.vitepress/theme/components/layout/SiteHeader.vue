@@ -1,34 +1,56 @@
 <script setup lang="ts">
 import { useData, withBase } from 'vitepress';
 import { onMounted, ref } from 'vue';
-import { crossfade } from '../../composables/viewTransitions.ts';
+import { useHeadings } from '../../composables/headings.ts';
 import { type ThemeConfig, useActive } from '../../site.ts';
+import AppearanceMenu from './AppearanceMenu.vue';
 import CollectMark from './CollectMark.vue';
+import JumpMenu from './JumpMenu.vue';
+import PageTitle from './PageTitle.vue';
 
-defineProps<{ menuOpen: boolean; hasMenu: boolean }>();
-const emit = defineEmits<{ toggleMenu: [] }>();
-
-const { theme, isDark } = useData<ThemeConfig>();
+/**
+ * The header: the mark, the main sections, the page title once the page's own
+ * title has scrolled away, and search, GitHub, appearance and (on small
+ * screens) the menu. Search and the menu open through command invokers, so
+ * they work before the page's scripts have loaded; browsers without invokers
+ * get the same through the click handlers.
+ */
+const { theme } = useData<ThemeConfig>();
 const { isActive, isWithin } = useActive();
+const { collapsed } = useHeadings();
 
 // ⌘K on Apple devices, Ctrl K elsewhere. Decided after mount, so the server render matches.
 const shortcut = ref('Ctrl K');
+const invokers = ref(true);
 onMounted(() => {
 	if (/Mac|iPhone|iPad/.test(navigator.platform)) shortcut.value = '⌘K';
+	invokers.value = 'commandForElement' in HTMLButtonElement.prototype;
 });
 
-function openSearch() {
-	document.dispatchEvent(new CustomEvent('open-search'));
+/** Opens a modal dialog by id, for browsers without command invokers. */
+function open(id: string) {
+	if (invokers.value) return;
+	const dialog = document.getElementById(id);
+	if (dialog instanceof HTMLDialogElement && !dialog.open) dialog.showModal();
 }
 </script>
 
 <template>
-	<header class="sticky top-0 z-50 [view-transition-name:ct-header] h-[var(--ct-header)] border-b border-line bg-surface/85 backdrop-blur-xl backdrop-saturate-150">
-		<div class="ct-container h-full flex items-center gap-6">
-			<a :href="withBase('/')" class="flex items-center gap-2.5 text-ink no-underline shrink-0 hover:opacity-75 transition-opacity">
-				<CollectMark :size="24" />
-				<span class="font-display text-[1.125rem] font-bold tracking-[-0.03em]">collect-ts</span>
-			</a>
+	<header
+		class="ct-header ct-bar sticky top-0 z-50 [view-transition-name:ct-header] h-[var(--ct-header)]"
+		:class="{ 'is-collapsed': collapsed }"
+	>
+		<div class="ct-container h-full flex items-center gap-3 md:gap-6">
+			<div class="grid min-w-0 flex-1 md:flex-none items-center [grid-template-areas:'stack']">
+				<a :href="withBase('/')" class="[grid-area:stack] flex w-fit items-center gap-2.5 text-ink no-underline hover:opacity-75 transition-opacity" aria-label="collect-ts home">
+					<CollectMark :size="24" />
+					<span class="ct-wordmark font-display text-[1.125rem] font-bold tracking-[-0.02em]" aria-hidden="true">collect-ts</span>
+				</a>
+				<!-- Phones: the page title takes the wordmark's place, beside the mark. -->
+				<div class="[grid-area:stack] md:hidden min-w-0 ml-[calc(24px+0.375rem)] flex">
+					<PageTitle />
+				</div>
+			</div>
 
 			<nav class="hidden md:flex items-center gap-1" aria-label="Main">
 				<a
@@ -41,24 +63,31 @@ function openSearch() {
 				>{{ item.text }}</a>
 			</nav>
 
-			<div class="ml-auto flex items-center gap-1.5">
+			<div class="hidden md:flex min-w-0 flex-1 items-center">
+				<PageTitle />
+			</div>
+
+			<div class="ml-auto flex flex-none items-center gap-1.5">
 				<button
 					type="button"
-					class="flex items-center gap-2 h-9 pl-3 pr-2 rounded-full bg-surface-raised text-ink-muted shadow-[0_0_0_1px_var(--ct-line)] transition-[color,box-shadow] hover:text-ink hover:shadow-[0_0_0_1px_var(--ct-line-strong)] md:min-w-44"
-					aria-label="Search the docs"
-					@click="openSearch"
+					class="ct-hit flex items-center gap-2 h-9 w-9 md:w-auto justify-center md:justify-start md:pl-3 md:pr-2 rounded-full bg-surface-raised text-ink-muted shadow-[0_0_0_1px_var(--ct-line)] transition-[color,box-shadow] hover:text-ink hover:shadow-[0_0_0_1px_var(--ct-line-strong)] forced-colors:outline md:min-w-44"
+					aria-keyshortcuts="Meta+K Control+K /"
+					aria-haspopup="dialog"
+					commandfor="ct-search"
+					command="show-modal"
+					@click="open('ct-search')"
 				>
 					<svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
 						<circle cx="11" cy="11" r="7" />
 						<path d="m20 20-3.5-3.5" />
 					</svg>
-					<span class="hidden md:inline text-[0.875rem]">Search</span>
-					<kbd class="hidden md:inline ml-auto px-1.5 py-0.5 rounded-md bg-fill font-sans text-[0.75rem] font-medium text-ink-muted">{{ shortcut }}</kbd>
+					<span class="max-md:sr-only text-[0.875rem]">Search</span>
+					<kbd class="hidden md:inline ml-auto px-1.5 py-0.5 rounded-md bg-fill font-sans text-[0.75rem] font-medium text-ink-muted" aria-hidden="true">{{ shortcut }}</kbd>
 				</button>
 
 				<a
 					:href="theme.github"
-					class="size-9 grid place-items-center rounded-full text-ink-muted hover:text-ink hover:bg-fill transition-colors"
+					class="ct-hit max-sm:hidden size-9 grid place-items-center rounded-full text-ink-muted hover:text-ink hover:bg-fill transition-colors"
 					aria-label="collect-ts on GitHub"
 				>
 					<svg class="size-[1.125rem]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -66,36 +95,24 @@ function openSearch() {
 					</svg>
 				</a>
 
-				<button
-					type="button"
-					class="size-9 grid place-items-center rounded-full text-ink-muted hover:text-ink hover:bg-fill transition-colors"
-					:aria-label="isDark ? 'Switch to light theme' : 'Switch to dark theme'"
-					@click="crossfade(() => (isDark = !isDark))"
-				>
-					<svg v-if="isDark" class="size-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
-						<circle cx="12" cy="12" r="4.5" />
-						<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-					</svg>
-					<svg v-else class="size-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
-					</svg>
-				</button>
+				<AppearanceMenu />
 
 				<button
-					v-if="hasMenu"
 					type="button"
-					class="lg:hidden size-10 grid place-items-center rounded-full text-ink-muted hover:text-ink hover:bg-fill transition-colors"
-					:aria-expanded="menuOpen"
-					aria-controls="ct-menu"
-					:aria-label="menuOpen ? 'Close menu' : 'Open menu'"
-					@click="emit('toggleMenu')"
+					class="ct-hit lg:hidden size-10 grid place-items-center rounded-full text-ink-muted hover:text-ink hover:bg-fill transition-colors"
+					aria-label="Open menu"
+					aria-haspopup="dialog"
+					commandfor="ct-menu"
+					command="show-modal"
+					@click="open('ct-menu')"
 				>
-					<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
-						<path v-if="menuOpen" d="M6 6l12 12M18 6L6 18" />
-						<path v-else d="M4 8h16M4 16h16" />
+					<svg class="ct-menu-glyph size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+						<line x1="4" y1="8" x2="20" y2="8" />
+						<line x1="4" y1="16" x2="20" y2="16" />
 					</svg>
 				</button>
 			</div>
 		</div>
+		<JumpMenu />
 	</header>
 </template>

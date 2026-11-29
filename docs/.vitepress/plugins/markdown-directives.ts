@@ -255,6 +255,16 @@ export function directivesPlugin(md: MarkdownRenderer): void {
 			summary(_args, at) {
 				tableRows(at);
 				tokens[at].attrJoin('class', 'ct-summary');
+				// The topic is the first header; the empty second one gets a name screen readers announce.
+				for (let j = at; j <= blockEnd(at); j++) {
+					if (tokens[j].type !== 'th_open' || tokens[j + 1]?.type !== 'inline' || tokens[j + 1].content.trim())
+						continue;
+					const text = new state.Token('text', '', 0);
+					text.content = 'What it does';
+					tokens[j + 1].content = text.content;
+					tokens[j + 1].children = [text];
+					tokens[j].attrJoin('class', 'sr-only');
+				}
 				return null;
 			},
 			bench(args, at) {

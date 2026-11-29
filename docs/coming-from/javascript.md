@@ -47,7 +47,7 @@ The jobs that need a `reduce` with an accumulator in plain JavaScript are single
 const countByStatus = orders.reduce((acc, order) => {
   acc[order.status] = (acc[order.status] ?? 0) + 1
   return acc
-}, {})
+}, {} as Record<string, number>)
 ```
 
 ```ts [collect-ts]

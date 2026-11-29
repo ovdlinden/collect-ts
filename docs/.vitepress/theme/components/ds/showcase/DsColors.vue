@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import { useData } from 'vitepress';
+import { computed, onMounted, ref } from 'vue';
 import { contrast } from '../../../contrast.ts';
 import { type ColorToken, color, cssVar } from '../../../tokens.ts';
 
 // Every colour token, drawn in the current theme. Switch the theme to see the other set.
 const { isDark } = useData();
+// The server renders the light set; the browser switches after hydrating, so the two renders match.
+const mounted = ref(false);
+onMounted(() => (mounted.value = true));
+const mode = computed(() => (mounted.value && isDark.value ? 'dark' : 'light'));
 
 const GROUPS: { title: string; note: string; tokens: { token: ColorToken; name: string; on?: ColorToken }[] }[] = [
 	{
@@ -68,13 +73,13 @@ const GROUPS: { title: string; note: string; tokens: { token: ColorToken; name: 
 	},
 ];
 
-const ratio = (token: ColorToken, on: ColorToken) => contrast(token, on, isDark.value ? 'dark' : 'light').toFixed(1);
+const ratio = (token: ColorToken, on: ColorToken) => contrast(token, on, mode.value).toFixed(1);
 </script>
 
 <template>
 	<div class="ct-wide flex flex-col gap-4">
 		<section v-for="group in GROUPS" :key="group.title" class="ct-panel p-5 sm:p-6">
-			<h3 class="m-0 font-display text-[1.125rem] font-bold tracking-[-0.02em]">{{ group.title }}</h3>
+			<h3 class="m-0 font-display text-[1.125rem] font-bold tracking-[-0.01em]">{{ group.title }}</h3>
 			<p class="m-0 mt-1 text-[0.9375rem] text-ink-muted max-w-[40rem]">{{ group.note }}</p>
 			<ul class="list-none m-0 mt-5 p-0 grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
 				<li v-for="c in group.tokens" :key="c.token" class="flex items-center gap-3 min-w-0">
@@ -87,7 +92,7 @@ const ratio = (token: ColorToken, on: ColorToken) => contrast(token, on, isDark.
 						<span class="text-[0.9375rem] font-semibold">{{ c.name }}</span>
 						<code class="text-[0.75rem] text-ink-muted truncate">{{ cssVar(c.token) }}</code>
 						<span class="text-[0.75rem] text-ink-tertiary tabular-nums">
-							{{ color[c.token][isDark ? 'dark' : 'light'] }}<template v-if="c.on"> · {{ ratio(c.token, c.on) }}:1</template>
+							{{ color[c.token][mode] }}<template v-if="c.on"> · {{ ratio(c.token, c.on) }}:1</template>
 						</span>
 					</span>
 				</li>

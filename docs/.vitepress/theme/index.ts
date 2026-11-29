@@ -1,7 +1,8 @@
 import type { Theme } from 'vitepress';
 import { defineAsyncComponent } from 'vue';
 
-import '@fontsource-variable/bricolage-grotesque/wght.css';
+// Bricolage with its optical-size axis: large titles get the display cut, small headings the text cut.
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
 import '@fontsource-variable/figtree/wght.css';
 import '@fontsource-variable/geist-mono/wght.css';
 import 'virtual:group-icons.css';
@@ -38,6 +39,7 @@ const DsColors = defineAsyncComponent(() => import('./components/ds/showcase/DsC
 const DsType = defineAsyncComponent(() => import('./components/ds/showcase/DsType.vue'));
 const DsSpace = defineAsyncComponent(() => import('./components/ds/showcase/DsSpace.vue'));
 const DsComponents = defineAsyncComponent(() => import('./components/ds/showcase/DsComponents.vue'));
+const DsMotion = defineAsyncComponent(() => import('./components/ds/showcase/DsMotion.vue'));
 
 /**
  * collect-ts's own theme. It does not extend VitePress's default theme: every
@@ -61,6 +63,7 @@ export default {
 			CtaLink,
 			DsColors,
 			DsComponents,
+			DsMotion,
 			DsSpace,
 			DsType,
 			Hero,

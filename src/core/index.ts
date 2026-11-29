@@ -23,6 +23,7 @@ export {
 	isAsyncLazyCollection,
 	isLazyCollection,
 	LazyCollection,
+	type LazyCollectionMacros,
 	lazy as lazyFn,
 	lazyStatics,
 	type ProxiedAsyncLazyCollection,

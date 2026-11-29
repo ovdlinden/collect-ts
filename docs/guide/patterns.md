@@ -27,7 +27,7 @@ collect(users).sortBy('name').pluck('name').all()
 When the order is not alphabetical, such as ticket priorities, map each item to a rank in a callback.
 
 ```ts
-const rank = { critical: 0, high: 1, medium: 2, low: 3 }
+const rank: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 }
 const tickets = [
   { title: 'Fix typo', priority: 'low' },
   { title: 'Patch login', priority: 'critical' },

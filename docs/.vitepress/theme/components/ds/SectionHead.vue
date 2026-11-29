@@ -15,6 +15,7 @@ defineProps<{ label: string }>();
 	width: 0.625rem;
 	height: 0.625rem;
 	border-radius: 50%;
+	corner-shape: round;
 	background: var(--ct-accent);
 	box-shadow: 0 0 0 3px var(--ct-accent-soft);
 }

@@ -31,6 +31,11 @@ const { isActive } = useActive();
 
 <style scoped>
 /* The rail: a thin line through every stop of a group. */
+@media (pointer: coarse) {
+	.ct-rail-stop {
+		min-height: var(--ct-hit);
+	}
+}
 .ct-rail {
 	position: relative;
 }
@@ -54,9 +59,10 @@ const { isActive } = useActive();
 	height: 0.5625rem;
 	margin-top: -0.28125rem;
 	border-radius: 50%;
+	corner-shape: round;
 	background: var(--ct-surface);
 	box-shadow: inset 0 0 0 1.5px var(--ct-ink-tertiary);
-	transition: box-shadow 150ms var(--ease-out), background-color 150ms var(--ease-out);
+	transition: box-shadow var(--ct-motion-quick), background-color var(--ct-motion-quick);
 }
 .ct-rail-stop:hover .ct-rail-dot {
 	box-shadow: inset 0 0 0 1.5px var(--ct-ink-muted);
@@ -66,5 +72,23 @@ const { isActive } = useActive();
 	background: var(--ct-accent);
 	box-shadow: 0 0 0 3px var(--ct-accent-soft);
 	view-transition-name: ct-rail-current;
+}
+/* Forced colours: the stops keep their shape in the system's colours. */
+@media (forced-colors: active) {
+	.ct-rail-dot {
+		forced-color-adjust: none;
+		background: Canvas;
+		box-shadow: inset 0 0 0 1.5px CanvasText;
+	}
+	.ct-rail-stop[aria-current='page'] .ct-rail-dot {
+		background: Highlight;
+		box-shadow: none;
+	}
+}
+/* Reduce Motion: the stop doesn't slide, it fades in place with the rest of the sidebar. */
+@media (prefers-reduced-motion: reduce) {
+	.ct-rail-stop[aria-current='page'] .ct-rail-dot {
+		view-transition-name: none;
+	}
 }
 </style>

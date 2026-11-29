@@ -98,7 +98,7 @@ const title = (c: string) => c[0].toUpperCase() + c.slice(1);
 	background: var(--ct-surface-raised);
 	box-shadow: inset 0 0 0 1px var(--ct-line);
 	color: var(--ct-ink-tertiary);
-	transition: box-shadow 150ms var(--ease-out);
+	transition: box-shadow var(--ct-motion-quick);
 }
 .ct-finder-search:focus-within {
 	box-shadow: inset 0 0 0 1.5px var(--ct-accent);
@@ -145,10 +145,11 @@ const title = (c: string) => c[0].toUpperCase() + c.slice(1);
 	height: 1.75rem;
 	padding: 0 0.625rem;
 	border-radius: 999px;
+	corner-shape: round;
 	font-size: 0.8125rem;
 	font-weight: 500;
 	color: var(--ct-ink-muted);
-	transition: color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+	transition: color var(--ct-motion-quick), background-color var(--ct-motion-quick);
 }
 .ct-finder-cats button:hover {
 	color: var(--ct-ink);
@@ -207,7 +208,7 @@ const title = (c: string) => c[0].toUpperCase() + c.slice(1);
 	border-radius: var(--ct-radius-sm);
 	text-decoration: none !important;
 	color: inherit;
-	transition: background-color 150ms var(--ease-out);
+	transition: background-color var(--ct-motion-quick);
 }
 .ct-finder-entry:hover {
 	background: var(--ct-fill);

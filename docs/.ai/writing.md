@@ -35,7 +35,8 @@ Keep pages under about 300 lines. Split a page that runs longer.
 - A block that cannot run on its own (imports from other modules, config files, signatures) is ` ```ts static `.
 - Use realistic data: users, orders, products, with names and numbers a reader can follow. Keep examples to ten lines or fewer.
 - No comments inside code blocks except `// →` results and `// ^?` type queries. Explain in the prose.
-- Every TypeScript block is compiled with TypeScript 7 when the site builds. One that compiles shows the type of every name on hover; one that doesn't shows plain. `bun run docs:types` lists the plain ones.
+- Every TypeScript block is compiled with TypeScript 7 when the site builds, and shows the type of every name on hover. A block that doesn't compile fails the build; `bun run docs:types` lists them all at once.
+- Examples may use `users`, `orders` and `items` without declaring them, plus a few setup names such as `esbuild` and `_` for lodash. `.vitepress/plugins/types/fixtures.d.ts` declares them; read it before inventing new sample data.
 - Mark a block ` ```ts types ` when the page is about its types. It must compile as written, or the build fails. Inside it:
   - `//    ^?` under a line prints the type of what the caret points at.
   - A line ending in `// [!code error]` must fail to compile; the site prints the compiler's error under it.

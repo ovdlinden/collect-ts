@@ -1,0 +1,360 @@
+/*
+ * The control layer: the header, its page title, menus and the menu sheet.
+ * They float over the page on the materials in tailwind.css (`ct-bar`,
+ * `ct-glass`); the page itself never gets a material.
+ */
+
+/*
+ * The header is clear at the top of a page and takes on its material and its
+ * hairline as content scrolls under it, tied to the scroll the way a large
+ * title collapses on iOS. Without scroll timelines it keeps the material.
+ */
+.ct-header {
+	box-shadow: inset 0 -1px 0 var(--ct-line);
+}
+@supports (animation-timeline: scroll()) {
+	.ct-header {
+		animation: ct-header-material linear both;
+		animation-timeline: scroll(root);
+		animation-range: 0 2.5rem;
+	}
+}
+@keyframes ct-header-material {
+	from {
+		background-color: transparent;
+		box-shadow: inset 0 -1px 0 transparent;
+		-webkit-backdrop-filter: blur(0) saturate(1);
+		backdrop-filter: blur(0) saturate(1);
+	}
+}
+@media (prefers-reduced-transparency: reduce) {
+	.ct-header {
+		-webkit-backdrop-filter: none !important;
+		backdrop-filter: none !important;
+	}
+}
+
+/*
+ * The page title in the header. It appears as the page's own title scrolls
+ * under the header, driven by the title's view timeline where the browser has
+ * one (Layout.vue names it), and by the `is-collapsed` class elsewhere. On
+ * phones it takes the wordmark's place.
+ */
+.ct-pagetitle {
+	opacity: 0;
+	visibility: hidden;
+}
+@supports (animation-timeline: view()) {
+	.ct-pagetitle {
+		animation: ct-title-in linear both;
+		animation-timeline: --ct-title;
+		animation-range: exit 25% exit 100%;
+	}
+	@media (max-width: 767px) {
+		.ct-wordmark {
+			animation: ct-title-out linear both;
+			animation-timeline: --ct-title;
+			animation-range: exit 0% exit 60%;
+		}
+	}
+}
+@supports not (animation-timeline: view()) {
+	.ct-pagetitle,
+	.ct-wordmark {
+		transition:
+			opacity var(--ct-motion-smooth),
+			visibility var(--ct-dur-smooth) allow-discrete;
+	}
+	.ct-header.is-collapsed .ct-pagetitle {
+		opacity: 1;
+		visibility: visible;
+	}
+	@media (max-width: 767px) {
+		.ct-header.is-collapsed .ct-wordmark {
+			opacity: 0;
+			visibility: hidden;
+		}
+	}
+}
+@keyframes ct-title-in {
+	from {
+		opacity: 0;
+		visibility: hidden;
+		translate: 0 0.375rem;
+	}
+	to {
+		opacity: 1;
+		visibility: visible;
+		translate: 0 0;
+	}
+}
+@keyframes ct-title-out {
+	to {
+		opacity: 0;
+		visibility: hidden;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	@keyframes ct-title-in {
+		from {
+			opacity: 0;
+			visibility: hidden;
+		}
+		to {
+			opacity: 1;
+			visibility: visible;
+		}
+	}
+}
+
+/*
+ * Menus: popovers in the top layer, on glass, opened from a button and
+ * anchored to it. They open with the smooth spring from just above their
+ * button, and leave with a quick fade.
+ */
+.ct-menu {
+	--ct-outer: var(--ct-radius-lg);
+	--ct-inset: 0.375rem;
+	position: fixed;
+	inset: auto;
+	margin: 0;
+	padding: var(--ct-inset);
+	border: 0;
+	min-width: 13rem;
+	max-width: calc(100vw - 2rem);
+	max-height: min(30rem, calc(100dvh - var(--ct-header) - 2rem));
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	color: var(--ct-ink);
+	opacity: 0;
+	transform-origin: top left;
+	transition:
+		opacity var(--ct-motion-quick),
+		overlay var(--ct-dur-quick) allow-discrete,
+		display var(--ct-dur-quick) allow-discrete;
+}
+.ct-menu:popover-open {
+	opacity: 1;
+	scale: 1;
+	translate: 0 0;
+	transition:
+		opacity var(--ct-motion-smooth),
+		scale var(--ct-motion-smooth),
+		translate var(--ct-motion-smooth),
+		overlay var(--ct-dur-smooth) allow-discrete,
+		display var(--ct-dur-smooth) allow-discrete;
+}
+@starting-style {
+	.ct-menu:popover-open {
+		opacity: 0;
+		scale: 0.97;
+		translate: 0 -0.25rem;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	@starting-style {
+		.ct-menu:popover-open {
+			scale: 1;
+			translate: 0 0;
+		}
+	}
+}
+/* Without anchor positioning a menu drops from the header, at the side its button is on. */
+.ct-menu {
+	top: calc(var(--ct-header) + 0.25rem);
+}
+.ct-menu.is-end {
+	right: 1rem;
+	transform-origin: top right;
+}
+.ct-menu.is-start {
+	left: 1rem;
+}
+@supports (position-anchor: --a) {
+	.ct-menu[style*='position-anchor'] {
+		top: auto;
+		right: auto;
+		left: auto;
+		margin-top: 0.5rem;
+		position-area: bottom span-right;
+		position-try-fallbacks: flip-inline;
+	}
+	.ct-menu.is-end[style*='position-anchor'] {
+		position-area: bottom span-left;
+	}
+}
+/* Phones: a menu spans the screen under the header, whichever button opened it. */
+@media (max-width: 639px) {
+	.ct-menu.ct-menu,
+	.ct-menu.ct-menu[style*='position-anchor'] {
+		position-area: none;
+		top: calc(var(--ct-header) + 0.25rem);
+		right: 0.75rem;
+		left: 0.75rem;
+		width: auto;
+		margin: 0;
+	}
+	.ct-menu.is-end {
+		left: auto;
+	}
+}
+
+.ct-menu-label {
+	padding: 0.375rem 0.625rem 0.25rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+	color: var(--ct-ink-muted);
+}
+.ct-menu-item {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+	width: 100%;
+	min-height: 2rem;
+	padding: 0.25rem 0.625rem;
+	border-radius: max(0.25rem, calc(var(--ct-outer) - var(--ct-inset)));
+	font-size: 0.875rem;
+	line-height: 1.35;
+	text-align: left;
+	color: var(--ct-ink);
+	text-decoration: none;
+	outline: none;
+	cursor: pointer;
+}
+.ct-menu-item:is(:hover, :focus-visible) {
+	background: var(--ct-fill);
+}
+.ct-menu-item:focus-visible {
+	box-shadow: inset 0 0 0 2px var(--ct-accent);
+}
+.ct-menu-item.is-nested {
+	padding-left: 1.75rem;
+}
+.ct-menu-item.is-code {
+	font-family: var(--font-mono);
+	font-size: 0.8125rem;
+}
+.ct-menu-item.is-group {
+	font-weight: 600;
+}
+/* The item you are on: a filled stop, the same mark as the sidebar's rail. */
+.ct-menu-mark {
+	flex: none;
+	width: 0.4375rem;
+	height: 0.4375rem;
+	margin-left: auto;
+	border-radius: 50%;
+	corner-shape: round;
+	background: var(--ct-accent);
+	box-shadow: 0 0 0 3px var(--ct-accent-soft);
+}
+.ct-menu-item:is([aria-current], [aria-checked='true']) {
+	color: var(--ct-accent-ink);
+	font-weight: 600;
+}
+.ct-menu-icon {
+	flex: none;
+	width: 1rem;
+	height: 1rem;
+	color: var(--ct-ink-muted);
+}
+.ct-menu-item[aria-checked='true'] .ct-menu-icon {
+	color: currentColor;
+}
+@media (pointer: coarse) {
+	.ct-menu-item {
+		min-height: var(--ct-hit);
+	}
+}
+@media (forced-colors: active) {
+	.ct-menu {
+		outline: 1px solid CanvasText;
+	}
+	.ct-menu-mark {
+		forced-color-adjust: none;
+		background: Highlight;
+		box-shadow: none;
+	}
+}
+
+/*
+ * The menu sheet on small screens: a modal dialog that covers the page on
+ * glass. Its top row matches the header, so the menu button seems to turn into
+ * the close button. The links slide down a little as it opens, each a few
+ * milliseconds after the one before, less each time.
+ */
+.ct-sheet {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	max-width: none;
+	height: 100dvh;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	color: var(--ct-ink);
+	opacity: 0;
+	transition:
+		opacity var(--ct-motion-quick),
+		overlay var(--ct-dur-quick) allow-discrete,
+		display var(--ct-dur-quick) allow-discrete;
+}
+.ct-sheet::backdrop {
+	background: transparent;
+}
+.ct-sheet[open] {
+	opacity: 1;
+	transition:
+		opacity var(--ct-motion-smooth),
+		overlay var(--ct-dur-sheet) allow-discrete,
+		display var(--ct-dur-sheet) allow-discrete;
+}
+@starting-style {
+	.ct-sheet[open] {
+		opacity: 0;
+	}
+}
+.ct-sheet-body > * {
+	transition: translate var(--ct-motion-sheet);
+	transition-delay: var(--ct-delay, 0ms);
+}
+@starting-style {
+	.ct-sheet[open] .ct-sheet-body > * {
+		translate: 0 -0.75rem;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.ct-sheet-body > * {
+		transition: none;
+	}
+}
+html:has(.ct-sheet[open]) {
+	overflow: hidden;
+}
+
+/* The menu button's two lines turn into the close button's cross. */
+.ct-menu-glyph line {
+	transform-box: fill-box;
+	transform-origin: center;
+	transition: rotate var(--ct-motion-sheet), translate var(--ct-motion-sheet);
+}
+.ct-menu-glyph.is-close line:first-child {
+	translate: 0 4px;
+	rotate: 45deg;
+}
+.ct-menu-glyph.is-close line:last-child {
+	translate: 0 -4px;
+	rotate: -45deg;
+}
+@starting-style {
+	.ct-menu-glyph.is-close line {
+		translate: 0 0;
+		rotate: 0deg;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.ct-menu-glyph line {
+		transition: none;
+	}
+}

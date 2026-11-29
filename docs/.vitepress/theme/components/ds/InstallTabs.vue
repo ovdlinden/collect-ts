@@ -40,7 +40,7 @@ async function copy() {
 </script>
 
 <template>
-	<div class="ct-install inline-flex max-w-full flex-col rounded-[var(--ct-radius-lg)] bg-surface-raised shadow-[0_0_0_1px_var(--ct-line)]">
+	<div class="ct-install [--ct-outer:var(--ct-radius-lg)] [--ct-inset:0.5rem] inline-flex max-w-full flex-col rounded-[var(--ct-radius-lg)] bg-surface-raised shadow-[0_0_0_1px_var(--ct-line)]">
 		<div class="ct-install-tabs flex gap-0.5 px-2 pt-1.5 border-b border-line overflow-x-auto overflow-y-hidden" role="tablist" aria-label="Package manager">
 			<button
 				v-for="m in managers"
@@ -48,7 +48,7 @@ async function copy() {
 				type="button"
 				role="tab"
 				:aria-selected="active === m.id"
-				class="relative px-2.5 pt-1 pb-2 text-[0.8125rem] font-medium transition-colors"
+				class="ct-hit relative px-2.5 pt-1 pb-2 text-[0.8125rem] font-medium transition-colors"
 				:class="active === m.id ? 'text-ink after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded after:bg-accent' : 'text-ink-muted hover:text-ink'"
 				@click="select(m.id)"
 			>{{ m.id }}</button>
@@ -57,7 +57,7 @@ async function copy() {
 			<code class="ct-install-cmd min-w-0 p-0 bg-transparent rounded-none font-mono text-[0.9375rem] text-ink whitespace-nowrap overflow-x-auto"><span class="text-ink-tertiary select-none">$ </span>{{ cmd }}</code>
 			<button
 				type="button"
-				class="ml-auto h-8 px-3 rounded-[var(--ct-radius-sm)] text-[0.8125rem] font-semibold transition-colors"
+				class="ct-hit ct-concentric ml-auto h-8 px-3 text-[0.8125rem] font-semibold transition-colors"
 				:class="copied ? 'bg-positive-soft text-positive-ink' : 'bg-fill text-ink hover:bg-fill-strong'"
 				@click="copy"
 			>{{ copied ? 'Copied' : 'Copy' }}</button>

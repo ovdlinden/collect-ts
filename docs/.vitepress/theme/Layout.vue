@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import { useData, useRoute, withBase } from 'vitepress';
-import { computed, defineAsyncComponent, ref, watch } from 'vue';
+import { useData, withBase } from 'vitepress';
+import { computed, defineAsyncComponent } from 'vue';
 import CopyAsMarkdown from './components/CopyAsMarkdown.vue';
+// The search dialog renders with the page, so the header can open it before scripts load; its index loads on first use.
+import FastSearch from './components/FastSearch.vue';
 import DocFooter from './components/layout/DocFooter.vue';
+import MenuSheet from './components/layout/MenuSheet.vue';
 import PageToc from './components/layout/PageToc.vue';
 import SidebarNav from './components/layout/SidebarNav.vue';
 import SiteFooter from './components/layout/SiteFooter.vue';
 import SiteHeader from './components/layout/SiteHeader.vue';
+import { provideHeadings } from './composables/headings.ts';
 import { type ThemeConfig, useActive } from './site.ts';
 
-// The search dialog and its index load on the first ⌘K or click.
-const SearchProvider = defineAsyncComponent(() => import('./components/SearchProvider.vue'));
 const TypeTip = defineAsyncComponent(() => import('./components/TypeTip.vue'));
 
 /*
@@ -21,8 +23,9 @@ const TypeTip = defineAsyncComponent(() => import('./components/TypeTip.vue'));
  *   full           the bare full width, for the playground
  */
 const { page, frontmatter, theme } = useData<ThemeConfig>();
-const route = useRoute();
-const { isActive, isWithin } = useActive();
+const { isActive } = useActive();
+// The page's headings and the one you are reading, for the contents and the header's title.
+provideHeadings();
 
 const layout = computed<'doc' | 'home' | 'page' | 'full'>(() => {
 	const value = frontmatter.value.layout;
@@ -31,47 +34,17 @@ const layout = computed<'doc' | 'home' | 'page' | 'full'>(() => {
 
 const group = computed(() => theme.value.sidebar.find((g) => g.items.some((item) => isActive(item.link)))?.text);
 
-// Small screens: the pages sit behind the menu button. It closes when you pick a page or press Escape.
-const menuOpen = ref(false);
-watch(
-	() => route.path,
-	() => {
-		menuOpen.value = false;
-	},
-);
-watch(menuOpen, (open) => {
-	document.documentElement.classList.toggle('ct-menu-open', open);
-});
 </script>
 
 <template>
-	<div class="min-h-screen flex flex-col" @keydown.escape="menuOpen = false">
+	<div class="ct-shell min-h-screen flex flex-col">
 		<a
 			href="#main"
 			class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-surface-raised focus:text-sm"
 		>Skip to content</a>
 
-		<SiteHeader :menu-open="menuOpen" :has-menu="true" @toggle-menu="menuOpen = !menuOpen" />
-
-		<div
-			v-show="menuOpen"
-			id="ct-menu"
-			class="lg:hidden fixed inset-x-0 bottom-0 top-[var(--ct-header)] z-40 overflow-y-auto overscroll-contain bg-surface"
-		>
-			<div class="ct-container py-6 flex flex-col gap-8">
-				<nav aria-label="Main" class="md:hidden flex flex-col">
-					<a
-						v-for="item in theme.nav"
-						:key="item.link"
-						:href="withBase(item.link)"
-						:aria-current="isActive(item.link) || (item.match && isWithin(item.match)) ? 'page' : undefined"
-						class="flex items-center h-12 border-b border-line text-[1.0625rem] no-underline"
-						:class="isActive(item.link) || (item.match && isWithin(item.match)) ? 'text-ink font-semibold' : 'text-ink-muted'"
-					>{{ item.text }}</a>
-				</nav>
-				<SidebarNav />
-			</div>
-		</div>
+		<SiteHeader />
+		<MenuSheet />
 
 		<main id="main" class="flex-1">
 			<div v-if="page.isNotFound" class="ct-container py-24 ct-prose">
@@ -91,31 +64,31 @@ watch(menuOpen, (open) => {
 			</div>
 
 			<div v-else class="ct-container ct-doc-grid">
-				<aside class="ct-sidebar hidden lg:block">
-					<div class="sticky top-[var(--ct-header)] max-h-[calc(100vh-var(--ct-header))] overflow-y-auto overscroll-contain py-10 pr-4">
+				<div class="ct-sidebar hidden lg:block">
+					<div class="sticky top-[var(--ct-header)] max-h-[calc(100vh-var(--ct-header))] overflow-y-auto overscroll-contain py-10 pr-4 [view-transition-name:ct-sidebar]">
 						<SidebarNav />
 					</div>
-				</aside>
+				</div>
 
 				<div class="min-w-0 pt-10 lg:pt-14 pb-8">
-					<p v-if="group" class="mb-3 text-[0.9375rem] font-semibold text-accent-ink">{{ group }}</p>
+					<p v-if="group" class="mb-3 supports-[text-box:trim-both_cap_alphabetic]:mb-5 text-[0.9375rem] font-semibold text-accent-ink">{{ group }}</p>
 					<Content class="ct-prose" />
 					<DocFooter />
 				</div>
 
-				<aside class="ct-toc hidden xl:block">
-					<div class="sticky top-[var(--ct-header)] max-h-[calc(100vh-var(--ct-header))] overflow-y-auto py-14 flex flex-col gap-8">
+				<div class="ct-toc hidden xl:block">
+					<div class="sticky top-[var(--ct-header)] max-h-[calc(100vh-var(--ct-header))] overflow-y-auto py-14 flex flex-col gap-8 [view-transition-name:ct-toc]">
 						<PageToc />
 						<div class="pt-6 border-t border-line">
 							<CopyAsMarkdown />
 						</div>
 					</div>
-				</aside>
+				</div>
 			</div>
 		</main>
 
 		<SiteFooter v-if="layout !== 'full'" />
-		<SearchProvider />
+		<FastSearch />
 		<TypeTip />
 	</div>
 </template>
@@ -166,8 +139,16 @@ watch(menuOpen, (open) => {
 	max-width: var(--ct-wide);
 }
 
-/* The page behind the open menu does not scroll. */
-html.ct-menu-open {
-	overflow: hidden;
+/*
+ * The page's title runs a view timeline the header reads: as the title slides
+ * under the header, the header's page title appears (styles/controls.css).
+ */
+.ct-shell {
+	timeline-scope: --ct-title;
+}
+.ct-prose > h1,
+.ct-prose > div > h1 {
+	view-timeline: --ct-title block;
+	view-timeline-inset: var(--ct-header) 0;
 }
 </style>

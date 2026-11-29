@@ -1,14 +1,10 @@
 /**
  * Compiles every TypeScript block in the docs with TypeScript 7, the way the
  * site does when it builds (.vitepress/plugins/types), and lists the ones that
- * don't compile.
+ * don't compile. Every block must; the build fails on the first one that
+ * doesn't, this lists them all at once.
  *
- * A block marked ` ```ts types ` that doesn't compile as written fails. Any
- * other block that doesn't compile only shows plain on the site, without types
- * on hover; it is listed so the gap can be closed, in the example or in the
- * library's types. Pass `--strict` to fail on those too.
- *
- *   bun run docs:types [--strict]
+ *   bun run docs:types
  *
  * Runs on Node: the compiler's API talks to tsgo over a pipe Bun can't open yet.
  */
@@ -21,7 +17,6 @@ import { analyze } from '../.vitepress/plugins/types/sample.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const SKIP = new Set(['node_modules', '.vitepress', 'scripts', '.ai', 'public']);
-const strictAll = process.argv.includes('--strict');
 
 function* pages(dir: string): Generator<string> {
 	for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -68,11 +63,10 @@ for (const file of pages(root)) {
 }
 close();
 
-const failing = gaps.filter((g) => g.strict || strictAll);
 const seconds = ((performance.now() - started) / 1000).toFixed(1);
 console.log(`TypeScript ${COMPILER_VERSION}: ${blocks - gaps.length} of ${blocks} code blocks compile (${seconds}s)\n`);
-for (const g of gaps) console.log(`  ${g.strict ? 'FAIL' : 'plain'}  ${g.where}\n         ${g.message.slice(0, 200)}`);
-if (failing.length) {
-	console.error(`\n${failing.length} block(s) must compile.`);
+for (const g of gaps) console.log(`  ${g.where}${g.strict ? ' (types)' : ''}\n    ${g.message.slice(0, 200)}`);
+if (gaps.length) {
+	console.error(`\n${gaps.length} block(s) don't compile.`);
 	process.exit(1);
 }

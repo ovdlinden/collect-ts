@@ -34,8 +34,19 @@ export interface LazyCollectionMethods<T> {
 	chunk(size: number): ProxiedLazyCollection<T[]>;
 }
 
-/** A LazyCollection with the full Collection API available through its proxy. */
-export type ProxiedLazyCollection<T> = LazyCollection<T> & Omit<Collection<T>, keyof LazyCollection<T>>;
+/** A LazyCollection with the full Collection API available through its proxy, and your lazy macros. */
+export type ProxiedLazyCollection<T> = LazyCollection<T> &
+	Omit<Collection<T>, keyof LazyCollection<T>> &
+	LazyCollectionMacros<T>;
+
+/**
+ * User-defined lazy macros. Extend via module augmentation:
+ * `declare module 'collect-ts' { interface LazyCollectionMacros<_T> { ... } }`
+ *
+ * It starts empty, so a misspelled method on a lazy collection stays an error.
+ */
+// biome-ignore lint/suspicious/noEmptyInterface: filled by module augmentation
+export interface LazyCollectionMacros<_T> {}
 
 /** Async counterpart of {@link LazyCollectionMethods}. */
 export interface AsyncLazyCollectionMethods<T> {
@@ -503,12 +514,13 @@ export class LazyCollection<T> implements Iterable<T> {
 		return wrapLazy(lc);
 	}
 
-	static times<U>(n: number, cb?: (i: number) => U): ProxiedLazyCollection<U | number> {
-		const lc = new LazyCollection<U | number>(function* () {
+	/** Without a callback, `U` stays `number`: the items are 1 to n. */
+	static times<U = number>(n: number, cb?: (i: number) => U): ProxiedLazyCollection<U> {
+		const lc = new LazyCollection<unknown>(function* () {
 			for (let i = 1; i <= n; i++) yield cb ? cb(i) : i;
 		});
-		if (globalCollectFn) lc.setCollectFn(globalCollectFn as CollectFn<U | number>);
-		return wrapLazy(lc);
+		if (globalCollectFn) lc.setCollectFn(globalCollectFn as CollectFn<unknown>);
+		return wrapLazy(lc) as unknown as ProxiedLazyCollection<U>;
 	}
 
 	static empty<U>(): ProxiedLazyCollection<U> {
@@ -761,12 +773,13 @@ export class AsyncLazyCollection<T> implements AsyncIterable<T> {
 		return wrapAsync(ac);
 	}
 
-	static times<U>(n: number, cb?: (i: number) => U): ProxiedAsyncLazyCollection<U | number> {
-		const ac = new AsyncLazyCollection<U | number>(function* () {
+	/** Without a callback, `U` stays `number`: the items are 1 to n. */
+	static times<U = number>(n: number, cb?: (i: number) => U): ProxiedAsyncLazyCollection<U> {
+		const ac = new AsyncLazyCollection<unknown>(function* () {
 			for (let i = 1; i <= n; i++) yield cb ? cb(i) : i;
 		});
-		if (globalCollectFn) ac.setCollectFn(globalCollectFn as CollectFn<U | number>);
-		return wrapAsync(ac);
+		if (globalCollectFn) ac.setCollectFn(globalCollectFn as CollectFn<unknown>);
+		return wrapAsync(ac) as unknown as ProxiedAsyncLazyCollection<U>;
 	}
 
 	static empty<U>(): ProxiedAsyncLazyCollection<U> {

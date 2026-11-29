@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./prose.css" layer(components);
+@import "./controls.css" layer(components);
 
 @source "../**/*.vue";
 @source "../**/*.ts";
@@ -9,15 +10,47 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-	--font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', system-ui, sans-serif;
-	--font-sans: 'Figtree Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-	--font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+	--font-display: 'Bricolage Grotesque Variable', 'Bricolage Fallback', system-ui, sans-serif;
+	--font-sans: 'Figtree Variable', 'Figtree Fallback', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	--font-mono: 'Geist Mono Variable', 'Geist Mono Fallback', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-	/* Motion. One strong ease-out for anything that answers the reader. Nothing animates layout. */
-	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-	--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-	--default-transition-duration: 150ms;
-	--default-transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+	/*
+	 * Motion: the springs in tokens.ts, as --ct-ease-* and --ct-dur-* (virtual:ct-tokens.css).
+	 * `ease-out` and every default transition are the quick spring. Nothing animates layout.
+	 */
+	--ease-out: var(--ct-ease-quick);
+	--default-transition-duration: var(--ct-dur-quick);
+	--default-transition-timing-function: var(--ct-ease-quick);
+}
+
+/*
+ * Until the web fonts arrive, Arial and Courier New stand in, resized to the
+ * same widths and line metrics (from @capsizecss/metrics), so nothing reflows
+ * when the real faces swap in.
+ */
+@font-face {
+	font-family: 'Figtree Fallback';
+	src: local('Arial'), local('ArialMT');
+	size-adjust: 100.72%;
+	ascent-override: 94.32%;
+	descent-override: 24.82%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Bricolage Fallback';
+	src: local('Arial'), local('ArialMT');
+	size-adjust: 105.43%;
+	ascent-override: 88.21%;
+	descent-override: 25.61%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Geist Mono Fallback';
+	src: local('Courier New'), local('CourierNewPSMT');
+	size-adjust: 100%;
+	ascent-override: 100.5%;
+	descent-override: 29.5%;
+	line-gap-override: 0%;
 }
 
 /* Colours change with the mode, so they are read from the --ct-* variables (virtual:ct-tokens.css). */
@@ -56,6 +89,8 @@
 /*
  * Space, radius and layout. Space is a 4px grid; radius has three steps by role:
  * small for chips and inputs, medium for code and controls, large for panels.
+ * A shape inside another keeps the same curve: its radius is the outer radius
+ * minus the inset between them (`ct-concentric`).
  */
 :root {
 	--ct-space-1: 0.25rem;
@@ -71,12 +106,36 @@
 	--ct-radius-md: 0.625rem;
 	--ct-radius-lg: 0.875rem;
 	--ct-radius-pill: 999px;
+	--ct-hit: 2.75rem;
 
 	--ct-header: 3.5rem;
 	--ct-sidebar: 16rem;
 	--ct-toc: 13rem;
 	--ct-measure: 42rem;
 	--ct-wide: 52rem;
+}
+
+/*
+ * Continuous corners, the way Apple draws them: the curve eases into the
+ * straight edge instead of meeting it at a joint. A squircle at the same
+ * radius looks squarer, so the radii grow to read as the same size. Circles
+ * and pills stay round. Browsers without `corner-shape` keep plain corners.
+ */
+@supports (corner-shape: squircle) {
+	:root {
+		--ct-radius-sm: 0.75rem;
+		--ct-radius-md: 0.9375rem;
+		--ct-radius-lg: 1.3125rem;
+	}
+	/* In the base layer, so any component or utility that wants another shape wins. */
+	@layer base {
+		:where(*) {
+			corner-shape: squircle;
+		}
+		:where(.rounded-full, .ct-round) {
+			corner-shape: round;
+		}
+	}
 }
 
 @layer base {
@@ -118,13 +177,30 @@
 		font-variant-ligatures: none;
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		*,
-		*::before,
-		*::after {
-			transition-duration: 0.01ms !important;
-			animation-duration: 0.01ms !important;
-			scroll-behavior: auto !important;
+	/*
+	 * Reduce Motion is handled where something moves, not with one switch here:
+	 * fades and colour changes stay, slides and scaling go, and the one-time
+	 * explanations show their final state.
+	 */
+
+	/* Reduce Transparency: the control layer is solid. */
+	@media (prefers-reduced-transparency: reduce) {
+		:root,
+		.dark {
+			--ct-bar: var(--ct-surface);
+			--ct-glass: var(--ct-surface-raised);
+		}
+	}
+
+	/*
+	 * Forced colours (Windows contrast themes) drop backgrounds and shadows,
+	 * and with them the edges this site draws with shadows. Those shapes get
+	 * an outline in the system's text colour.
+	 */
+	@media (forced-colors: active) {
+		:where(.ct-panel, .ct-glass, .playground-block, .ct-install, .ct-prose .custom-block, .ct-prose .vp-code-group, .ct-prose div[class*='language-']) {
+			outline: 1px solid CanvasText;
+			outline-offset: -1px;
 		}
 	}
 }
@@ -136,6 +212,64 @@
 	box-shadow: 0 0 0 1px var(--ct-line);
 }
 
+/*
+ * Materials for the control layer, never for content. `ct-bar` is the
+ * header's, `ct-glass` is for menus and search that float over the page.
+ * Without backdrop blur, or with Reduce Transparency, they are solid.
+ */
+@utility ct-bar {
+	background: var(--ct-bar);
+	-webkit-backdrop-filter: blur(20px) saturate(1.8);
+	backdrop-filter: blur(20px) saturate(1.8);
+	@media (prefers-reduced-transparency: reduce) {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+	@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+		background: var(--ct-surface);
+	}
+}
+@utility ct-glass {
+	background: var(--ct-glass);
+	border-radius: var(--ct-radius-lg);
+	box-shadow:
+		0 0 0 1px var(--ct-line),
+		0 1.25rem 3rem -1rem color-mix(in srgb, var(--ct-ink) 28%, transparent);
+	-webkit-backdrop-filter: blur(28px) saturate(1.8);
+	backdrop-filter: blur(28px) saturate(1.8);
+	@media (prefers-reduced-transparency: reduce) {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+	@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+		background: var(--ct-surface-raised);
+	}
+}
+
+/* An inner shape that follows its container's curve. The container sets --ct-outer and --ct-inset. */
+@utility ct-concentric {
+	border-radius: max(0.25rem, calc(var(--ct-outer, var(--ct-radius-lg)) - var(--ct-inset, 0.5rem)));
+}
+
+/*
+ * Touch targets: on a touch screen every control answers a 44pt square, even
+ * when it is drawn smaller. The extra area is invisible.
+ */
+@utility ct-hit {
+	position: relative;
+	@media (pointer: coarse) {
+		&::before {
+			content: '';
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: max(100%, var(--ct-hit));
+			height: max(100%, var(--ct-hit));
+			translate: -50% -50%;
+		}
+	}
+}
+
 @utility ct-label {
 	font-size: 0.8125rem;
 	font-weight: 600;
@@ -145,28 +279,44 @@
 
 /*
  * View transitions (composables/viewTransitions.ts). A page change crossfades
- * quickly: the old page leaves faster than the new one arrives. The filled stop
- * on the sidebar rail is its own layer, so it slides to the page you opened.
- * The theme switch fades the new colors in over the old ones.
+ * quickly: the old page leaves faster than the new one arrives. The header,
+ * the sidebar and the contents are their own layers, so they hold still. The
+ * filled stop on the sidebar rail is a layer too, and slides to the page you
+ * opened. Next and previous move the page a little the way you went, as a
+ * push and a pop. The theme switch fades the new colours in over the old.
+ * Reduce Motion keeps the fades and drops the movement.
  */
 ::view-transition-group(*) {
-	animation-duration: 180ms;
-	animation-timing-function: var(--ease-out);
+	animation-duration: var(--ct-dur-smooth);
+	animation-timing-function: var(--ct-ease-smooth);
 }
 ::view-transition-old(root) {
-	animation: 90ms var(--ease-out) both ct-fade-out;
+	animation: 100ms var(--ct-ease-quick) both ct-fade-out;
 }
 ::view-transition-new(root) {
-	animation: 160ms var(--ease-out) both ct-fade-in;
+	animation: var(--ct-motion-quick) both ct-fade-in;
 }
 ::view-transition-group(ct-rail-current) {
-	animation-duration: 240ms;
+	animation-duration: var(--ct-dur-snappy);
+	animation-timing-function: var(--ct-ease-snappy);
+}
+:root:active-view-transition-type(forward)::view-transition-old(root) {
+	animation: 100ms var(--ct-ease-quick) both ct-leave-forward;
+}
+:root:active-view-transition-type(forward)::view-transition-new(root) {
+	animation: var(--ct-motion-smooth) both ct-enter-forward;
+}
+:root:active-view-transition-type(back)::view-transition-old(root) {
+	animation: 100ms var(--ct-ease-quick) both ct-leave-back;
+}
+:root:active-view-transition-type(back)::view-transition-new(root) {
+	animation: var(--ct-motion-smooth) both ct-enter-back;
 }
 :root[data-transition='theme']::view-transition-old(root) {
 	animation: none;
 }
 :root[data-transition='theme']::view-transition-new(root) {
-	animation: 220ms var(--ease-out) both ct-fade-in;
+	animation: var(--ct-motion-smooth) both ct-fade-in;
 }
 @keyframes ct-fade-in {
 	from {
@@ -176,5 +326,51 @@
 @keyframes ct-fade-out {
 	to {
 		opacity: 0;
+	}
+}
+@keyframes ct-enter-forward {
+	from {
+		opacity: 0;
+		translate: 0.75rem 0;
+	}
+}
+@keyframes ct-leave-forward {
+	to {
+		opacity: 0;
+		translate: -0.375rem 0;
+	}
+}
+@keyframes ct-enter-back {
+	from {
+		opacity: 0;
+		translate: -0.75rem 0;
+	}
+}
+@keyframes ct-leave-back {
+	to {
+		opacity: 0;
+		translate: 0.375rem 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	@keyframes ct-enter-forward {
+		from {
+			opacity: 0;
+		}
+	}
+	@keyframes ct-leave-forward {
+		to {
+			opacity: 0;
+		}
+	}
+	@keyframes ct-enter-back {
+		from {
+			opacity: 0;
+		}
+	}
+	@keyframes ct-leave-back {
+		to {
+			opacity: 0;
+		}
 	}
 }

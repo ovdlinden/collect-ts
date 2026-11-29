@@ -124,7 +124,7 @@ onBeforeUnmount(() => {
 .ct-ref {
 	border-radius: 0.1875rem;
 	outline: none;
-	transition: background-color 120ms var(--ease-out);
+	transition: background-color var(--ct-motion-quick);
 }
 .ct-ref:is(:hover, :focus) {
 	background: var(--ct-fill);
@@ -151,10 +151,10 @@ onBeforeUnmount(() => {
 	opacity: 0;
 	translate: 0 -0.125rem;
 	transition:
-		opacity 120ms var(--ease-out),
-		translate 120ms var(--ease-out),
-		overlay 120ms allow-discrete,
-		display 120ms allow-discrete;
+		opacity var(--ct-motion-quick),
+		translate var(--ct-motion-quick),
+		overlay var(--ct-dur-quick) allow-discrete,
+		display var(--ct-dur-quick) allow-discrete;
 }
 .ct-typetip.is-anchored {
 	position-anchor: --ct-typetip;

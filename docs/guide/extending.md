@@ -40,12 +40,15 @@ collect([1, 2, 3]).multiply(10).all()
 TypeScript does not see methods added at runtime. Declare each macro on the `CollectionMacros` interface, and the call compiles with the right return type. The type parameter must be named `_T`, as in the library's own declaration.
 
 ```ts static
-import type { ProxiedCollection } from 'collect-ts'
+import type { ProxiedCollection, ProxiedLazyCollection } from 'collect-ts'
 
 declare module 'collect-ts' {
   interface CollectionMacros<_T> {
     toUpper: () => ProxiedCollection<string>
     multiply: (factor: number) => ProxiedCollection<number>
+  }
+  interface LazyCollectionMacros<_T> {
+    double: () => ProxiedLazyCollection<number>
   }
 }
 ```
@@ -79,7 +82,7 @@ LazyCollection.range(1, 3).double().all()
 // → [2, 4, 6]
 ```
 
-For async lazy collections, declare the type on `AsyncCollectionMacros`. Lazy collections have no such interface yet, so a typed call to a lazy macro needs a cast.
+Declare their types the same way, on `LazyCollectionMacros` for lazy collections and `AsyncCollectionMacros` for async ones.
 
 A `Collection` macro also works on a lazy collection. It collects the items first and returns a regular collection. A `LazyCollection` macro does not reach regular collections.
 

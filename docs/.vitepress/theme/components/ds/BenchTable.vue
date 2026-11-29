@@ -68,7 +68,7 @@ const rows = computed(() =>
 					type="button"
 					role="radio"
 					:aria-checked="size === s"
-					class="h-7 px-3 rounded-full text-[0.8125rem] font-semibold tabular-nums transition-colors"
+					class="ct-hit h-7 px-3 rounded-full text-[0.8125rem] font-semibold tabular-nums transition-colors"
 					:class="size === s ? 'bg-surface-raised text-ink shadow-[0_0_0_1px_var(--ct-line)]' : 'text-ink-muted hover:text-ink'"
 					@click="size = s"
 				>{{ s }} items</button>
@@ -122,6 +122,7 @@ const rows = computed(() =>
 .ct-bar-track {
 	height: 0.5rem;
 	border-radius: 999px;
+	corner-shape: round;
 	background: var(--ct-fill);
 	overflow: hidden;
 }
@@ -129,5 +130,6 @@ const rows = computed(() =>
 	display: block;
 	height: 100%;
 	border-radius: inherit;
+	corner-shape: round;
 }
 </style>

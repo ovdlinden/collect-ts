@@ -22,7 +22,7 @@ defineProps<{
 	<header class="ct-hero pt-14 pb-6 lg:pt-24 lg:pb-12">
 		<div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-x-16 gap-y-12 items-center">
 			<div class="min-w-0">
-				<h1 class="m-0 font-display text-[clamp(2.75rem,1.6rem+4.6vw,5.25rem)] font-bold tracking-[-0.045em] leading-[0.95] text-balance">{{ title }}</h1>
+				<h1 class="m-0 font-display text-[clamp(2.75rem,1.6rem+4.6vw,5.25rem)] font-bold tracking-[-0.015em] leading-[0.95] text-balance [text-box:trim-both_cap_alphabetic]">{{ title }}</h1>
 				<div class="ct-hero-lead mt-7 max-w-[36rem] text-[1.1875rem] sm:text-[1.3125rem] leading-[1.5] text-ink-muted">
 					<slot />
 				</div>
@@ -60,7 +60,7 @@ defineProps<{
 	font-family: var(--font-display);
 	font-size: 1.25rem;
 	font-weight: 700;
-	letter-spacing: -0.02em;
+	letter-spacing: -0.01em;
 	color: var(--ct-ink);
 }
 </style>

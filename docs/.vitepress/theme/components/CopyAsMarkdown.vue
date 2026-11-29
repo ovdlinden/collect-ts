@@ -25,7 +25,7 @@ async function copyMarkdown() {
 <template>
 	<button
 		type="button"
-		class="inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[0.8125rem] font-semibold transition-colors"
+		class="ct-hit inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[0.8125rem] font-semibold transition-colors"
 		:class="copied ? 'bg-positive-soft text-positive-ink' : 'text-ink-muted shadow-[inset_0_0_0_1px_var(--ct-line)] hover:text-ink hover:shadow-[inset_0_0_0_1px_var(--ct-line-strong)]'"
 		title="Copy this page as markdown, for an AI assistant or your notes"
 		@click="copyMarkdown"

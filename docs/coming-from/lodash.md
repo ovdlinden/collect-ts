@@ -194,13 +194,15 @@ collect([
 
 `_.map(users, 'profile.emial')` compiles and returns a list of `undefined`. `pluck` checks its path against your types, so the same typo fails to compile.
 
-```ts static
+```ts types
+declare const users: User[]
+// ---cut---
 interface User {
   id: number
   profile: { email: string }
 }
 
-collect(users).pluck('profile.emial')
+collect(users).pluck('profile.emial') // [!code error]
 ```
 
 `where`, `groupBy` and `sortBy` accept any string today, so a typo there still compiles. The [types guide](/guide/types) covers what is inferred.

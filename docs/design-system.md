@@ -29,11 +29,13 @@ Every color is a token in `docs/.vitepress/theme/tokens.ts`. The site turns them
 
 The color list lives in `docs/.vitepress/theme/tokens.ts`.
 
-Every text color reaches 4.5:1 contrast on the surface it sits on, in both themes. `bun docs/scripts/check-tokens.ts` checks it, and the build runs it.
+Every text color reaches 4.5:1 contrast on the surface it sits on, in both themes. With Increase Contrast turned on in the system settings, every text color reaches 7:1, lines get darker and the materials turn solid. On Display P3 screens the accent, the complement and the tones use the wider gamut at the same lightness. `bun docs/scripts/check-tokens.ts` checks all of it, and the build runs it.
 
 ## Type
 
-Bricolage Grotesque sets display text and headings, tight and bold. Figtree sets everything you read. Geist Mono sets code, with ligatures off so `=>` stays two characters.
+Bricolage Grotesque sets display text and headings, bold. It has an optical-size axis, so a large title gets the display cut and a small heading the text cut, the way SF Pro switches between Display and Text. Figtree sets everything you read. Geist Mono sets code, with ligatures off so `=>` stays two characters.
+
+Headings are trimmed to their cap height and baseline, so the space around a heading is measured from its ink, whichever font draws it. Until the web fonts load, Arial and Courier New stand in at the same widths and line metrics, so nothing moves when the fonts arrive.
 
 <!-- ct:replace <DsType /> -->
 
@@ -41,11 +43,19 @@ Display, heading, body, label and code styles, from Bricolage Grotesque, Figtree
 
 ## Space and corners
 
-Space follows a 4px grid. Vertical rhythm is set only as the space above a block, by what comes before it: the closer two things belong together, the smaller the gap. Corners come in three sizes, picked by what a shape is: a chip, a code block or a panel.
+Space follows a 4px grid. Vertical rhythm is set only as the space above a block, by what comes before it: the closer two things belong together, the smaller the gap. Corners come in three sizes, picked by what a shape is: a chip, a code block or a panel. A shape inside another takes the outer radius minus the inset between them, so the two curves share a center.
+
+Where the browser can draw them, corners are continuous: the curve eases into the straight edge, the way Apple draws its shapes. Circles and pills stay round.
+
+On a touch screen every control answers a 44 point square, even when it is drawn smaller.
 
 <!-- ct:replace <DsSpace /> -->
 
-The spacing scale runs from 4px to 64px. Corners are 8px, 10px and 14px.
+The spacing scale runs from 4px to 64px. Corners are 8px, 10px and 14px, and larger where they are continuous, to look the same size.
+
+## Materials
+
+The header, menus, search and the menu sheet float over the page on a translucent material that blurs what is behind it. The page itself never gets one. The header is clear at the top of a page and takes on its material as content scrolls under it. With Reduce Transparency or Increase Contrast turned on, every material is solid.
 
 ## Components
 
@@ -71,10 +81,17 @@ Motion is gated by how often you see it. What you do constantly does not wait fo
 | How often | Example | Motion |
 | --- | --- | --- |
 | Constantly | Search, keyboard shortcuts | None |
-| Many times a visit | Hover, a type on hover, the contents marker | 120 to 180 milliseconds, opacity and a 2px shift at most |
-| Every page change | Changing pages, switching the theme | A crossfade of 90 to 220 milliseconds; the filled stop on the rail slides to the new page |
+| Many times a visit | Hover, a type on hover, the contents marker | The quick spring, opacity and a few pixels at most |
+| Every page change | Changing pages, switching the theme | A crossfade; the filled stop on the rail slides to the new page; next and previous push the page the way you went |
+| Now and then | Menus, the menu sheet | The smooth or sheet spring, from the button that opened them |
 | Once | The home page chain, the lazy rails | Up to about three seconds, once, when it comes into view, never looping |
 
-One ease-out curve, `--ease-out`, for everything. Exits are faster than entrances. Nothing animates layout. Reduced motion keeps color and opacity changes and drops movement; the explanations show their final state.
+Every curve is a spring, set the way SwiftUI sets one: how long it feels and how much it bounces. `docs/.vitepress/theme/tokens.ts` defines four, and the site turns each into a CSS `linear()` curve and the time it takes to settle. Only the sliding indicators bounce, and by less than one percent. Exits use the quick spring, so they are faster than entrances. Nothing animates layout.
 
-Page changes and the theme switch are view transitions, popups sit in the top layer with anchor positioning, and entrances use `@starting-style`. Browsers without them get the same pages without the motion.
+<!-- ct:replace <DsMotion /> -->
+
+The four springs: quick, smooth, snappy and sheet.
+
+Reduce Motion keeps color and opacity changes and drops movement: pages crossfade without sliding, menus fade without growing, and the explanations show their final state.
+
+Page changes and the theme switch are view transitions, menus are popovers in the top layer with anchor positioning, the header's title follows a scroll timeline, and entrances use `@starting-style`. Search and the menu open through command invokers, so they work before the page's scripts load. Browsers without these features get the same pages without the motion.

@@ -33,7 +33,7 @@
 		"name": "times",
 		"category": "transforming",
 		"description": "Creates a collection by calling the callback the given number of times.\n\nThe callback receives the index, counting from 1. Without a callback, the\nresult is the numbers 1 through n.",
-		"signature": "times(number, callback?): Collection"
+		"signature": "times(number): Collection"
 	},
 	{
 		"name": "fromJson",
@@ -45,13 +45,13 @@
 		"name": "get",
 		"category": "finding",
 		"description": "Returns the item at a key, or `undefined` when the key is missing. Pass a\ndefault value, or a callback that returns one, as the second argument.",
-		"signature": "get(key, defaultValue?): T | undefined"
+		"signature": "get(key): T | undefined"
 	},
 	{
 		"name": "getOrPut",
 		"category": "finding",
 		"description": "Returns the item at a key. When the key is missing, stores the default value\nunder it and returns that. The collection changes in place.",
-		"signature": "getOrPut(key, value): T"
+		"signature": "getOrPut(key, value): T | D"
 	},
 	{
 		"name": "first",
@@ -411,7 +411,7 @@
 		"name": "put",
 		"category": "transforming",
 		"description": "Sets the value at a key. The collection changes in place.",
-		"signature": "put(key, value): this"
+		"signature": "put(key, value): Collection"
 	},
 	{
 		"name": "pull",
@@ -855,7 +855,7 @@
 		"name": "toPrettyJson",
 		"category": "finding",
 		"description": "Returns the collection as indented JSON. The default indent is two spaces.",
-		"signature": "toPrettyJson(): string"
+		"signature": "toPrettyJson(indent?): string"
 	},
 	{
 		"name": "collect",
@@ -885,7 +885,7 @@
 		"name": "pipeThrough",
 		"category": "transforming",
 		"description": "Passes the collection through a list of callbacks and returns the last result.\nEach callback receives what the previous one returned.",
-		"signature": "pipeThrough(callbacks): R"
+		"signature": "pipeThrough(callbacks): A"
 	},
 	{
 		"name": "tap",
@@ -921,7 +921,7 @@
 		"name": "value",
 		"category": "finding",
 		"description": "Returns the value at a key of the first item, or the default value when there\nis none.",
-		"signature": "value(key, defaultValue?): T[K] | undefined"
+		"signature": "value(key): T[K] | undefined"
 	},
 	{
 		"name": "when",
@@ -939,25 +939,25 @@
 		"name": "whenEmpty",
 		"category": "transforming",
 		"description": "Runs the callback when the collection is empty and returns its result. Pass a\nsecond callback to run when it is not.",
-		"signature": "whenEmpty(callback, defaultCallback?): this | U"
+		"signature": "whenEmpty(callback): this | U"
 	},
 	{
 		"name": "whenNotEmpty",
 		"category": "transforming",
 		"description": "Runs the callback when the collection has items and returns its result. Pass\na second callback to run when it is empty.",
-		"signature": "whenNotEmpty(callback, defaultCallback?): this | U"
+		"signature": "whenNotEmpty(callback): this | U"
 	},
 	{
 		"name": "unlessEmpty",
 		"category": "transforming",
 		"description": "Runs the callback when the collection has items. It is an alias of\n`whenNotEmpty`.",
-		"signature": "unlessEmpty(callback, defaultCallback?): this | U"
+		"signature": "unlessEmpty(callback): this | U"
 	},
 	{
 		"name": "unlessNotEmpty",
 		"category": "transforming",
 		"description": "Runs the callback when the collection is empty. It is an alias of\n`whenEmpty`.",
-		"signature": "unlessNotEmpty(callback, defaultCallback?): this | U"
+		"signature": "unlessNotEmpty(callback): this | U"
 	},
 	{
 		"name": "offsetExists",

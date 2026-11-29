@@ -44,7 +44,7 @@ const emails = users
   .reduce((seen, email) => {
     if (!seen.includes(email)) seen.push(email);
     return seen;
-  }, []);
+  }, [] as string[]);
 ```
 
 ```ts [collect-ts]

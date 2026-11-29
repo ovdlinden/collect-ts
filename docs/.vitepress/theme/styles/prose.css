@@ -42,31 +42,69 @@
 	margin-top: 1.25rem;
 }
 
+/*
+ * Headings are trimmed to their cap height and baseline, so a heading's box is
+ * its ink and nothing else, whichever font draws it. The space around them is
+ * measured from that ink, and comes out the same as before the trim.
+ */
+@supports (text-box: trim-both cap alphabetic) {
+	.ct-prose :where(h1, h2, h3, h4) {
+		text-box: trim-both cap alphabetic;
+	}
+	:where(.ct-prose, .ct-prose > div:not([class]), .ct-section) > * + :where(h2, .ct-section, .ct-sechead) {
+		margin-top: 6rem;
+	}
+	:where(.ct-prose, .ct-prose > div:not([class]), .ct-section, .ct-split, .ct-method-body) > * + h3 {
+		margin-top: 4rem;
+	}
+	:where(.ct-prose, .ct-prose > div:not([class]), .ct-section, .ct-split, .ct-method-body) > * + h4 {
+		margin-top: 2.5rem;
+	}
+	:where(.ct-prose, .ct-prose > div:not([class]), .ct-section, .ct-split, .ct-method-body) > :where(h2, h3) + * {
+		margin-top: 1.5rem;
+	}
+	:where(.ct-prose, .ct-prose > div:not([class]), .ct-section, .ct-split, .ct-method-body) > h4 + * {
+		margin-top: 1.25rem;
+	}
+	:is(.ct-prose, .ct-prose > div:not([class])) > h1 + * {
+		margin-top: 1.75rem;
+	}
+	.ct-home .ct-section > .ct-sechead + h2 {
+		margin-top: 1.25rem;
+	}
+}
+
 /* Headings */
 .ct-prose :where(h1, h2, h3, h4) {
 	text-wrap: balance;
 	scroll-margin-top: calc(var(--ct-header) + 1.5rem);
 	position: relative;
 }
+/*
+ * Bricolage has an optical-size axis, so large titles get the display cut and
+ * small headings the text cut, the way SF Pro switches between Display and
+ * Text. The display cut is spaced tighter by design, so the tracking here only
+ * finishes the job.
+ */
 .ct-prose h1 {
 	font-family: var(--font-display);
 	font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem);
 	font-weight: 700;
-	letter-spacing: -0.035em;
+	letter-spacing: -0.015em;
 	line-height: 1;
 }
 .ct-prose h2 {
 	font-family: var(--font-display);
 	font-size: clamp(1.625rem, 1.4rem + 0.8vw, 2rem);
 	font-weight: 700;
-	letter-spacing: -0.028em;
+	letter-spacing: -0.012em;
 	line-height: 1.12;
 }
 .ct-prose h3 {
 	font-family: var(--font-display);
 	font-size: 1.375rem;
 	font-weight: 650;
-	letter-spacing: -0.02em;
+	letter-spacing: -0.006em;
 	line-height: 1.2;
 }
 .ct-prose h4 {
@@ -98,7 +136,7 @@
 	color: var(--ct-ink-tertiary);
 	text-decoration: none;
 	opacity: 0;
-	transition: opacity 150ms var(--ease-out);
+	transition: opacity var(--ct-motion-quick);
 }
 .ct-prose .header-anchor::before {
 	content: '#';
@@ -129,7 +167,7 @@
 	text-decoration-color: var(--ct-line-strong);
 	text-decoration-thickness: 1px;
 	text-underline-offset: 3px;
-	transition: text-decoration-color 150ms var(--ease-out), color 150ms var(--ease-out);
+	transition: text-decoration-color var(--ct-motion-quick), color var(--ct-motion-quick);
 }
 .ct-prose a:where(:not(.header-anchor, [class*='ct-'], .no-prose)):hover {
 	color: var(--ct-accent-ink);
@@ -289,7 +327,7 @@ div[class*='language-'] > span.lang {
 	font-size: 0.75rem;
 	color: var(--ct-ink-tertiary);
 	user-select: none;
-	transition: opacity 150ms var(--ease-out);
+	transition: opacity var(--ct-motion-quick);
 }
 div[class*='language-'] > button.copy {
 	position: absolute;
@@ -307,7 +345,7 @@ div[class*='language-'] > button.copy {
 	color: var(--ct-ink-muted);
 	cursor: pointer;
 	opacity: 0;
-	transition: opacity 150ms var(--ease-out), color 150ms var(--ease-out);
+	transition: opacity var(--ct-motion-quick), color var(--ct-motion-quick);
 }
 div[class*='language-'] > button.copy::before {
 	content: '';
@@ -344,6 +382,21 @@ div[class*='language-']:has(> button.copy:focus-visible) > span.lang {
 	div[class*='language-'] > button.copy {
 		opacity: 1;
 	}
+}
+@media (pointer: coarse) {
+	div[class*='language-'] > button.copy {
+		top: 0.25rem;
+		right: 0.25rem;
+		height: var(--ct-hit);
+		min-width: var(--ct-hit);
+		background: transparent;
+		box-shadow: none;
+	}
+	.vp-code-group .tabs label {
+		min-height: var(--ct-hit);
+	}
+}
+@media (hover: none) {
 	div[class*='language-'] > span.lang {
 		display: none;
 	}
@@ -439,7 +492,7 @@ div[class*='language-'] .line.diff.remove {
 	color: var(--ct-ink-muted);
 	white-space: nowrap;
 	cursor: pointer;
-	transition: color 150ms var(--ease-out);
+	transition: color var(--ct-motion-quick);
 }
 .vp-code-group .tabs label:hover {
 	color: var(--ct-ink);
@@ -514,7 +567,7 @@ div[class*='language-'] .line.diff.remove {
 }
 .ct-home .ct-section > h2 {
 	font-size: clamp(2rem, 1.5rem + 1.8vw, 3rem);
-	letter-spacing: -0.035em;
+	letter-spacing: -0.015em;
 }
 .ct-home .ct-section > .ct-sechead + h2 {
 	margin-top: 1rem;
@@ -558,10 +611,25 @@ div[class*='language-'] .line.diff.remove {
 	margin-top: 0.625rem;
 }
 
-/* The method summary at the top of a reference page. */
+/*
+ * The method summary at the top of a reference page: one small table per
+ * topic, the topic as its header, the way Apple's documentation lists a
+ * type's topics. A method's return type shows only when it isn't a collection.
+ */
 .ct-prose table.ct-summary {
 	display: table;
 	font-size: 0.9375rem;
+}
+:is(.ct-prose, .ct-prose > div:not([class])) > table.ct-summary + table.ct-summary {
+	margin-top: 2rem;
+}
+.ct-prose table.ct-summary th {
+	padding-bottom: 0.5rem;
+	font-family: var(--font-display);
+	font-size: 0.9375rem;
+	font-weight: 650;
+	color: var(--ct-ink);
+	border-bottom-color: var(--ct-line);
 }
 .ct-prose table.ct-summary td {
 	padding-top: 0.5rem;
@@ -569,12 +637,14 @@ div[class*='language-'] .line.diff.remove {
 	vertical-align: baseline;
 }
 .ct-prose table.ct-summary td:first-child {
+	width: 14rem;
 	white-space: nowrap;
+	color: var(--ct-ink-tertiary);
 }
 .ct-prose table.ct-summary td:first-child a {
 	text-decoration: none;
 }
-.ct-prose table.ct-summary td:first-child code {
+.ct-prose table.ct-summary td:first-child a code {
 	background: transparent;
 	padding: 0;
 	font-weight: 600;
@@ -584,10 +654,7 @@ div[class*='language-'] .line.diff.remove {
 	text-decoration: underline;
 	text-underline-offset: 3px;
 }
-.ct-prose table.ct-summary td:nth-child(2) {
-	white-space: nowrap;
-}
-.ct-prose table.ct-summary td:nth-child(2) code {
+.ct-prose table.ct-summary td:first-child > code {
 	background: transparent;
 	padding: 0;
 	font-size: 0.8125rem;
@@ -597,11 +664,23 @@ div[class*='language-'] .line.diff.remove {
 	color: var(--ct-ink-muted);
 }
 @media (max-width: 767px) {
-	.ct-prose table.ct-summary {
+	.ct-prose table.ct-summary,
+	.ct-prose table.ct-summary :is(tbody, tr, td) {
+		display: block;
+		width: auto;
+	}
+	.ct-prose table.ct-summary thead {
 		display: block;
 	}
-	.ct-prose table.ct-summary :is(th, td):nth-child(2) {
+	.ct-prose table.ct-summary th:last-child {
 		display: none;
+	}
+	.ct-prose table.ct-summary td:first-child {
+		padding-bottom: 0;
+		border-bottom: 0;
+	}
+	.ct-prose table.ct-summary td:last-child {
+		padding-top: 0.125rem;
 	}
 }
 
