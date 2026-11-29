@@ -166,5 +166,3 @@ export const prependMethod: MethodDefinition<'prepend'> = {
 		return this;
 	},
 };
-
-export default putMethod;

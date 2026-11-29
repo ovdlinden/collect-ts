@@ -32,5 +32,3 @@ export const exceptMethod: MethodDefinition<'except'> = {
 		return this.newInstance(result, true) as CoreCollection<T, CK>;
 	},
 };
-
-export default exceptMethod;

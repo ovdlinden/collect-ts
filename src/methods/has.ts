@@ -92,5 +92,3 @@ export const hasAnyMethod: MethodDefinition<'hasAny'> = {
 		return false;
 	},
 };
-
-export default hasMethod;

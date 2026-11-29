@@ -69,5 +69,3 @@ export const mergeRecursiveMethod: MethodDefinition<'mergeRecursive'> = {
 		return this.newInstance(mergeDeep(selfItems, other), arr === null) as CoreCollection<unknown, CK>;
 	},
 };
-
-export default mergeRecursiveMethod;

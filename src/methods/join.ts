@@ -61,5 +61,3 @@ export const implodeMethod: MethodDefinition<'implode'> = {
 		return items.map(String).join(keyOrGlue ?? '');
 	},
 };
-
-export default joinMethod;

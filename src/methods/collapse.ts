@@ -49,5 +49,3 @@ export const collapseMethod: MethodDefinition<'collapse'> = {
 		return this.newInstance(result) as CoreCollection<unknown, CK>;
 	},
 };
-
-export default collapseMethod;

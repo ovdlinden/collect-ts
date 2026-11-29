@@ -74,5 +74,3 @@ export const uniqueMethod: MethodDefinition<'unique'> = {
 		return this.newInstance(result) as CoreCollection<T, CK>;
 	},
 };
-
-export default uniqueMethod;

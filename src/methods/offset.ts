@@ -169,5 +169,3 @@ export const offsetUnsetMethod: MethodDefinition<'offsetUnset'> = {
 		delete items[String(key)];
 	},
 };
-
-export default offsetSetMethod;

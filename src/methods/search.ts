@@ -108,5 +108,3 @@ export const valueMethod: MethodDefinition<'value'> = {
 		return value !== undefined ? value : resolveDefault();
 	},
 };
-
-export default searchMethod;

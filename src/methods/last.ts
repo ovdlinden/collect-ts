@@ -44,5 +44,3 @@ export const lastMethod: MethodDefinition<'last'> = {
 		return typeof defaultValue === 'function' ? (defaultValue as () => T)() : defaultValue;
 	},
 };
-
-export default lastMethod;

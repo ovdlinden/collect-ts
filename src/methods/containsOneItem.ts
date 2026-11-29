@@ -211,5 +211,3 @@ export const doesntContainMethod: MethodDefinition<'doesntContain'> = {
 		return !contains(key);
 	},
 };
-
-export default containsOneItemMethod;

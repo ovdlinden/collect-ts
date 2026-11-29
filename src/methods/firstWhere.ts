@@ -260,5 +260,3 @@ export const soleMethod: MethodDefinition<'sole'> = {
 		return matches[0];
 	},
 };
-
-export default firstWhereMethod;

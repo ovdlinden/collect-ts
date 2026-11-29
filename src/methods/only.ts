@@ -40,5 +40,3 @@ export const onlyMethod: MethodDefinition<'only'> = {
 		return this.newInstance(result, true) as CoreCollection<T, CK>;
 	},
 };
-
-export default onlyMethod;

@@ -65,5 +65,3 @@ export const sortByDescMethod: MethodDefinition<'sortByDesc'> = {
 		return this.newInstance(sorted) as CoreCollection<T, CK>;
 	},
 };
-
-export default sortByMethod;

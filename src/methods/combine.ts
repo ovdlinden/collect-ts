@@ -135,5 +135,3 @@ export const zipMethod: MethodDefinition<'zip'> = {
 		return this.newInstance(result) as unknown as CoreCollection<CoreCollection<T | V, 'array'>, 'array'>;
 	},
 };
-
-export default combineMethod;

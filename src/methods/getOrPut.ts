@@ -102,5 +102,3 @@ export const selectMethod: MethodDefinition<'select'> = {
 		return this.newInstance(result) as unknown as CoreCollection<Partial<T>, CK>;
 	},
 };
-
-export default getOrPutMethod;

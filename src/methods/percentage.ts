@@ -61,5 +61,3 @@ export const percentageMethod: MethodDefinition<'percentage'> = {
 		return Number(((matchCount / total) * 100).toFixed(precision));
 	},
 };
-
-export default percentageMethod;

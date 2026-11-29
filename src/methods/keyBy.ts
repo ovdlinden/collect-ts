@@ -39,5 +39,3 @@ export const keyByMethod: MethodDefinition<'keyBy'> = {
 		return this.newInstance(result, true) as CoreCollection<T, 'assoc'>;
 	},
 };
-
-export default keyByMethod;

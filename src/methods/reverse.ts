@@ -30,5 +30,3 @@ export const reverseMethod: MethodDefinition<'reverse'> = {
 		return this.newInstance(result) as CoreCollection<T, CK>;
 	},
 };
-
-export default reverseMethod;

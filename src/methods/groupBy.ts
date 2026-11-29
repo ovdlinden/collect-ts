@@ -138,5 +138,3 @@ export const groupByMethod: MethodDefinition<'groupBy'> = {
 		return this.newInstance(wrapped, true) as CoreCollection<CoreCollection<T, CK>, CK>;
 	},
 };
-
-export default groupByMethod;

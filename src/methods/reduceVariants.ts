@@ -150,5 +150,3 @@ export const reduceWithKeysMethod: MethodDefinition<'reduceWithKeys'> = {
 		return result;
 	},
 };
-
-export default reduceIntoMethod;

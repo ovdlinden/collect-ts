@@ -66,5 +66,3 @@ export const isNotEmptyMethod: MethodDefinition<'isNotEmpty'> = {
 		return this.count() > 0;
 	},
 };
-
-export default isEmptyMethod;

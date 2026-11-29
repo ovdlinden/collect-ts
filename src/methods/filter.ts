@@ -87,5 +87,3 @@ export const filterMethod: MethodDefinition<'filter'> = {
 	chainable: true,
 	fn: filterFn,
 };
-
-export default filterMethod;

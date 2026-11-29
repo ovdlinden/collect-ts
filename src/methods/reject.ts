@@ -82,5 +82,3 @@ export const rejectMethod: MethodDefinition<'reject'> = {
 	chainable: true,
 	fn: rejectFn,
 };
-
-export default rejectMethod;

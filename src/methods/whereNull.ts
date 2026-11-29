@@ -101,5 +101,3 @@ export const whereNotNullMethod: MethodDefinition<'whereNotNull'> = {
 		return this.newInstance(result) as CoreCollection<T, CK>;
 	},
 };
-
-export default whereNullMethod;

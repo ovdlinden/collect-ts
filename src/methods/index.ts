@@ -124,118 +124,121 @@ export { whereNotNullMethod, whereNullMethod } from './whereNull.ts';
 export { WithCollection, withMethod } from './with.ts';
 
 // Phase 2 imports
-import addMethod, { unshiftMethod } from './add.ts';
-import afterMethod, { beforeMethod } from './afterBefore.ts';
+import { addMethod, unshiftMethod } from './add.ts';
+import { afterMethod, beforeMethod } from './afterBefore.ts';
 // New method imports
-import allMethod, { toArrayMethod } from './all.ts';
+import { allMethod, toArrayMethod } from './all.ts';
 // All method definitions for full builds
-import avgMethod, { averageMethod } from './avg.ts';
-import chunkMethod from './chunk.ts';
-import chunkWhileMethod, { collapseWithKeysMethod } from './chunkWhile.ts';
-import collapseMethod from './collapse.ts';
-import collectMethod, { toBaseMethod } from './collectMethod.ts';
-import combineMethod, { unionMethod, zipMethod } from './combine.ts';
-import concatMethod from './concat.ts';
-import containsMethod from './contains.ts';
-import containsOneItemMethod, { containsStrictMethod, doesntContainMethod } from './containsOneItem.ts';
-import countByMethod, { countMethod } from './count.ts';
-import crossJoinMethod, { multiplyMethod } from './crossJoin.ts';
-import diffMethod, {
+import { averageMethod, avgMethod } from './avg.ts';
+import { chunkMethod } from './chunk.ts';
+import { chunkWhileMethod, collapseWithKeysMethod } from './chunkWhile.ts';
+import { collapseMethod } from './collapse.ts';
+import { collectMethod, toBaseMethod } from './collectMethod.ts';
+import { combineMethod, unionMethod, zipMethod } from './combine.ts';
+import { concatMethod } from './concat.ts';
+import { containsMethod } from './contains.ts';
+import { containsOneItemMethod, containsStrictMethod, doesntContainMethod } from './containsOneItem.ts';
+import { countByMethod, countMethod } from './count.ts';
+import { crossJoinMethod, multiplyMethod } from './crossJoin.ts';
+import {
 	diffAssocMethod,
 	diffAssocUsingMethod,
 	diffKeysMethod,
 	diffKeysUsingMethod,
+	diffMethod,
 	diffUsingMethod,
 } from './diff.ts';
-import dotMethod, { undotMethod } from './dot.ts';
-import dumpMethod, { ddMethod } from './dump.ts';
-import duplicatesMethod, { doesntContainStrictMethod } from './duplicates.ts';
-import duplicatesStrictMethod from './duplicatesStrict.ts';
-import eachMethod from './each.ts';
-import eachSpreadMethod from './eachSpread.ts';
-import ensureMethod from './ensure.ts';
-import everyMethod from './every.ts';
-import exceptMethod from './except.ts';
-import filterMethod from './filter.ts';
-import firstMethod from './first.ts';
-import firstWhereMethod, { firstOrFailMethod, soleMethod } from './firstWhere.ts';
-import flatMapMethod from './flatMap.ts';
-import flattenMethod from './flatten.ts';
-import flipMethod from './flip.ts';
-import getMethod from './get.ts';
-import getOrPutMethod, { selectMethod } from './getOrPut.ts';
-import groupByMethod from './groupBy.ts';
-import hasMethod, { hasAnyMethod } from './has.ts';
-import hasSoleMethod, { hasManyMethod } from './hasSole.ts';
-import intersectMethod, {
+import { dotMethod, undotMethod } from './dot.ts';
+import { ddMethod, dumpMethod } from './dump.ts';
+import { doesntContainStrictMethod, duplicatesMethod } from './duplicates.ts';
+import { duplicatesStrictMethod } from './duplicatesStrict.ts';
+import { eachMethod } from './each.ts';
+import { eachSpreadMethod } from './eachSpread.ts';
+import { ensureMethod } from './ensure.ts';
+import { everyMethod } from './every.ts';
+import { exceptMethod } from './except.ts';
+import { filterMethod } from './filter.ts';
+import { firstMethod } from './first.ts';
+import { firstOrFailMethod, firstWhereMethod, soleMethod } from './firstWhere.ts';
+import { flatMapMethod } from './flatMap.ts';
+import { flattenMethod } from './flatten.ts';
+import { flipMethod } from './flip.ts';
+import { getMethod } from './get.ts';
+import { getOrPutMethod, selectMethod } from './getOrPut.ts';
+import { groupByMethod } from './groupBy.ts';
+import { hasAnyMethod, hasMethod } from './has.ts';
+import { hasManyMethod, hasSoleMethod } from './hasSole.ts';
+import {
 	intersectAssocMethod,
 	intersectAssocUsingMethod,
 	intersectByKeysMethod,
+	intersectMethod,
 	intersectUsingMethod,
 } from './intersect.ts';
-import isEmptyMethod, { isNotEmptyMethod } from './isEmpty.ts';
-import joinMethod, { implodeMethod } from './join.ts';
-import keyByMethod from './keyBy.ts';
-import keysMethod from './keys.ts';
-import lastMethod from './last.ts';
-import lazyMethod, { lazyFirstMethod } from './lazy.ts';
-import mapMethod from './map.ts';
-import mapIntoMethod, { mapSpreadMethod, mapWithKeysMethod } from './mapInto.ts';
-import mapToDictionaryMethod, { mapToGroupsMethod, mapWithKeyMethod } from './mapVariants.ts';
-import maxMethod from './max.ts';
-import medianMethod, { modeMethod } from './median.ts';
-import mergeMethod from './merge.ts';
-import mergeRecursiveMethod from './mergeRecursive.ts';
-import minMethod from './min.ts';
+import { isEmptyMethod, isNotEmptyMethod } from './isEmpty.ts';
+import { implodeMethod, joinMethod } from './join.ts';
+import { keyByMethod } from './keyBy.ts';
+import { keysMethod } from './keys.ts';
+import { lastMethod } from './last.ts';
+import { lazyFirstMethod, lazyMethod } from './lazy.ts';
+import { mapMethod } from './map.ts';
+import { mapIntoMethod, mapSpreadMethod, mapWithKeysMethod } from './mapInto.ts';
+import { mapToDictionaryMethod, mapToGroupsMethod, mapWithKeyMethod } from './mapVariants.ts';
+import { maxMethod } from './max.ts';
+import { medianMethod, modeMethod } from './median.ts';
+import { mergeMethod } from './merge.ts';
+import { mergeRecursiveMethod } from './mergeRecursive.ts';
+import { minMethod } from './min.ts';
 import { offsetExistsMethod, offsetGetMethod, offsetSetMethod, offsetUnsetMethod } from './offset.ts';
-import onlyMethod from './only.ts';
-import padMethod, { spliceMethod } from './pad.ts';
-import partitionMethod from './partition.ts';
-import percentageMethod from './percentage.ts';
-import pipeMethod, { pipeIntoMethod, pipeThroughMethod } from './pipe.ts';
-import pluckMethod from './pluck.ts';
-import popMethod, { shiftMethod } from './pop.ts';
-import pullMethod, { forgetMethod } from './pull.ts';
-import putMethod, { prependMethod, pushMethod } from './put.ts';
-import randomMethod, { nthMethod } from './random.ts';
-import reduceMethod from './reduce.ts';
-import reduceIntoMethod, { reduceSpreadMethod, reduceWithKeysMethod } from './reduceVariants.ts';
-import rejectMethod from './reject.ts';
+import { onlyMethod } from './only.ts';
+import { padMethod, spliceMethod } from './pad.ts';
+import { partitionMethod } from './partition.ts';
+import { percentageMethod } from './percentage.ts';
+import { pipeIntoMethod, pipeMethod, pipeThroughMethod } from './pipe.ts';
+import { pluckMethod } from './pluck.ts';
+import { popMethod, shiftMethod } from './pop.ts';
+import { forgetMethod, pullMethod } from './pull.ts';
+import { prependMethod, pushMethod, putMethod } from './put.ts';
+import { nthMethod, randomMethod } from './random.ts';
+import { reduceMethod } from './reduce.ts';
+import { reduceIntoMethod, reduceSpreadMethod, reduceWithKeysMethod } from './reduceVariants.ts';
+import { rejectMethod } from './reject.ts';
 // Phase 3 imports
-import replaceMethod, { replaceRecursiveMethod } from './replace.ts';
-import reverseMethod from './reverse.ts';
-import searchMethod, { valueMethod } from './search.ts';
-import shuffleMethod from './shuffle.ts';
-import skipMethod from './skip.ts';
-import skipUntilMethod, { skipWhileMethod, takeUntilMethod, takeWhileMethod } from './skipTake.ts';
-import sliceMethod from './slice.ts';
-import slidingMethod, { forPageMethod } from './sliding.ts';
-import someMethod from './some.ts';
-import sortMethod, { sortDescMethod, sortKeysDescMethod, sortKeysMethod, sortKeysUsingMethod } from './sort.ts';
-import sortByMethod, { sortByDescMethod } from './sortBy.ts';
-import splitMethod, { splitInMethod } from './split.ts';
-import sumMethod from './sum.ts';
-import takeMethod from './take.ts';
-import tapMethod from './tap.ts';
-import toJsonMethod, { toPrettyJsonMethod, toStringMethod } from './toJson.ts';
-import transformMethod from './transform.ts';
-import uniqueMethod from './unique.ts';
-import uniqueStrictMethod from './uniqueStrict.ts';
-import valuesMethod from './values.ts';
-import whenMethod, {
+import { replaceMethod, replaceRecursiveMethod } from './replace.ts';
+import { reverseMethod } from './reverse.ts';
+import { searchMethod, valueMethod } from './search.ts';
+import { shuffleMethod } from './shuffle.ts';
+import { skipMethod } from './skip.ts';
+import { skipUntilMethod, skipWhileMethod, takeUntilMethod, takeWhileMethod } from './skipTake.ts';
+import { sliceMethod } from './slice.ts';
+import { forPageMethod, slidingMethod } from './sliding.ts';
+import { someMethod } from './some.ts';
+import { sortDescMethod, sortKeysDescMethod, sortKeysMethod, sortKeysUsingMethod, sortMethod } from './sort.ts';
+import { sortByDescMethod, sortByMethod } from './sortBy.ts';
+import { splitInMethod, splitMethod } from './split.ts';
+import { sumMethod } from './sum.ts';
+import { takeMethod } from './take.ts';
+import { tapMethod } from './tap.ts';
+import { toJsonMethod, toPrettyJsonMethod, toStringMethod } from './toJson.ts';
+import { transformMethod } from './transform.ts';
+import { uniqueMethod } from './unique.ts';
+import { uniqueStrictMethod } from './uniqueStrict.ts';
+import { valuesMethod } from './values.ts';
+import {
 	unlessEmptyMethod,
 	unlessMethod,
 	unlessNotEmptyMethod,
 	whenEmptyMethod,
+	whenMethod,
 	whenNotEmptyMethod,
 } from './when.ts';
-import whereMethod, { whereStrictMethod } from './where.ts';
-import whereBetweenMethod from './whereBetween.ts';
-import whereInMethod, { whereNotInMethod } from './whereIn.ts';
-import whereInstanceOfMethod, { whereInStrictMethod, whereNotInStrictMethod } from './whereInstance.ts';
-import whereNotBetweenMethod from './whereNotBetween.ts';
-import whereNullMethod, { whereNotNullMethod } from './whereNull.ts';
-import withMethod from './with.ts';
+import { whereMethod, whereStrictMethod } from './where.ts';
+import { whereBetweenMethod } from './whereBetween.ts';
+import { whereInMethod, whereNotInMethod } from './whereIn.ts';
+import { whereInStrictMethod, whereInstanceOfMethod, whereNotInStrictMethod } from './whereInstance.ts';
+import { whereNotBetweenMethod } from './whereNotBetween.ts';
+import { whereNotNullMethod, whereNullMethod } from './whereNull.ts';
+import { withMethod } from './with.ts';
 
 export const allMethods: readonly MethodDefinition[] = [
 	// Original methods

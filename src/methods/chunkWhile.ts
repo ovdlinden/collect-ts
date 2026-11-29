@@ -110,5 +110,3 @@ export const collapseWithKeysMethod: MethodDefinition<'collapseWithKeys'> = {
 		return this.newInstance(result, true) as unknown as CoreCollection<unknown, 'assoc'>;
 	},
 };
-
-export default chunkWhileMethod;

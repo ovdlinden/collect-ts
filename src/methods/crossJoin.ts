@@ -97,5 +97,3 @@ export const multiplyMethod: MethodDefinition<'multiply'> = {
 		return this.newInstance(result) as CoreCollection<T, CK>;
 	},
 };
-
-export default crossJoinMethod;

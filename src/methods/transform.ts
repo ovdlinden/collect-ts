@@ -58,5 +58,3 @@ export const transformMethod: MethodDefinition<'transform'> = {
 		return this;
 	},
 };
-
-export default transformMethod;

@@ -63,5 +63,3 @@ export const eachSpreadMethod: MethodDefinition<'eachSpread'> = {
 		return this;
 	},
 };
-
-export default eachSpreadMethod;

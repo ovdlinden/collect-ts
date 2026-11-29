@@ -121,5 +121,3 @@ export const whereStrictMethod: MethodDefinition<'whereStrict'> = {
 		return this.newInstance(result) as CoreCollection<T, CK>;
 	},
 };
-
-export default whereMethod;

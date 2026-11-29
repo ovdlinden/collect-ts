@@ -205,5 +205,3 @@ export const sortKeysUsingMethod: MethodDefinition<'sortKeysUsing'> = {
 		return this.newInstance(result, true) as CoreCollection<T, CK>;
 	},
 };
-
-export default sortMethod;

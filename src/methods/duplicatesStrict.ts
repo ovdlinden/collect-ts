@@ -81,5 +81,3 @@ export const duplicatesStrictMethod: MethodDefinition<'duplicatesStrict'> = {
 		return this.newInstance(duplicates, true) as CoreCollection<T, CK>;
 	},
 };
-
-export default duplicatesStrictMethod;

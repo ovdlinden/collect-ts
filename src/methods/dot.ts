@@ -120,5 +120,3 @@ export const undotMethod: MethodDefinition<'undot'> = {
 		return this.newInstance(result, true) as unknown as CoreCollection<unknown, 'assoc'>;
 	},
 };
-
-export default dotMethod;

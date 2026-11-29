@@ -63,8 +63,8 @@ type CollectionWithMethods<T, CK extends CollectionKind, M extends readonly Meth
  *
  * @example Basic usage
  * import { createCollection } from 'collect-ts/core';
- * import filterMethod from 'collect-ts/methods/filter';
- * import mapMethod from 'collect-ts/methods/map';
+ * import { filterMethod } from 'collect-ts/methods/filter';
+ * import { mapMethod } from 'collect-ts/methods/map';
  *
  * const collect = createCollection([filterMethod, mapMethod]);
  * const result = collect([1, 2, 3]).filter(x => x > 1).map(x => x * 2);
@@ -76,8 +76,8 @@ type CollectionWithMethods<T, CK extends CollectionKind, M extends readonly Meth
  *
  * // Transforms to:
  * import { createCollection } from 'collect-ts/core';
- * import filterMethod from 'collect-ts/methods/filter';
- * import mapMethod from 'collect-ts/methods/map';
+ * import { filterMethod } from 'collect-ts/methods/filter';
+ * import { mapMethod } from 'collect-ts/methods/map';
  * const collect = createCollection([filterMethod, mapMethod]);
  * collect(users).filter().map();
  */

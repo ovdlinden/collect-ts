@@ -259,5 +259,3 @@ export const intersectAssocUsingMethod: MethodDefinition<'intersectAssocUsing'> 
 		return this.newInstance(result, true) as CoreCollection<T, CK>;
 	},
 };
-
-export default intersectMethod;

@@ -35,5 +35,3 @@ export const mergeMethod: MethodDefinition<'merge'> = {
 		return this.newInstance({ ...items, ...otherItems }, true) as CoreCollection<T, CK>;
 	},
 };
-
-export default mergeMethod;

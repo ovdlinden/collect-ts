@@ -29,5 +29,3 @@ export const skipMethod: MethodDefinition<'skip'> = {
 		return this.newInstance(items.slice(count)) as CoreCollection<T, CK>;
 	}),
 };
-
-export default skipMethod;

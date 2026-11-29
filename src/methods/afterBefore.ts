@@ -115,5 +115,3 @@ export const beforeMethod: MethodDefinition<'before'> = {
 		return getResult ?? null;
 	},
 };
-
-export default afterMethod;

@@ -102,5 +102,3 @@ export const splitInMethod: MethodDefinition<'splitIn'> = {
 		return this.newInstance(result) as unknown as CoreCollection<CoreCollection<T, CK>, 'array'>;
 	},
 };
-
-export default splitMethod;

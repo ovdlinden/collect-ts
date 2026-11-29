@@ -68,5 +68,3 @@ export const toBaseMethod: MethodDefinition<'toBase'> = {
 		return this.newInstance({ ...this.getItems() }, true) as CoreCollection<T, CK>;
 	},
 };
-
-export default collectMethod;

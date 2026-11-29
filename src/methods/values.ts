@@ -21,5 +21,3 @@ export const valuesMethod: MethodDefinition<'values'> = {
 		return this.newInstance([...items], false) as CoreCollection<T, 'array'>;
 	},
 };
-
-export default valuesMethod;

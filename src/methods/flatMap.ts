@@ -74,5 +74,3 @@ export const flatMapMethod: MethodDefinition<'flatMap'> = {
 		return this.newInstance(result) as CoreCollection<U, CK>;
 	}),
 };
-
-export default flatMapMethod;

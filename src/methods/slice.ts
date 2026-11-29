@@ -26,5 +26,3 @@ export const sliceMethod: MethodDefinition<'slice'> = {
 		return this.newInstance(result) as CoreCollection<T, CK>;
 	},
 };
-
-export default sliceMethod;

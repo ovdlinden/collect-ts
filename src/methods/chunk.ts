@@ -76,5 +76,3 @@ export const chunkMethod: MethodDefinition<'chunk'> = {
 		return this.newInstance(result) as CoreCollection<CoreCollection<T, CK>, CK>;
 	}),
 };
-
-export default chunkMethod;

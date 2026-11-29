@@ -83,5 +83,3 @@ export const countByMethod: MethodDefinition<'countBy'> = {
 		return this.newInstance(result, true) as CoreCollection<number, 'assoc'>;
 	},
 };
-
-export default countByMethod;

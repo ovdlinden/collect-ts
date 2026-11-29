@@ -68,5 +68,3 @@ export const whereBetweenMethod: MethodDefinition<'whereBetween'> = {
 		return this.newInstance(result) as CoreCollection<T, CK>;
 	},
 };
-
-export default whereBetweenMethod;

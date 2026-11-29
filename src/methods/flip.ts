@@ -37,5 +37,3 @@ export const flipMethod: MethodDefinition<'flip'> = {
 		return this.newInstance(result, true) as CoreCollection<string, 'assoc'>;
 	},
 };
-
-export default flipMethod;

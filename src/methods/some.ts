@@ -44,5 +44,3 @@ export const someMethod: MethodDefinition<'some'> = {
 		return false;
 	},
 };
-
-export default someMethod;

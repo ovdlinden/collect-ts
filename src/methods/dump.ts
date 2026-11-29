@@ -90,5 +90,3 @@ export const ddMethod: MethodDefinition<'dd'> = {
 		throw new Error('dd() called - execution halted');
 	},
 };
-
-export default dumpMethod;

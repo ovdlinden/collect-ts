@@ -116,5 +116,3 @@ export const nthMethod: MethodDefinition<'nth'> = {
 		return this.newInstance(result) as CoreCollection<T, CK>;
 	},
 };
-
-export default randomMethod;

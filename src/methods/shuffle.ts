@@ -32,5 +32,3 @@ export const shuffleMethod: MethodDefinition<'shuffle'> = {
 		return this.newInstance(result) as CoreCollection<T, CK>;
 	},
 };
-
-export default shuffleMethod;

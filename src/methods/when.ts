@@ -306,5 +306,3 @@ export const unlessNotEmptyMethod: MethodDefinition<'unlessNotEmpty'> = {
 		return whenEmptyMethod.fn.call(this, callback, defaultCallback);
 	},
 };
-
-export default whenMethod;

@@ -101,5 +101,3 @@ export const toStringMethod: MethodDefinition<'toString'> = {
 		return JSON.stringify(this.getItems());
 	},
 };
-
-export default toJsonMethod;

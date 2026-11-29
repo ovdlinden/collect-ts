@@ -69,5 +69,3 @@ export const everyMethod: MethodDefinition<'every'> = {
 		return true;
 	},
 };
-
-export default everyMethod;

@@ -69,5 +69,3 @@ export const sumMethod: MethodDefinition<'sum'> = {
 	chainable: false,
 	fn: sumFn,
 };
-
-export default sumMethod;

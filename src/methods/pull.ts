@@ -107,5 +107,3 @@ export const forgetMethod: MethodDefinition<'forget'> = {
 		return this;
 	},
 };
-
-export default pullMethod;

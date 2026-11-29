@@ -70,5 +70,3 @@ export const averageMethod: MethodDefinition<'average'> = {
 	...avgMethod,
 	name: 'average',
 };
-
-export default avgMethod;

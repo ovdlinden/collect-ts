@@ -126,5 +126,3 @@ export const pipeThroughMethod: MethodDefinition<'pipeThrough'> = {
 		return result;
 	},
 };
-
-export default pipeMethod;

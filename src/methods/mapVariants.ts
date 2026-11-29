@@ -146,5 +146,3 @@ export const mapWithKeyMethod: MethodDefinition<'mapWithKey'> = {
 		return this.newInstance(result) as unknown as CoreCollection<R, CK>;
 	},
 };
-
-export default mapToDictionaryMethod;

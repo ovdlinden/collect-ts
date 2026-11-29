@@ -69,5 +69,3 @@ export const whereNotBetweenMethod: MethodDefinition<'whereNotBetween'> = {
 		return this.newInstance(result) as CoreCollection<T, CK>;
 	},
 };
-
-export default whereNotBetweenMethod;

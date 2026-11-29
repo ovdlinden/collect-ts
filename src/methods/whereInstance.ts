@@ -100,5 +100,3 @@ export const whereNotInStrictMethod: MethodDefinition<'whereNotInStrict'> = {
 		return whereNotIn.call(this, key, values, true);
 	},
 };
-
-export default whereInstanceOfMethod;

@@ -70,5 +70,3 @@ export const partitionMethod: MethodDefinition<'partition'> = {
 		return [this.newInstance(pass) as CoreCollection<T, CK>, this.newInstance(fail) as CoreCollection<T, CK>];
 	},
 };
-
-export default partitionMethod;

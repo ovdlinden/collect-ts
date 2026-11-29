@@ -277,5 +277,3 @@ export const takeWhileMethod: MethodDefinition<'takeWhile'> = {
 		return this.newInstance(result, true) as CoreCollection<T, CK>;
 	}),
 };
-
-export default skipUntilMethod;

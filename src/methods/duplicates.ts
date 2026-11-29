@@ -114,5 +114,3 @@ export const doesntContainStrictMethod: MethodDefinition<'doesntContainStrict'> 
 		return !containsStrict.call(this, keyOrValue, value);
 	},
 };
-
-export default duplicatesMethod;

@@ -121,5 +121,3 @@ export const withMethod: MethodDefinition<'with'> = {
 		return new WithCollection(this, related);
 	},
 };
-
-export default withMethod;

@@ -36,5 +36,3 @@ export const tapMethod: MethodDefinition<'tap'> = {
 	chainable: true,
 	fn: tapFn,
 };
-
-export default tapMethod;

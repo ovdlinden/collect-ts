@@ -65,5 +65,3 @@ export const reduceMethod: MethodDefinition<'reduce'> = {
 		return result;
 	},
 };
-
-export default reduceMethod;

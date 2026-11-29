@@ -123,5 +123,3 @@ export const spliceMethod: MethodDefinition<'splice'> = {
 		return this.newInstance(removed) as CoreCollection<T, CK>;
 	},
 };
-
-export default padMethod;

@@ -35,5 +35,3 @@ export const keysMethod: MethodDefinition<'keys'> = {
 		return this.newInstance(Object.keys(this.getItems()), false) as CoreCollection<string | number, 'array'>;
 	},
 };
-
-export default keysMethod;

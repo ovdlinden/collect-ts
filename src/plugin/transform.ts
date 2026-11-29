@@ -7,9 +7,9 @@
  *
  * Into:
  *   import { createCollection } from 'collect-ts/core';
- *   import filterMethod from 'collect-ts/methods/filter';
- *   import mapMethod from 'collect-ts/methods/map';
- *   import groupByMethod from 'collect-ts/methods/groupBy';
+ *   import { filterMethod } from 'collect-ts/methods/filter';
+ *   import { mapMethod } from 'collect-ts/methods/map';
+ *   import { groupByMethod } from 'collect-ts/methods/groupBy';
  *   const collect = createCollection([filterMethod, mapMethod, groupByMethod]);
  *   collect(users).filter().map().groupBy();
  */
@@ -272,29 +272,16 @@ function rewriteImports(code: string, packageName: string, usedMethods: Set<stri
 	const imports: string[] = [];
 	imports.push(`import { createCollection } from '${packageName}/core';`);
 
-	// Deduplicate modules (e.g., sortBy and sortByDesc share a module)
-	const modules = new Set<string>();
-
+	// One named import per module (e.g. sortBy and sortByDesc share a module)
+	const byModule = new Map<string, string[]>();
 	for (const method of usedMethods) {
 		const moduleName = METHOD_TO_MODULE[method] ?? method;
-		if (!modules.has(moduleName)) {
-			modules.add(moduleName);
-			imports.push(`import ${moduleName}Method from '${packageName}/methods/${moduleName}';`);
-		}
+		const names = byModule.get(moduleName) ?? [];
+		names.push(`${method}Method`);
+		byModule.set(moduleName, names);
 	}
-
-	// Add named imports for aliased methods
-	for (const method of usedMethods) {
-		if (METHOD_TO_MODULE[method]) {
-			const moduleName = METHOD_TO_MODULE[method];
-			const namedImportRegex = new RegExp(`import\\s+\\{[^}]*${method}Method[^}]*\\}`);
-			if (!namedImportRegex.test(imports.join('\n'))) {
-				const idx = imports.findIndex((i) => i.includes(`/${moduleName}';`) || i.includes(`/${moduleName}";`));
-				if (idx > 0) {
-					imports[idx] = `import ${moduleName}Method, { ${method}Method } from '${packageName}/methods/${moduleName}';`;
-				}
-			}
-		}
+	for (const [moduleName, names] of byModule) {
+		imports.push(`import { ${names.join(', ')} } from '${packageName}/methods/${moduleName}';`);
 	}
 
 	// Build the createCollection call

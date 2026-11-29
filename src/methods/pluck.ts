@@ -53,5 +53,3 @@ export const pluckMethod: MethodDefinition<'pluck'> = {
 		return this.newInstance(result) as CoreCollection<unknown, CK>;
 	},
 };
-
-export default pluckMethod;

@@ -151,5 +151,3 @@ export const mapWithKeysMethod: MethodDefinition<'mapWithKeys'> = {
 		return this.newInstance(result, true) as unknown as CoreCollection<V, 'assoc'>;
 	},
 };
-
-export default mapIntoMethod;

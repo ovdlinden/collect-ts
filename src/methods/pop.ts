@@ -156,5 +156,3 @@ export const shiftMethod: MethodDefinition<'shift'> = {
 		return this.newInstance(result) as CoreCollection<T, CK>;
 	},
 };
-
-export default popMethod;

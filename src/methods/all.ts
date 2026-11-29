@@ -110,5 +110,3 @@ export const toArrayMethod: MethodDefinition<'toArray'> = {
 		return result as Record<string, T>;
 	},
 };
-
-export default allMethod;

@@ -63,5 +63,3 @@ export const maxMethod: MethodDefinition<'max'> = {
 		return result;
 	},
 };
-
-export default maxMethod;

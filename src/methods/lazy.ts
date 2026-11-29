@@ -108,5 +108,3 @@ export const lazyFirstMethod: MethodDefinition<'lazyFirst'> = {
 		return undefined;
 	},
 };
-
-export default lazyMethod;

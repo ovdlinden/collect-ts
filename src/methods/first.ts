@@ -65,5 +65,3 @@ export const firstMethod: MethodDefinition<'first'> = {
 		return typeof defaultValue === 'function' ? (defaultValue as () => T)() : defaultValue;
 	},
 };
-
-export default firstMethod;

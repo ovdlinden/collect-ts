@@ -43,5 +43,3 @@ export const concatMethod: MethodDefinition<'concat'> = {
 		return this.newInstance([...items, ...otherItems]) as CoreCollection<T, CK>;
 	},
 };
-
-export default concatMethod;

@@ -38,5 +38,3 @@ export const eachMethod: MethodDefinition<'each'> = {
 		return this;
 	},
 };
-
-export default eachMethod;

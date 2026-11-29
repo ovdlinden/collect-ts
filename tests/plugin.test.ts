@@ -52,11 +52,22 @@ const result = collect(users).filter(u => u.active).map(u => u.name);
 			expect(result!.usedMethods).toContain('filter');
 			expect(result!.usedMethods).toContain('map');
 			expect(result!.code).toContain("import { createCollection } from 'collect-ts/core'");
-			expect(result!.code).toContain("import filterMethod from 'collect-ts/methods/filter'");
-			expect(result!.code).toContain("import mapMethod from 'collect-ts/methods/map'");
+			expect(result!.code).toContain("import { filterMethod } from 'collect-ts/methods/filter'");
+			expect(result!.code).toContain("import { mapMethod } from 'collect-ts/methods/map'");
 			expect(result!.code).toContain('createCollection([');
 			expect(result!.code).toContain('filterMethod');
 			expect(result!.code).toContain('mapMethod');
+		});
+
+		it('imports each method by name from a shared module', () => {
+			const code = `
+import { collect } from 'collect-ts';
+const a = collect(users).countBy('role');
+const b = collect(users).sortByDesc('age');
+			`;
+			const result = transform(code);
+			expect(result!.code).toContain("import { countByMethod } from 'collect-ts/methods/count'");
+			expect(result!.code).toContain("import { sortByDescMethod } from 'collect-ts/methods/sortBy'");
 		});
 
 		it('transforms complex method chain', () => {

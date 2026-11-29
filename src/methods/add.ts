@@ -71,5 +71,3 @@ export const unshiftMethod: MethodDefinition<'unshift'> = {
 		return this;
 	},
 };
-
-export default addMethod;

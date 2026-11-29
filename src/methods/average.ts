@@ -75,5 +75,3 @@ export const averageMethod: MethodDefinition<'average'> = {
 		return count > 0 ? total / count : null;
 	},
 };
-
-export default averageMethod;

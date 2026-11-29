@@ -129,5 +129,3 @@ export const modeMethod: MethodDefinition<'mode'> = {
 		return modes;
 	},
 };
-
-export default medianMethod;

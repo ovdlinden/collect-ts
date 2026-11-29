@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { CoreCollection, createCollection } from '../src/core/index.ts';
-import filterMethod from '../src/methods/filter.ts';
-import firstMethod from '../src/methods/first.ts';
-import groupByMethod from '../src/methods/groupBy.ts';
-import mapMethod from '../src/methods/map.ts';
-import reduceMethod from '../src/methods/reduce.ts';
+import { filterMethod } from '../src/methods/filter.ts';
+import { firstMethod } from '../src/methods/first.ts';
+import { groupByMethod } from '../src/methods/groupBy.ts';
+import { mapMethod } from '../src/methods/map.ts';
+import { reduceMethod } from '../src/methods/reduce.ts';
 
 describe('CoreCollection', () => {
 	describe('basic operations', () => {

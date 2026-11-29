@@ -85,5 +85,3 @@ export const whereNotInMethod: MethodDefinition<'whereNotIn'> = {
 		return this.newInstance(result) as CoreCollection<T, CK>;
 	},
 };
-
-export default whereInMethod;

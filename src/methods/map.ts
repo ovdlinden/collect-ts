@@ -72,5 +72,3 @@ export const mapMethod: MethodDefinition<'map'> = {
 	chainable: true,
 	fn: mapFn,
 };
-
-export default mapMethod;

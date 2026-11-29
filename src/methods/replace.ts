@@ -113,5 +113,3 @@ export const replaceRecursiveMethod: MethodDefinition<'replaceRecursive'> = {
 		return this.newInstance(replaceDeep(selfItems, other), arr === null) as CoreCollection<unknown, CK>;
 	},
 };
-
-export default replaceMethod;

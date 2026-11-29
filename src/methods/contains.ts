@@ -101,5 +101,3 @@ export const containsMethod: MethodDefinition<'contains'> = {
 		return false;
 	},
 };
-
-export default containsMethod;

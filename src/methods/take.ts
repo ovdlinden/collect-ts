@@ -62,5 +62,3 @@ export const takeMethod: MethodDefinition<'take'> = {
 	chainable: true,
 	fn: takeFn,
 };
-
-export default takeMethod;

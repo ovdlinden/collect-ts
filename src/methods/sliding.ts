@@ -109,5 +109,3 @@ export const forPageMethod: MethodDefinition<'forPage'> = {
 		return this.newInstance(items.slice(offset, offset + perPage)) as CoreCollection<T, CK>;
 	},
 };
-
-export default slidingMethod;

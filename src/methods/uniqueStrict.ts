@@ -66,5 +66,3 @@ export const uniqueStrictMethod: MethodDefinition<'uniqueStrict'> = {
 		return this.newInstance(result) as CoreCollection<T, CK>;
 	},
 };
-
-export default uniqueStrictMethod;

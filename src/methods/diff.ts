@@ -301,5 +301,3 @@ export const diffAssocUsingMethod: MethodDefinition<'diffAssocUsing'> = {
 		return this.newInstance(result, true) as CoreCollection<T, CK>;
 	},
 };
-
-export default diffMethod;

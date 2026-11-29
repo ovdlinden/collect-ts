@@ -164,5 +164,3 @@ export const hasSoleMethod: MethodDefinition<'hasSole'> = {
 		return this.count() === 1;
 	},
 };
-
-export default hasSoleMethod;

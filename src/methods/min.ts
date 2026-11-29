@@ -63,5 +63,3 @@ export const minMethod: MethodDefinition<'min'> = {
 		return result;
 	},
 };
-
-export default minMethod;

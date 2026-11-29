@@ -58,9 +58,9 @@ The plugin transforms this to:
 
 ```ts
 import { createCollection } from 'collect-ts/core';
-import filterMethod from 'collect-ts/methods/filter';
-import mapMethod from 'collect-ts/methods/map';
-import groupByMethod from 'collect-ts/methods/groupBy';
+import { filterMethod } from 'collect-ts/methods/filter';
+import { mapMethod } from 'collect-ts/methods/map';
+import { groupByMethod } from 'collect-ts/methods/groupBy';
 
 const collect = createCollection([filterMethod, mapMethod, groupByMethod]);
 
@@ -145,8 +145,8 @@ Build your own `collect` with only the methods you need:
 
 ```ts
 import { createCollection } from 'collect-ts/core';
-import filterMethod from 'collect-ts/methods/filter';
-import mapMethod from 'collect-ts/methods/map';
+import { filterMethod } from 'collect-ts/methods/filter';
+import { mapMethod } from 'collect-ts/methods/map';
 
 const collect = createCollection([filterMethod, mapMethod]);
 
@@ -192,9 +192,9 @@ import {
 ### `collect-ts/methods`
 
 ```ts
-import filterMethod from 'collect-ts/methods/filter';
-import mapMethod from 'collect-ts/methods/map';
-import groupByMethod from 'collect-ts/methods/groupBy';
+import { filterMethod } from 'collect-ts/methods/filter';
+import { mapMethod } from 'collect-ts/methods/map';
+import { groupByMethod } from 'collect-ts/methods/groupBy';
 ```
 
 ### `collect-ts/plugin`

@@ -173,6 +173,3 @@ export function esbuild(options: PluginOptions = {}): EsbuildPlugin {
 
 // Re-export transform utilities
 export { shouldTransform, type TransformOptions, type TransformResult, transform } from './transform.ts';
-
-// Default export for convenience
-export default createPlugin;

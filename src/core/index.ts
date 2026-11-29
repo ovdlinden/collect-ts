@@ -3,7 +3,7 @@
  *
  * @example
  * import { createCollection, CoreCollection } from 'collect-ts/core';
- * import filterMethod from 'collect-ts/methods/filter';
+ * import { filterMethod } from 'collect-ts/methods/filter';
  *
  * const collect = createCollection([filterMethod]);
  */

@@ -86,5 +86,3 @@ export const ensureMethod: MethodDefinition<'ensure'> = {
 		return this;
 	},
 };
-
-export default ensureMethod;

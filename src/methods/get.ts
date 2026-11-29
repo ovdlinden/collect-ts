@@ -62,5 +62,3 @@ export const getMethod: MethodDefinition<'get'> = {
 		return undefined;
 	},
 };
-
-export default getMethod;
