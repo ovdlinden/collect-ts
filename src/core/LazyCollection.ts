@@ -804,76 +804,83 @@ function getProto(): Record<string, unknown> {
 	return CoreCollection.prototype as unknown as Record<string, unknown>;
 }
 
+// The handlers are shared: each wrapped collection is only a new Proxy, not a new
+// handler object and trap closure per chain step.
+
+const lazyHandler: ProxyHandler<LazyCollection<unknown>> = {
+	get(target, prop: string | symbol, receiver) {
+		if (typeof prop === 'symbol' || BYPASS.has(prop)) {
+			const val = Reflect.get(target, prop, receiver);
+			return typeof val === 'function' ? val.bind(target) : val;
+		}
+
+		// Own methods pass through
+		if (prop in target) {
+			const val = Reflect.get(target, prop, receiver);
+			return typeof val === 'function' ? val.bind(target) : val;
+		}
+
+		// Check for macro first
+		const macro = LazyCollection.getMacro(prop);
+		if (macro) {
+			return (...args: unknown[]) => macro.apply(receiver, args);
+		}
+
+		// Look up method on Collection prototype
+		const proto = getProto();
+		const method = proto[prop];
+
+		if (typeof method === 'function' && hasDispatch(method)) {
+			return (...args: unknown[]) => method[DISPATCH](target, args, receiver);
+		}
+
+		// Terminal fallback: materialize and call
+		return (...args: unknown[]) => {
+			const collection = target.collect();
+			const m = (collection as unknown as Record<string, unknown>)[prop];
+			return typeof m === 'function' ? m.apply(collection, args) : m;
+		};
+	},
+};
+
 export function wrapLazy<T>(lazy: LazyCollection<T>): ProxiedLazyCollection<T> {
-	return new Proxy(lazy, {
-		get(target, prop: string | symbol, receiver) {
-			if (typeof prop === 'symbol' || BYPASS.has(prop)) {
-				const val = Reflect.get(target, prop, receiver);
-				return typeof val === 'function' ? val.bind(target) : val;
-			}
-
-			// Own methods pass through
-			if (prop in target) {
-				const val = Reflect.get(target, prop, receiver);
-				return typeof val === 'function' ? val.bind(target) : val;
-			}
-
-			// Check for macro first
-			const macro = LazyCollection.getMacro(prop);
-			if (macro) {
-				return (...args: unknown[]) => macro.apply(receiver, args);
-			}
-
-			// Look up method on Collection prototype
-			const proto = getProto();
-			const method = proto[prop];
-
-			if (typeof method === 'function' && hasDispatch(method)) {
-				return (...args: unknown[]) => method[DISPATCH](target, args, receiver);
-			}
-
-			// Terminal fallback: materialize and call
-			return (...args: unknown[]) => {
-				const collection = target.collect();
-				const m = (collection as unknown as Record<string, unknown>)[prop];
-				return typeof m === 'function' ? m.apply(collection, args) : m;
-			};
-		},
-	}) as ProxiedLazyCollection<T>;
+	return new Proxy(lazy, lazyHandler as ProxyHandler<LazyCollection<T>>) as ProxiedLazyCollection<T>;
 }
 
+const asyncHandler: ProxyHandler<AsyncLazyCollection<unknown>> = {
+	get(target, prop: string | symbol, receiver) {
+		if (typeof prop === 'symbol' || BYPASS.has(prop)) {
+			const val = Reflect.get(target, prop, receiver);
+			return typeof val === 'function' ? val.bind(target) : val;
+		}
+
+		if (prop in target) {
+			const val = Reflect.get(target, prop, receiver);
+			return typeof val === 'function' ? val.bind(target) : val;
+		}
+
+		const macro = AsyncLazyCollection.getMacro(prop);
+		if (macro) return (...args: unknown[]) => macro.apply(receiver, args);
+
+		// Look up method on Collection prototype
+		const proto = getProto();
+		const method = proto[prop];
+
+		if (typeof method === 'function' && hasDispatch(method)) {
+			return (...args: unknown[]) => method[DISPATCH](target, args, receiver);
+		}
+
+		// Terminal fallback: collect async and call
+		return async (...args: unknown[]) => {
+			const collection = await target.collect();
+			const m = (collection as unknown as Record<string, unknown>)[prop];
+			return typeof m === 'function' ? m.apply(collection, args) : m;
+		};
+	},
+};
+
 export function wrapAsync<T>(async_: AsyncLazyCollection<T>): ProxiedAsyncLazyCollection<T> {
-	return new Proxy(async_, {
-		get(target, prop: string | symbol, receiver) {
-			if (typeof prop === 'symbol' || BYPASS.has(prop)) {
-				const val = Reflect.get(target, prop, receiver);
-				return typeof val === 'function' ? val.bind(target) : val;
-			}
-
-			if (prop in target) {
-				const val = Reflect.get(target, prop, receiver);
-				return typeof val === 'function' ? val.bind(target) : val;
-			}
-
-			const macro = AsyncLazyCollection.getMacro(prop);
-			if (macro) return (...args: unknown[]) => macro.apply(receiver, args);
-
-			// Look up method on Collection prototype
-			const proto = getProto();
-			const method = proto[prop];
-
-			if (typeof method === 'function' && hasDispatch(method)) {
-				return (...args: unknown[]) => method[DISPATCH](target, args, receiver);
-			}
-
-			// Terminal fallback: collect async and call
-			return async (...args: unknown[]) => {
-				const collection = await target.collect();
-				const m = (collection as unknown as Record<string, unknown>)[prop];
-				return typeof m === 'function' ? m.apply(collection, args) : m;
-			};
-		},
-	}) as ProxiedAsyncLazyCollection<T>;
+	return new Proxy(async_, asyncHandler as ProxyHandler<AsyncLazyCollection<T>>) as ProxiedAsyncLazyCollection<T>;
 }
 
 // =============================================================================
